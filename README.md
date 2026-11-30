@@ -299,7 +299,6 @@ All 12 built-in subjects (2,483 questions) and all Code Lab exercises are availa
 
 ## Future Goals
 
-- **Question Type Metadata**: Update `GUIDA_GENERAZIONE_DOMANDE.md` and `quiz-engine.js` so newly generated questions automatically include the `tipo` attribute.
 - **Language Learning**: Expand question formats to support vocabulary acquisition and foreign language grammar drills.
 - **Study Guides**: Provide introductory theory summaries or companion reference notes alongside pre-installed question banks.
 
