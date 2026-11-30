@@ -434,4 +434,21 @@
   <data name="ImportLab_NessunInputEspone" xml:space="preserve"><value>{0} {1}: serve almeno un input che espone il difetto</value></data>
   <data name="ImportLab_NessunInputSano" xml:space="preserve"><value>{0} {1}: serve almeno un input che non espone il difetto</value></data>
   <data name="ImportLab_DuplicatoNelLotto" xml:space="preserve"><value>{0}: scheda duplicata nello stesso import per '{1}'</value></data>
+  <data name="GestioneLab_NessunaScheda" xml:space="preserve"><value>Nessuna scheda disponibile.</value></data>
+  <data name="GestioneLab_SchedeDisponibili" xml:space="preserve"><value>{0} schede disponibili.</value></data>
+  <data name="GestioneLab_LeTueSchedeTitolo" xml:space="preserve"><value>Le tue schede</value></data>
+  <data name="GestioneLab_ConteggioLinguaggio" xml:space="preserve"><value>{0} incluse · {1} tue</value></data>
+  <data name="GestioneLab_SchedaEliminata" xml:space="preserve"><value>Scheda "{0}" eliminata.</value></data>
+  <data name="GestioneLab_ImportaTitolo" xml:space="preserve"><value>Importa schede</value></data>
+  <data name="GestioneLab_ImportaDescrizione" xml:space="preserve"><value>Seleziona uno o più file .json generati dal motore del Laboratorio. Una scheda propria con lo stesso id e linguaggio sostituisce quella esistente.</value></data>
+  <data name="GestioneLab_ScegliJson" xml:space="preserve"><value>📁  Scegli file JSON</value></data>
+  <data name="GestioneLab_ScegliFileTitolo" xml:space="preserve"><value>Scegli i file JSON delle schede</value></data>
+  <data name="GestioneLab_SostituisceEsistente" xml:space="preserve"><value>sostituisce la scheda esistente</value></data>
+  <data name="GestioneLab_AnteprimaNessunaValida" xml:space="preserve"><value>Nessuna scheda valida — {0} non valide</value></data>
+  <data name="GestioneLab_AnteprimaValide" xml:space="preserve"><value>Anteprima import — {0} schede valide</value></data>
+  <data name="GestioneLab_AnteprimaMista" xml:space="preserve"><value>Anteprima import — {0} valide, {1} non valide</value></data>
+  <data name="GestioneLab_Importate" xml:space="preserve"><value>Importate {0} schede.</value></data>
+  <data name="GestioneLab_ImportateEScartate" xml:space="preserve"><value>Importate {0} schede, {1} scartate.</value></data>
+  <data name="GestioneLab_IaTitolo" xml:space="preserve"><value>Genera con l'IA</value></data>
+  <data name="GestioneLab_IaDescrizione" xml:space="preserve"><value>Il motore 'motore-laboratorio.cs' esegue il codice delle schede e ne verifica i vincoli (richiede l'SDK .NET 10, e Python 3 per le schede Python). La guida spiega come usarlo insieme a un'IA; i file JSON prodotti si importano qui sopra.</value></data>
 </root>

@@ -255,6 +255,8 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
 
 ### Task 5: Gestione contenuti in modalità Laboratorio
 
+- [x] Fatto (2026-11-30, agy — build, test e prova a mano da eseguire fuori sessione)
+
 **Files:**
 - Modify: `wsa.quiz.app/Views/GestioneContenutiView.axaml`, `GestioneContenutiView.axaml.cs`
 - Modify: `wsa.quiz.app/MainView.axaml.cs` (caricamento ~riga 669, Gestione ~righe 704-712, `OnLaboratorioCambiato`
@@ -274,24 +276,24 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
   - `ContenutiCambiati` diventa `event EventHandler<string?>?`: l'argomento è il testo d'esito da mostrare dopo il
     ricaricamento; `public void MostraEsito(string? testo)` lo scrive nel testo d'esito della modalità attiva.
 
-- [ ] **Step 1: `MainView`**: `_schedeLab = LaboratorioService.UnisciSchede(LaboratorioService.CaricaSchede(fonte, …), _contenutiUtente.CaricaSchedeUtente())`;
+- [x] **Step 1: `MainView`**: `_schedeLab = LaboratorioService.UnisciSchede(LaboratorioService.CaricaSchede(fonte, …), _contenutiUtente.CaricaSchedeUtente())`;
   passa `_schedeLab` e `_preferenze.Laboratorio` a Gestione; iscrive `LaboratorioCambiato` a
   `OnLaboratorioCambiato` e lì propaga anche a `_gestioneView`; il gestore di `ContenutiCambiati` salva il testo,
   fa `Dispatcher.UIThread.Post(Caricamento)` e dopo il ricaricamento chiama `_gestioneView.MostraEsito(testo)`.
-- [ ] **Step 2: interruttore** in testa alla vista, copiato da `CronologiaView.axaml:128-141`. In modalità Quiz la
+- [x] **Step 2: interruttore** in testa alla vista, copiato da `CronologiaView.axaml:128-141`. In modalità Quiz la
   vista è identica a oggi. In modalità Laboratorio il sottotitolo in testa (`{Binding Sottotitolo}`, oggi
   "N materie disponibili") mostra il numero di schede (incluse + tue).
-- [ ] **Step 3: riquadro "Le tue schede"** (spec §5.4): per linguaggio, `"{n} incluse · {m} tue"` e l'elenco delle
+- [x] **Step 3: riquadro "Le tue schede"** (spec §5.4): per linguaggio, `"{n} incluse · {m} tue"` e l'elenco delle
   proprie (titolo, livello) con Elimina + conferma in linea come le materie. Elimina → `EliminaSchedaUtente` →
   `ContenutiCambiati` con l'esito.
-- [ ] **Step 4: riquadro "Importa schede"**: picker con `AllowMultiple = true` e filtro
+- [x] **Step 4: riquadro "Importa schede"**: picker con `AllowMultiple = true` e filtro
   `new FilePickerFileType("JSON") { Patterns = ["*.json"], MimeTypes = ["application/json"], AppleUniformTypeIdentifiers = ["public.json"] }`;
   legge ogni file, chiama `ValidaLotto` (inclusi = schede con `Propria == false`, propri = con `Propria == true`),
   mostra in `PannelloAnteprima` una riga per file (valido: titolo · livello · linguaggio, più "sostituisce la scheda
   esistente" se `Sostituisce`; non valido: i suoi errori). `BottoneConferma.IsVisible = validi > 0`.
   Conferma: `SalvaSchedaUtente(e.Scheda.Linguaggio, e.Scheda.Id, e.Json)` per ogni valido, poi
   `ContenutiCambiati("importate N schede, M scartate")`. Annulla: niente.
-- [ ] **Step 5: riquadro "Genera con l'IA"**: testo breve (requisiti: SDK .NET 10, Python 3 per le schede Python) e
+- [x] **Step 5: riquadro "Genera con l'IA"**: testo breve (requisiti: SDK .NET 10, Python 3 per le schede Python) e
   due bottoni che scaricano `GUIDA_GENERAZIONE_SCHEDE.md` e `motore-laboratorio.cs` con `ScaricaFileSicuro`;
   `ScaricaFileSicuro` scrive gli errori nel testo d'esito della modalità attiva.
 - [ ] **Step 6: Verifica build e test**

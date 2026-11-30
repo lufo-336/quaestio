@@ -31,6 +31,8 @@
     <AvaloniaResource Include="..\laboratorio\**\*.json" Link="Assets\laboratorio\%(RecursiveDir)%(Filename)%(Extension)" />
     <AvaloniaResource Include="..\generazione-domande\GUIDA_GENERAZIONE_DOMANDE.md" Link="Assets\Guida\GUIDA_GENERAZIONE_DOMANDE.md" />
     <AvaloniaResource Include="..\generazione-domande\quiz-engine.js" Link="Assets\Guida\quiz-engine.js" />
+    <AvaloniaResource Include="..\generazione-laboratorio\GUIDA_GENERAZIONE_SCHEDE.md" Link="Assets\Guida\GUIDA_GENERAZIONE_SCHEDE.md" />
+    <AvaloniaResource Include="..\generazione-laboratorio\motore-laboratorio.cs" Link="Assets\Guida\motore-laboratorio.cs" />
   </ItemGroup>
 
   <!-- Icona dell'app (step 14): sta qui, nella libreria UI condivisa, perche' e'

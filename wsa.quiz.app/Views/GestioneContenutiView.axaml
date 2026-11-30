@@ -9,6 +9,50 @@
              x:Class="Wsa.Quiz.App.Views.GestioneContenutiView"
              x:DataType="views:GestioneContenutiView">
 
+    <UserControl.Styles>
+        <Style Selector="Button.segmento">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="{DynamicResource SfondoRialzato}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaForte}"/>
+        </Style>
+        <Style Selector="Button.segmento /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SfondoRialzato}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaForte}"/>
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource TestoPrincipale}"/>
+        </Style>
+        <Style Selector="Button.segmento:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaForte}"/>
+        </Style>
+        <Style Selector="Button.segmento.attivo /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentoBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentoBrush}"/>
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource AccentoTestoBrush}"/>
+        </Style>
+        <Style Selector="Button.segmento.attivo:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentoHoverBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentoHoverBrush}"/>
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource AccentoTestoBrush}"/>
+        </Style>
+        <Style Selector="Button.segmento.attivo:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentoPressedBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentoPressedBrush}"/>
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource AccentoTestoBrush}"/>
+        </Style>
+        <Style Selector="Button.segmento:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaDebole}"/>
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource TestoAttenuato}"/>
+            <Setter Property="Opacity" Value="0.6"/>
+        </Style>
+    </UserControl.Styles>
+
     <ScrollViewer Margin="20,16,20,16" VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="16" Margin="{DynamicResource SzRiservaNav}">
 
@@ -19,6 +63,23 @@
                            TextWrapping="Wrap"
                            Foreground="{DynamicResource TestoAttenuato}"/>
             </StackPanel>
+
+            <!-- Interruttore globale Quiz | Laboratorio -->
+            <Grid ColumnDefinitions="*,6,*">
+                <Button Grid.Column="0"
+                        Classes="segmento"
+                        Classes.attivo="{Binding !Laboratorio}"
+                        Content="{x:Static r:Strings.Lab_ModoQuiz}"
+                        Click="OnModoQuizClick"/>
+                <Button Grid.Column="2"
+                        Classes="segmento"
+                        Classes.attivo="{Binding Laboratorio}"
+                        Content="{x:Static r:Strings.Lab_ModoLaboratorio}"
+                        Click="OnModoLabClick"/>
+            </Grid>
+
+            <!-- ============================== MODALITÀ QUIZ ============================== -->
+            <StackPanel Spacing="16" IsVisible="{Binding !Laboratorio}">
 
             <Border Background="{DynamicResource SfondoRialzato}"
                     BorderBrush="{DynamicResource RigaDebole}"
@@ -182,6 +243,124 @@
                 </StackPanel>
             </Border>
 
+            </StackPanel>
+
+            <!-- ============================== MODALITÀ LABORATORIO ============================== -->
+            <StackPanel Spacing="16" IsVisible="{Binding Laboratorio}">
+
+                <Border IsVisible="{Binding HaEsitoLab}"
+                        Background="{DynamicResource SfondoRialzato}"
+                        BorderBrush="{DynamicResource AccentoBrush}"
+                        BorderThickness="3,0,0,0"
+                        Padding="12,8">
+                    <TextBlock x:Name="EsitoLab"
+                               Text="{Binding EsitoLabText}"
+                               FontSize="12"
+                               TextWrapping="Wrap"/>
+                </Border>
+
+                <!-- Le tue schede -->
+                <Border Background="{DynamicResource SfondoRialzato}"
+                        BorderBrush="{DynamicResource RigaDebole}"
+                        BorderThickness="1"
+                        Padding="16">
+                    <StackPanel Spacing="12">
+                        <Border Classes="trattino">
+                            <TextBlock Text="{x:Static r:Strings.GestioneLab_LeTueSchedeTitolo}" FontWeight="SemiBold" FontSize="15"/>
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding LinguaggiSchede}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="views:LinguaggioSchedeItem">
+                                    <StackPanel Spacing="6" Margin="0,0,0,10">
+                                        <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="2" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Nome}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding ConteggioEtichetta}"
+                                                       FontSize="12"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource TestoAttenuato}"/>
+                                        </WrapPanel>
+                                        <ItemsControl ItemsSource="{Binding Proprie}"
+                                                      IsVisible="{Binding HaProprie}"
+                                                      Margin="12,0,0,0">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="views:SchedaPropriaListItem">
+                                                    <Border BorderBrush="{DynamicResource RigaDebole}"
+                                                            BorderThickness="0,1,0,0"
+                                                            Padding="0,6">
+                                                        <Grid ColumnDefinitions="*,Auto">
+                                                            <StackPanel Grid.Column="0" Spacing="1" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                                <TextBlock Text="{Binding Titolo}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                                                <TextBlock Text="{Binding LivelloEtichetta}" FontSize="11" Foreground="{DynamicResource TestoAttenuato}"/>
+                                                            </StackPanel>
+                                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                                <Button Content="{x:Static r:Strings.Comune_Elimina}" Click="OnEliminaSchedaClick"
+                                                                        IsTabStop="False" Classes="danger"
+                                                                        Padding="{DynamicResource SzBtnPadding}" FontSize="12"
+                                                                        IsVisible="{Binding NonInAttesaConferma}"/>
+                                                                <TextBlock Text="{x:Static r:Strings.Comune_Sicuro}" VerticalAlignment="Center" FontSize="12"
+                                                                           Foreground="{DynamicResource RossoTestoBrush}" FontWeight="SemiBold"
+                                                                           IsVisible="{Binding InAttesaConfermaEliminazione}"/>
+                                                                <Button Content="{x:Static r:Strings.Comune_SiElimina}" Click="OnConfermaEliminaSchedaClick"
+                                                                        IsTabStop="False" Classes="danger"
+                                                                        Padding="{DynamicResource SzBtnPadding}" FontSize="12"
+                                                                        IsVisible="{Binding InAttesaConfermaEliminazione}"/>
+                                                                <Button Content="{x:Static r:Strings.Comune_Annulla}" Click="OnAnnullaEliminaSchedaClick"
+                                                                        IsTabStop="False"
+                                                                        Padding="{DynamicResource SzBtnPadding}" FontSize="12"
+                                                                        IsVisible="{Binding InAttesaConfermaEliminazione}"/>
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Importa schede -->
+                <Border Background="{DynamicResource SfondoRialzato}"
+                        BorderBrush="{DynamicResource RigaDebole}"
+                        BorderThickness="1"
+                        Padding="16">
+                    <StackPanel Spacing="10">
+                        <Border Classes="trattino">
+                            <TextBlock Text="{x:Static r:Strings.GestioneLab_ImportaTitolo}" FontWeight="SemiBold" FontSize="15"/>
+                        </Border>
+                        <TextBlock Text="{x:Static r:Strings.GestioneLab_ImportaDescrizione}"
+                                   FontSize="12" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TestoAttenuato}"/>
+                        <Button Content="{x:Static r:Strings.GestioneLab_ScegliJson}"
+                                Click="OnScegliFileLabClick"
+                                Classes="accent"
+                                Padding="{DynamicResource SzBtnPadding}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Genera con l'IA -->
+                <Border Background="{DynamicResource SfondoRialzato}"
+                        BorderBrush="{DynamicResource RigaDebole}"
+                        BorderThickness="1"
+                        Padding="16">
+                    <StackPanel Spacing="10">
+                        <Border Classes="trattino">
+                            <TextBlock Text="{x:Static r:Strings.GestioneLab_IaTitolo}" FontWeight="SemiBold" FontSize="15"/>
+                        </Border>
+                        <TextBlock TextWrapping="Wrap" FontSize="12"
+                                   Foreground="{DynamicResource TestoAttenuato}"
+                                   Text="{x:Static r:Strings.GestioneLab_IaDescrizione}"/>
+                        <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
+                            <Button Content="{x:Static r:Strings.Gestione_ScaricaGuida}" Click="OnScaricaGuidaLabClick" Padding="{DynamicResource SzBtnPadding}"/>
+                            <Button Content="{x:Static r:Strings.Gestione_ScaricaMotore}" Click="OnScaricaMotoreLabClick" Padding="{DynamicResource SzBtnPadding}"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+
             <Border x:Name="PannelloAnteprima" IsVisible="False"
                     Background="{DynamicResource SfondoRialzato}"
                     BorderBrush="{DynamicResource RigaDebole}"
@@ -189,7 +368,34 @@
                 <StackPanel Spacing="10">
                     <TextBlock x:Name="AnteprimaTitoloText" FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap"/>
                     <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto">
-                        <ItemsControl x:Name="AnteprimaLista"/>
+                        <ItemsControl x:Name="AnteprimaLista">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="views:AnteprimaRigaItem">
+                                    <StackPanel Spacing="2" Margin="0,0,0,6">
+                                        <TextBlock Text="{Binding Testo}"
+                                                   FontSize="12"
+                                                   TextWrapping="Wrap"
+                                                   IsVisible="{Binding Normale}"/>
+                                        <TextBlock Text="{Binding Testo}"
+                                                   FontSize="12"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource RossoTestoBrush}"
+                                                   TextWrapping="Wrap"
+                                                   IsVisible="{Binding HaErrore}"/>
+                                        <TextBlock Text="{Binding Dettaglio}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource RossoTestoBrush}"
+                                                   TextWrapping="Wrap"
+                                                   IsVisible="{Binding HaDettaglioErrore}"/>
+                                        <TextBlock Text="{Binding Dettaglio}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource AmbraTestoBrush}"
+                                                   TextWrapping="Wrap"
+                                                   IsVisible="{Binding Sostituisce}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </ScrollViewer>
                     <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
                         <Button x:Name="BottoneConferma" Content="{x:Static r:Strings.Gestione_Conferma}" Click="OnConfermaImportClick"
