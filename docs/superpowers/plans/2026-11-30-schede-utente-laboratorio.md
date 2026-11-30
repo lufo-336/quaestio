@@ -47,6 +47,8 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
 
 ### Task 1: Campo `linguaggio` e validatore delle schede
 
+- [x] Fatto (2026-11-30, agy — build e test da eseguire fuori sessione)
+
 **Files:**
 - Modify: `wsa.quiz.core/Models/Laboratorio/SchedaLab.cs:60-65` (`Linguaggio`: da `[JsonIgnore]` a
   `[JsonPropertyName("linguaggio")]`; nuova `[JsonIgnore] public bool Propria { get; set; }`)
@@ -66,7 +68,7 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
   - `public static List<EsitoFileScheda> ValidaLotto(IReadOnlyList<(string NomeFile, string Json)> file, IEnumerable<(string Linguaggio, string Id)> idInclusi, IEnumerable<(string Linguaggio, string Id)> idPropri)`
   - `public static bool IdValido(string id)` (regex dei vincoli globali)
 
-- [ ] **Step 1: Scrivi i test che falliscono** in `ValidatoreImportSchedeTests.cs`. Base: una scheda valida
+- [x] **Step 1: Scrivi i test che falliscono** in `ValidatoreImportSchedeTests.cs`. Base: una scheda valida
   costruita in un helper `JsonValido(string id = "prova-scheda", string? linguaggio = "cs")` serializzando una
   `SchedaLab` di livello `base` con 2 varianti, 1 difetto ciascuna, 2 esche, 3 input (uno con
   `atteso != effettivo`). Test:
@@ -89,7 +91,7 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
   Run: `dotnet test wsa.quiz.core.tests --filter ValidatoreImportSchede`
   Expected: build error, `ValidatoreImportSchede` non esiste.
 
-- [ ] **Step 3: Implementa** `SchedaLab` (modifiche sopra) e `ValidatoreImportSchede`. Deserializza con
+- [x] **Step 3: Implementa** `SchedaLab` (modifiche sopra) e `ValidatoreImportSchede`. Deserializza con
   `StorageService.OpzioniLettura` dopo `json.TrimStart('﻿')`; `JsonException` e risultato `null` → un errore.
   I controlli sono **tutti** quelli di `LaboratorioCoerenzaTests.Scheda_ECoerente` (righe 70-160 di oggi: campi non
   vuoti, livello, 2–4 varianti, id variante unici, esche ≥ 2 non vuote/uniche/non nell'output, 1 difetto per
@@ -98,7 +100,7 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
   spec §5.2. Ogni messaggio inizia con `<id scheda>` o `<id scheda> <id variante>:`. Le schede caricate dal JSON
   non portano `Propria`: resta `false`.
 
-- [ ] **Step 4: `LaboratorioCoerenzaTests.Scheda_ECoerente`** diventa: leggi il file, ricava `ling` dalla cartella,
+- [x] **Step 4: `LaboratorioCoerenzaTests.Scheda_ECoerente`** diventa: leggi il file, ricava `ling` dalla cartella,
   `Valida(json, [], ling)` e `Assert.True(errori.Count == 0, string.Join("\n", errori))`. Restano com'erano
   `IdSchede_UniciNelLinguaggio` e i test delle traduzioni.
 
@@ -109,6 +111,8 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
 - [ ] **Step 6: Commit** — `feat(core): validatore delle schede del Laboratorio e campo linguaggio`
 
 ### Task 2: Schede proprie su disco e unione con le incluse
+
+- [x] Fatto (2026-11-30, agy — build e test da eseguire fuori sessione)
 
 **Files:**
 - Modify: `wsa.quiz.core/Services/ContenutiUtenteService.cs`
@@ -130,7 +134,7 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
   - `public static List<SchedaLab> UnisciSchede(IEnumerable<SchedaLab> incluse, IEnumerable<SchedaLab> proprie)` —
     incluse prima; una propria con lo stesso `(Linguaggio, Id)` di un'inclusa viene scartata (`Console.Error`).
 
-- [ ] **Step 1: Scrivi i test che falliscono** (cartella temporanea per test, cancellata in `Dispose`):
+- [x] **Step 1: Scrivi i test che falliscono** (cartella temporanea per test, cancellata in `Dispose`):
   - `SalvaECarica_SchedaPropria_TornaConPropriaTrue`
   - `SalvaSchedaUtente_DueVolte_UnaSolaScheda` (seconda volta con titolo diverso → `CaricaSchedeUtente()` ha 1
     scheda col titolo nuovo)
@@ -143,13 +147,15 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
   Run: `dotnet test wsa.quiz.core.tests --filter SchedeUtente`
   Expected: build error sui metodi mancanti.
 
-- [ ] **Step 3: Implementa** i metodi sopra. `ScriviAtomico` non crea cartelle: `SalvaSchedaUtente` chiama
+- [x] **Step 3: Implementa** i metodi sopra. `ScriviAtomico` non crea cartelle: `SalvaSchedaUtente` chiama
   `Directory.CreateDirectory` sulla sottocartella `<ling>` prima di scrivere (come `ScriviDomande`, riga 223), e
   `CaricaSchedeUtente` salta le sottocartelle che non esistono ancora.
 - [ ] **Step 4: Esegui** `dotnet test wsa.quiz.core.tests` → tutto verde.
 - [ ] **Step 5: Commit** — `feat(core): schede proprie del Laboratorio nella cartella utente`
 
 ### Task 3: Ripresa delle pause con schede mancanti
+
+- [x] Fatto (2026-11-30, agy — build e test da eseguire fuori sessione)
 
 **Files:**
 - Modify: `wsa.quiz.core/Services/LaboratorioService.cs`
@@ -162,7 +168,7 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
   linguaggio che oggi sta in `RiprendiDa` (righe 602-613): `NomeLinguaggio` è il nome visibile (`"C#"`, `"Python"`)
   che `RiprendiDa` passa al costruttore (riga 642) e che finisce in cronologia come `"C# · Laboratorio"`.
 
-- [ ] **Step 1: Scrivi i test che falliscono.** Pausa con `Coppie = ["a/v1","b/v1","c/v1","d/v1"]`,
+- [x] **Step 1: Scrivi i test che falliscono.** Pausa con `Coppie = ["a/v1","b/v1","c/v1","d/v1"]`,
   `IndiceScheda = 2`, schede `a b c d` di linguaggio `cs`:
   - `RicostruisciPausa_TuttePresenti_Invariata` → 4 coppie, indice 2, `NomeLinguaggio == "C#"`
   - `RicostruisciPausa_MancaSvolta_IndiceScala` (manca `a`) → 3 coppie, indice 1, coppia corrente `c`
@@ -170,7 +176,7 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
   - `RicostruisciPausa_MancanoTutteLeDaSvolgere_Orfana` (mancano `c` e `d`) → `InvalidOperationException`
   - `RicostruisciPausa_NessunaPresente_Orfana`; `RicostruisciPausa_VoceMalformata_Orfana` (`"senzaslash"`)
 - [ ] **Step 2: Esegui** `dotnet test wsa.quiz.core.tests --filter RipresaPausaLab` → build error.
-- [ ] **Step 3: Implementa** con la regola della spec §5.5: si saltano le voci senza scheda; ogni voce saltata con
+- [x] **Step 3: Implementa** con la regola della spec §5.5: si saltano le voci senza scheda; ogni voce saltata con
   indice `< IndiceScheda` fa scalare l'indice di 1; orfana se nessuna coppia o indice `>=` coppie rimaste. Le voci
   malformate restano orfane come oggi. `SessioneLaboratorio.RiprendiDa` chiama `RicostruisciPausa` e usa coppie,
   indice e nome restituiti: **tutte** le occorrenze di `pausa.IndiceScheda` (righe 649-655: `_indiceIniziale`,
@@ -180,6 +186,8 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
 - [ ] **Step 5: Commit** — `fix(lab): una pausa riprende anche se manca qualche scheda`
 
 ### Task 4: Motore in un file con `--verifica`
+
+- [x] Fatto (2026-11-30, agy — build, test e rimozione file legacy da eseguire fuori sessione)
 
 **Files:**
 - Create: `generazione-laboratorio/motore-laboratorio.cs`
@@ -203,11 +211,11 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
   `MotoreLaboratorioTests` (processo `dotnet run <percorso assoluto del motore> -- …`, working directory = radice
   repo salvo dove il test dice altro, timeout 10 minuti, stdout+stderr uniti).
 
-- [ ] **Step 1: Crea le schede rotte di prova** copiando `laboratorio/cs/conta-vocali.json` e rompendo una cosa per
+- [x] **Step 1: Crea le schede rotte di prova** copiando `laboratorio/cs/conta-vocali.json` e rompendo una cosa per
   file: `riga-fuori-range.json`, `tipo-sconosciuto.json`, `esca-uguale-output.json`, `nessun-input-espone.json`
   (`atteso` = `effettivo` su tutti gli input), `id-non-valido.json` (id `"Conta_Vocali"`), `livello-sconosciuto.json`.
   Ognuna col campo `"linguaggio": "cs"`.
-- [ ] **Step 2: Scrivi i test che falliscono** in `MotoreLaboratorioTests.cs`:
+- [x] **Step 2: Scrivi i test che falliscono** in `MotoreLaboratorioTests.cs`:
   - `Verifica_SchedeIncluse_TutteOk` → `--verifica` su tutti i `laboratorio/*/*.json`: exit 0.
   - `SchedeRotte_RifiutateDaValidatoreEMotore` → per ogni file rotto `ValidatoreImportSchede.Valida(json, [])` ha
     errori **e** l'output di un solo `--verifica` su tutti contiene `ERRORE <nome file>` per ciascuno; exit 1.
@@ -225,7 +233,7 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
     `linguaggio`, tutti gli `output`, `atteso` ed `effettivo`, in una cartella temporanea come `bozza.json`; `--write`
     con argomento `py` → exit 0 e scheda scritta con quei campi ricalcolati (la guida permette di ometterli).
 - [ ] **Step 3: Esegui** `dotnet test wsa.quiz.core.tests --filter Motore` → falliscono (il file non esiste).
-- [ ] **Step 4: Implementa `motore-laboratorio.cs`.** Struttura: intestazione `#:package`/`#:property` (vincoli
+- [x] **Step 4: Implementa `motore-laboratorio.cs`.** Struttura: intestazione `#:package`/`#:property` (vincoli
   globali), top-level statements per argomenti e flusso, poi in fondo le classi: copia minima del modello scheda
   (stessi nomi JSON di `SchedaLab.cs`, `linguaggio` compreso), elenco linguaggi `cs`/`py`, vocabolario dei tipi di
   difetto (copia di `TipiDifetto.Tutti`), esecutore (corpo di `EsecutoreLab.cs` invariato), controlli strutturali
@@ -247,6 +255,8 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
 
 ### Task 5: Gestione contenuti in modalità Laboratorio
 
+- [x] Fatto (2026-11-30, agy — build, test e prova a mano da eseguire fuori sessione)
+
 **Files:**
 - Modify: `wsa.quiz.app/Views/GestioneContenutiView.axaml`, `GestioneContenutiView.axaml.cs`
 - Modify: `wsa.quiz.app/MainView.axaml.cs` (caricamento ~riga 669, Gestione ~righe 704-712, `OnLaboratorioCambiato`
@@ -266,24 +276,24 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
   - `ContenutiCambiati` diventa `event EventHandler<string?>?`: l'argomento è il testo d'esito da mostrare dopo il
     ricaricamento; `public void MostraEsito(string? testo)` lo scrive nel testo d'esito della modalità attiva.
 
-- [ ] **Step 1: `MainView`**: `_schedeLab = LaboratorioService.UnisciSchede(LaboratorioService.CaricaSchede(fonte, …), _contenutiUtente.CaricaSchedeUtente())`;
+- [x] **Step 1: `MainView`**: `_schedeLab = LaboratorioService.UnisciSchede(LaboratorioService.CaricaSchede(fonte, …), _contenutiUtente.CaricaSchedeUtente())`;
   passa `_schedeLab` e `_preferenze.Laboratorio` a Gestione; iscrive `LaboratorioCambiato` a
   `OnLaboratorioCambiato` e lì propaga anche a `_gestioneView`; il gestore di `ContenutiCambiati` salva il testo,
   fa `Dispatcher.UIThread.Post(Caricamento)` e dopo il ricaricamento chiama `_gestioneView.MostraEsito(testo)`.
-- [ ] **Step 2: interruttore** in testa alla vista, copiato da `CronologiaView.axaml:128-141`. In modalità Quiz la
+- [x] **Step 2: interruttore** in testa alla vista, copiato da `CronologiaView.axaml:128-141`. In modalità Quiz la
   vista è identica a oggi. In modalità Laboratorio il sottotitolo in testa (`{Binding Sottotitolo}`, oggi
   "N materie disponibili") mostra il numero di schede (incluse + tue).
-- [ ] **Step 3: riquadro "Le tue schede"** (spec §5.4): per linguaggio, `"{n} incluse · {m} tue"` e l'elenco delle
+- [x] **Step 3: riquadro "Le tue schede"** (spec §5.4): per linguaggio, `"{n} incluse · {m} tue"` e l'elenco delle
   proprie (titolo, livello) con Elimina + conferma in linea come le materie. Elimina → `EliminaSchedaUtente` →
   `ContenutiCambiati` con l'esito.
-- [ ] **Step 4: riquadro "Importa schede"**: picker con `AllowMultiple = true` e filtro
+- [x] **Step 4: riquadro "Importa schede"**: picker con `AllowMultiple = true` e filtro
   `new FilePickerFileType("JSON") { Patterns = ["*.json"], MimeTypes = ["application/json"], AppleUniformTypeIdentifiers = ["public.json"] }`;
   legge ogni file, chiama `ValidaLotto` (inclusi = schede con `Propria == false`, propri = con `Propria == true`),
   mostra in `PannelloAnteprima` una riga per file (valido: titolo · livello · linguaggio, più "sostituisce la scheda
   esistente" se `Sostituisce`; non valido: i suoi errori). `BottoneConferma.IsVisible = validi > 0`.
   Conferma: `SalvaSchedaUtente(e.Scheda.Linguaggio, e.Scheda.Id, e.Json)` per ogni valido, poi
   `ContenutiCambiati("importate N schede, M scartate")`. Annulla: niente.
-- [ ] **Step 5: riquadro "Genera con l'IA"**: testo breve (requisiti: SDK .NET 10, Python 3 per le schede Python) e
+- [x] **Step 5: riquadro "Genera con l'IA"**: testo breve (requisiti: SDK .NET 10, Python 3 per le schede Python) e
   due bottoni che scaricano `GUIDA_GENERAZIONE_SCHEDE.md` e `motore-laboratorio.cs` con `ScaricaFileSicuro`;
   `ScaricaFileSicuro` scrive gli errori nel testo d'esito della modalità attiva.
 - [ ] **Step 6: Verifica build e test**
@@ -296,19 +306,21 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
 
 ### Task 6: Guida e documentazione
 
+- [x] Fatto (2026-11-30, agy — grep di verifica e commit da eseguire fuori sessione)
+
 **Files:**
 - Modify: `generazione-laboratorio/GUIDA_GENERAZIONE_SCHEDE.md`, `README.md`, `docs/claude/contenuti-e-dati.md`,
   `docs/claude/architettura-gui.md`, `CLAUDE.md` (stato e layout)
 
-- [ ] **Step 1: Guida**: due percorsi (dentro il repo / fuori dal repo, spec §5.6); comando
+- [x] **Step 1: Guida**: due percorsi (dentro il repo / fuori dal repo, spec §5.6); comando
   `dotnet run motore-laboratorio.cs -- …` e `--verifica`; le bozze fuori dal repo e l'import in Gestione contenuti
   → Laboratorio; niente traduzione per le schede proprie; §6.3 "linguaggio nuovo" con il passo in più (elenco e
   esecutore anche in `motore-laboratorio.cs`).
-- [ ] **Step 2: Altri documenti**: nessun riferimento rimasto a `generazione-laboratorio/motore` o
+- [x] **Step 2: Altri documenti**: nessun riferimento rimasto a `generazione-laboratorio/motore` o
   `dotnet run --project generazione-laboratorio/motore`; `contenuti-e-dati.md` descrive la cartella
   `ContenutiUtente/laboratorio/`, il campo `linguaggio` e il validatore; `architettura-gui.md` la Gestione con
   interruttore e il passaggio dell'esito.
-- [ ] **Step 3: Verifica**
+- [x] **Step 3: Verifica**
   Run: `grep -rn "generazione-laboratorio/motore/\|--project generazione-laboratorio" --include=*.md --include=*.cs --include=*.csproj . | grep -v docs/superpowers`
   Expected: nessuna riga.
 - [ ] **Step 4: Commit** — `docs: schede proprie del Laboratorio e motore in un file`

@@ -666,7 +666,9 @@ public partial class MainView : UserControl
                 : _tutteDomande.Where(d => !esclSet.Contains((d.MateriaId, d.Categoria))).ToList();
 
             _mappaDomande = _tutteDomande.ToDictionary(d => d.Id, d => d);
-            _schedeLab = LaboratorioService.CaricaSchede(fonte, _storage.LinguaContenuti);
+            _schedeLab = LaboratorioService.UnisciSchede(
+                LaboratorioService.CaricaSchede(fonte, _storage.LinguaContenuti),
+                _contenutiUtente.CaricaSchedeUtente());
 
             StatoHeaderText.Text = string.Format(Strings.Shell_Conteggi, _materie.Count, _domandeAttive.Count);
 
@@ -703,13 +705,18 @@ public partial class MainView : UserControl
 
             // ---------- Tab Gestione contenuti ----------
             _gestioneView = new GestioneContenutiView();
-            _gestioneView.Inizializza(_storage, _contenutiUtente!, _materie, _tutteDomande, esclSet);
+            _gestioneView.Inizializza(_storage, _contenutiUtente!, _materie, _tutteDomande, esclSet, _schedeLab, _preferenze.Laboratorio);
+            _gestioneView.LaboratorioCambiato += OnLaboratorioCambiato;
             // Post invece di chiamata diretta: ContenutiCambiati viene sollevato da un
             // Click handler di _gestioneView stessa, che _gestioneArea.Content sta per
             // sostituire. Ricostruire subito l'albero visivo (sincrono, rientrante)
             // mentre Avalonia sta ancora smontando l'evento Click in corso blocca la
             // UI; Post rimanda il refresh al termine del dispatch dell'evento corrente.
-            _gestioneView.ContenutiCambiati += (_, _) => Dispatcher.UIThread.Post(Caricamento);
+            _gestioneView.ContenutiCambiati += (_, esito) => Dispatcher.UIThread.Post(() =>
+            {
+                Caricamento();
+                _gestioneView?.MostraEsito(esito);
+            });
             _gestioneArea.Content = _gestioneView;
 
             // ---------- Tab Impostazioni ----------
@@ -778,6 +785,8 @@ public partial class MainView : UserControl
                 _statisticheView.Laboratorio = laboratorio;
             if (_sospesiView != null && _sospesiView.Laboratorio != laboratorio)
                 _sospesiView.Laboratorio = laboratorio;
+            if (_gestioneView != null && _gestioneView.Laboratorio != laboratorio)
+                _gestioneView.Laboratorio = laboratorio;
 
             if (_storage != null)
             {

@@ -69,17 +69,17 @@ The project was largely **vibe-coded** in collaboration with AI assistants (Clau
 
 ## Current Goal
 
-Quaestio has evolved beyond its original coursework focus into a general-purpose study and self-assessment tool. Anyone can take quizzes on existing technical subjects, practice code reading and bug finding in the Code Lab, or import custom question sets for their own study routines.
+Quaestio has evolved beyond its original coursework focus into a general-purpose study and self-assessment tool. Anyone can take quizzes on existing technical subjects, practice code reading and bug finding in the Code Lab, or import custom question sets and Code Lab exercises for their own study routines.
 
 ## Features
 
-- **Code Lab ("Lab" / "Laboratorio"):** Interactive exercises on real C# and Python functions to train code reading, code review, and testing across three steps (*Predict the output*, *Find the bug*, *Break the function*) and three difficulty levels (Basic, Medium, Advanced). A **Quiz | Lab** switch is available in Home, History, Statistics, and Paused.
+- **Code Lab ("Lab" / "Laboratorio"):** Interactive exercises on real C# and Python functions to train code reading, code review, and testing across three steps (*Predict the output*, *Find the bug*, *Break the function*) and three difficulty levels (Basic, Medium, Advanced). A **Quiz | Lab** switch is available in Home, History, Statistics, Paused, and Manage Content.
 - **Classic, Rotation, and Weak Points Modes:** Take a quiz where each question appears once, play in rotation mode where wrong answers cycle back into the queue until answered correctly, or choose **Weak points** mode to review previously missed questions (with filters off by default and cross-counted totals). An optional second chance lets you retry right away after a mistake.
 - **Flexible Filters:** Filter questions by subject, category, or cross-cutting question type (`codice` for code snippets, `teoria` for theoretical concepts, and `architettura` for architectural patterns).
 - **Pause & Resume:** Suspend an ongoing quiz or Code Lab exercise at any point and resume later from where you left off.
 - **Detailed History:** Review past quiz and lab sessions with scores, completion times, and a full drill-down showing user answers versus correct answers.
 - **Master-Detail Statistics with Review:** Adaptive master-detail statistics view with color-coded performance breakdown (red, amber, green) by subject, category, and defect type, plus a *Review* action to immediately practice missed questions or failed lab exercises.
-- **Content Management:** Create custom subjects or add questions to existing ones directly in the app by importing JSON files.
+- **Content Management:** Create custom subjects, add questions to existing ones, or import and manage custom Code Lab exercises directly in the app by importing JSON files, with in-app downloads for the AI generation guides and engines.
 - **Formatted Code Rendering:** Syntax-formatted code blocks with line numbering and monospace typography (`JetBrains Mono NL`), optimized for both large screens and touch displays.
 - **Multilingual Support:** Switch between English and Italian for UI labels, question banks, and Code Lab exercises.
 - **Visual Design & User Color:** Sharp-corner interface using the `Archivo` typeface and a 16-ink palette, with section-colored desktop tabs, a colored bottom navigation bar and horizontal swipe navigation on phones, and a user-chosen ink color (from the 16 inks) for headers and titles.
@@ -96,13 +96,13 @@ Code Lab currently includes **C#** and **Python**, organized into three levels (
 
 The app itself never compiles or executes code on the user's device: at runtime it only compares user selections against precomputed JSON data. Instead, every output, expected value, and actual value is verified in the xUnit test suite by executing the code for real—using Roslyn (`Microsoft.CodeAnalysis.CSharp.Scripting`) for C# and the system Python interpreter for Python.
 
-New exercises are authored using the guide and runner engine in [`generazione-laboratorio/`](generazione-laboratorio/) ([`GUIDA_GENERAZIONE_SCHEDE.md`](generazione-laboratorio/GUIDA_GENERAZIONE_SCHEDE.md) and `generazione-laboratorio/motore`). Given a draft with the healthy reference code, the defective variants, and the test calls, the engine runs the code, computes all outputs, validates distractors, fixes, and traps, and writes the final JSON file to `laboratorio/<lang>/`.
+New exercises are authored using the guide and single-file .NET 10 runner engine in [`generazione-laboratorio/`](generazione-laboratorio/) ([`GUIDA_GENERAZIONE_SCHEDE.md`](generazione-laboratorio/GUIDA_GENERAZIONE_SCHEDE.md) and [`motore-laboratorio.cs`](generazione-laboratorio/motore-laboratorio.cs), both downloadable from the in-app "Manage content" tab in Lab mode). Given a draft with the healthy reference code, the defective variants, and the test calls (`dotnet run motore-laboratorio.cs -- <draft.json> <cs|py> [--write]`), the engine runs the code, checks structural and execution constraints, computes all outputs, validates distractors, fixes, and traps, and writes the final JSON file (`laboratorio/<lang>/<id>.json` inside the repo, or `<id>.json` next to the draft outside the repo so it can be imported directly in the app).
 
 ## Architecture
 
 Quaestio is organized around a shared core library and platform-specific heads:
 
-- **`Wsa.Quiz.Core`**: Domain models (`Domanda`, `Materia`, `RisultatoQuiz`, `SchedaLab`), state machines, and business services (`QuizService`, `StorageService`, `StatisticheService`, `LaboratorioService`).
+- **`Wsa.Quiz.Core`**: Domain models (`Domanda`, `Materia`, `RisultatoQuiz`, `SchedaLab`), state machines, and business services (`QuizService`, `StorageService`, `StatisticheService`, `LaboratorioService`, `ContenutiUtenteService`, `ValidatoreImportDomande`, `ValidatoreImportSchede`).
 - **`Wsa.Quiz.App`**: Shared Avalonia UI containing views, user controls (including `TestoConCodice`), and view state (`SessioneQuiz`, `SessioneLaboratorio`). Built using code-behind and `INotifyPropertyChanged`.
 - **Platform Heads**:
   - `wsa.quiz.cli`: Terminal / console head.
@@ -110,9 +110,9 @@ Quaestio is organized around a shared core library and platform-specific heads:
   - `wsa.quiz.android`: Android head (APK, single-view with touch navigation).
   - `wsa.quiz.ios`: iOS / iPadOS head.
   - `wsa.quiz.browser`: WebAssembly head deployed as a static bundle.
-- **Storage Layer**: Persistent data (history, paused quiz and lab sessions, user preferences, custom subjects) is written to the platform user data directory (`%APPDATA%\WsaQuiz`, `~/.config/WsaQuiz`, `~/Library/Application Support/WsaQuiz`, or app sandbox) or browser `localStorage` under WebAssembly.
-- **`wsa.quiz.core.tests`**: xUnit tests covering question parsing, JSON and translation integrity, scoring, and real execution of all Code Lab exercises and variants (Roslyn for C#, Python interpreter for Python).
-- **Content Generation Tools**: `generazione-domande/` (guide and Node.js engine for balanced multiple-choice question banks) and `generazione-laboratorio/` (guide and .NET engine that executes drafts and generates Code Lab JSON files).
+- **Storage Layer**: Persistent data (history, paused quiz and lab sessions, user preferences, custom subjects and Code Lab exercises) is written to the platform user data directory (`%APPDATA%\WsaQuiz`, `~/.config/WsaQuiz`, `~/Library/Application Support/WsaQuiz`, or app sandbox) or browser `localStorage` under WebAssembly.
+- **`wsa.quiz.core.tests`**: xUnit tests covering question parsing, JSON and translation integrity, scoring, validation, and real execution of all Code Lab exercises and variants via `motore-laboratorio.cs -- --verifica` (Roslyn for C#, Python interpreter for Python).
+- **Content Generation Tools**: `generazione-domande/` (guide and Node.js engine for balanced multiple-choice question banks) and `generazione-laboratorio/` (guide and single-file .NET 10 engine `motore-laboratorio.cs` that executes drafts and generates Code Lab JSON files).
 
 ```mermaid
 flowchart TD

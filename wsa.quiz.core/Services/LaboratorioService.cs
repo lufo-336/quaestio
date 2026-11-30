@@ -60,6 +60,45 @@ public static class LaboratorioService
     }
 
     /// <summary>
+    /// Unisce le schede incluse e quelle dell'utente: le incluse precedono;
+    /// un'eventuale scheda propria con lo stesso <c>(Linguaggio, Id)</c> di un'inclusa viene scartata.
+    /// </summary>
+    public static List<SchedaLab> UnisciSchede(
+        IEnumerable<SchedaLab> incluse,
+        IEnumerable<SchedaLab> proprie)
+    {
+        var risultato = new List<SchedaLab>();
+        var visti = new HashSet<(string Linguaggio, string Id)>();
+
+        if (incluse != null)
+        {
+            foreach (var s in incluse)
+            {
+                if (s == null) continue;
+                if (visti.Add((s.Linguaggio ?? string.Empty, s.Id ?? string.Empty)))
+                    risultato.Add(s);
+            }
+        }
+
+        if (proprie != null)
+        {
+            foreach (var s in proprie)
+            {
+                if (s == null) continue;
+                var chiave = (s.Linguaggio ?? string.Empty, s.Id ?? string.Empty);
+                if (!visti.Add(chiave))
+                {
+                    Console.Error.WriteLine($"[ATTENZIONE] Scheda utente '{chiave.Item1}/{chiave.Item2}' scartata: già presente.");
+                    continue;
+                }
+                risultato.Add(s);
+            }
+        }
+
+        return risultato;
+    }
+
+    /// <summary>
     /// Sovrappone titolo, requisito, indizi e spiegazioni tradotti da
     /// <c>traduzioni/&lt;lingua&gt;/laboratorio/&lt;linguaggio&gt;/&lt;schedaId&gt;.json</c>.
     /// Mai bloccante: file assente o rotto lascia la scheda in italiano;
@@ -385,6 +424,80 @@ public static class LaboratorioService
         }
 
         return risultato;
+    }
+
+    /// <summary>
+    /// Ricostruisce le coppie e l'indice corrente di una <see cref="PausaLaboratorio"/>
+    /// rispetto alle <paramref name="schede"/> disponibili, saltando le schede non più presenti.
+    /// Ogni voce mancante prima di <see cref="PausaLaboratorio.IndiceScheda"/> fa scalare l'indice di 1.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// Se la pausa non è valida, ha una voce malformata, oppure non resta alcuna coppia da svolgere.
+    /// </exception>
+    public static (List<(SchedaLab Scheda, VarianteLab Variante)> Coppie, int Indice, string NomeLinguaggio)
+        RicostruisciPausa(PausaLaboratorio pausa, IReadOnlyList<SchedaLab> schede)
+    {
+        if (pausa == null || pausa.Coppie == null || pausa.Coppie.Count == 0)
+            throw new InvalidOperationException(Strings.Lab_PausaOrfana);
+
+        if (pausa.IndiceScheda < 0 || pausa.IndiceScheda >= pausa.Coppie.Count)
+            throw new InvalidOperationException(Strings.Lab_PausaOrfana);
+
+        string langId = pausa.Linguaggio ?? string.Empty;
+        string nomeLinguaggio = langId;
+        foreach (var (id, nome) in Linguaggi)
+        {
+            if (string.Equals(id, pausa.Linguaggio, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(nome, pausa.Linguaggio, StringComparison.OrdinalIgnoreCase))
+            {
+                langId = id;
+                nomeLinguaggio = nome;
+                break;
+            }
+        }
+
+        var perChiave = new Dictionary<(string SchedaId, string VarianteId), (SchedaLab Scheda, VarianteLab Variante)>();
+        if (schede != null)
+        {
+            foreach (var s in schede)
+            {
+                if (s == null || s.Varianti == null ||
+                    !string.Equals(s.Linguaggio, langId, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                foreach (var v in s.Varianti)
+                    perChiave.TryAdd((s.Id, v.Id), (s, v));
+            }
+        }
+
+        var coppie = new List<(SchedaLab Scheda, VarianteLab Variante)>(pausa.Coppie.Count);
+        int indice = pausa.IndiceScheda;
+
+        for (int i = 0; i < pausa.Coppie.Count; i++)
+        {
+            var voce = pausa.Coppie[i];
+            if (string.IsNullOrEmpty(voce))
+                throw new InvalidOperationException(Strings.Lab_PausaOrfana);
+
+            int sep = voce.IndexOf('/');
+            if (sep <= 0 || sep >= voce.Length - 1)
+                throw new InvalidOperationException(Strings.Lab_PausaOrfana);
+
+            string schedaId = voce[..sep];
+            string varianteId = voce[(sep + 1)..];
+            if (!perChiave.TryGetValue((schedaId, varianteId), out var coppia))
+            {
+                if (i < pausa.IndiceScheda)
+                    indice--;
+                continue;
+            }
+
+            coppie.Add(coppia);
+        }
+
+        if (coppie.Count == 0 || indice < 0 || indice >= coppie.Count)
+            throw new InvalidOperationException(Strings.Lab_PausaOrfana);
+
+        return (coppie, indice, nomeLinguaggio);
     }
 
     private static Dictionary<(string Ling, string SchedaId, string VarianteId), (DateTime DataOra, bool Sbagliata)>

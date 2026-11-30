@@ -136,16 +136,17 @@ Dal 2026-11-27 anche **Python (`py`)**, stessa struttura (9 schede / 18 varianti
 ### Formato JSON (`wsa.quiz.core/Models/Laboratorio/`)
 
 - **`SchedaLab` (`SchedaLab.cs`)**:
-  - `id`: kebab-case unico nel linguaggio (es. `"media-voti"`), senza `:`;
+  - `id`: kebab-case ASCII (`^[a-z0-9]+(-[a-z0-9]+)*$`, `ValidatoreImportSchede.IdValido`), unico nel linguaggio (es. `"media-voti"`), senza `:`, `/` o `..`;
+  - `linguaggio` (`[JsonPropertyName("linguaggio")]`): id del linguaggio (`"cs"`, `"py"`, tra quelli di `LaboratorioService.Linguaggi`). Obbligatorio nei file importati dall'utente (scritto automaticamente dal motore con `--write`); nelle schede incluse può mancare perché `LaboratorioService.CaricaSchede` lo valorizza in base alla cartella (`laboratorio/<ling>/`);
+  - `Propria` (`[JsonIgnore]`): `true` per le schede caricate dalla cartella utente (`ContenutiUtenteService.CaricaSchedeUtente`), `false` per le incluse;
   - `titolo`: titolo breve mostrato in testa;
   - `livello`: `"base"`, `"media"` o `"alta"` (`LivelliLab`);
   - `requisito`: 1–3 frasi su cosa deve fare il codice;
-  - `chiamata`: istruzioni C# per il passo 1 (*Prevedi l'output*) che invocano il codice e stampano con `Console.WriteLine`;
-  - `codiceSano`: `List<string>` (una riga per elemento) del codice corretto; non mostrato all'utente, usato dai test per verificare `atteso`;
-  - `varianti`: 2–4 oggetti `VarianteLab`;
-  - `Linguaggio` (`[JsonIgnore]`): valorizzato al caricamento da `LaboratorioService.CaricaSchede` in base alla cartella (`"cs"`).
+  - `chiamata`: istruzioni per il passo 1 (*Prevedi l'output*) che invocano il codice e stampano il risultato (`Console.WriteLine` in C#, `print` in Python);
+  - `codiceSano`: `List<string>` (una riga per elemento) del codice corretto; non mostrato all'utente, usato dal motore e dai test per verificare `atteso`;
+  - `varianti`: 2–4 oggetti `VarianteLab`.
 - **`VarianteLab`**:
-  - `id`: `"v1"`, `"v2"`… (unico nella scheda, senza `:`);
+  - `id`: kebab-case ASCII (`"v1"`, `"v2"`…), unico nella scheda;
   - `righe`: `List<string>` del codice col difetto mostrato all'utente;
   - `output`: `List<string>` delle righe stampate da `righe` + `chiamata`;
   - `esche`: almeno 2 righe plausibili ma false, tutte distinte fra loro e assenti da `output` (usate nei menu del livello `base` e nelle tessere di `media`/`alta`);
@@ -158,21 +159,44 @@ Dal 2026-11-27 anche **Python (`py`)**, stessa struttura (9 schede / 18 varianti
   - `spiegazione`: spiegazione didattica mostrata all'esito e salvata nel dettaglio;
   - `correzione` e `trappole`: obbligatori a livello `media` (`correzione` sostituisce `riga`; `trappole` contiene esattamente 2 righe sbagliate ma plausibili, diverse fra loro, dalla `correzione` e dalla riga difettosa).
 
+### Schede proprie dell'utente (`ContenutiUtente/laboratorio/`) e validatore
+
+- **`ValidatoreImportSchede` (`wsa.quiz.core/Services/ValidatoreImportSchede.cs`)**:
+  - `Valida(json, idInclusi, linguaggioCartella = null)` è l'unica fonte dei controlli strutturali in Core (usata sia all'import sia da `LaboratorioCoerenzaTests` sulle schede incluse). Rimuove un eventuale BOM iniziale (`TrimStart('\uFEFF')`), deserializza senza mai lanciare eccezioni all'esterno e verifica: id kebab-case di scheda e varianti (`IdValido`), `linguaggio` presente (o fornito da `linguaggioCartella`) e appartenente a `LaboratorioService.Linguaggi`, assenza di collisione con `(linguaggio, id)` delle schede incluse, campi non vuoti, livello valido, 2–4 varianti, esche ≥ 2 non vuote/uniche/fuori da `output`, 1 difetto per `base`/`media` e 2–3 per `alta` con righe in range e tipi nel vocabolario, `correzione` e 2 `trappole` distinte per `media`, 3–4 input con chiamate distinte di cui almeno uno che espone il difetto e almeno uno no.
+  - `ValidaLotto(file, idInclusi, idPropri)` valida una selezione multipla di file JSON restituendo `List<EsitoFileScheda>` (`NomeFile`, `Json` senza BOM, `Scheda`, `Errori`, `Sostituisce`): segnala in errore i duplicati `(linguaggio, id)` dentro lo stesso lotto e imposta `Sostituisce = true` se `(linguaggio, id)` coincide con una scheda propria già presente (il reimport aggiorna la scheda esistente senza duplicarla).
+- **`ContenutiUtenteService` (`CaricaSchedeUtente`, `SalvaSchedaUtente`, `EliminaSchedaUtente`)**:
+  - Le schede importate dall'utente vivono in `<cartellaUtente>/ContenutiUtente/laboratorio/<ling>/<id>.json`.
+  - Scritture ed eliminazioni passano **esclusivamente** per `StorageService.ScriviAtomico` e `StorageService.EliminaFile` (necessario per la persistenza su `localStorage` in WebAssembly), creando la sottocartella `<ling>` prima di scrivere e verificando linguaggio, id kebab-case e che `Path.GetFullPath` resti sotto `ContenutiUtente/laboratorio/`.
+  - `CaricaSchedeUtente()` legge i `.json` per ciascun linguaggio di `LaboratorioService.Linguaggi`, li valida con `ValidatoreImportSchede.Valida(json, [], ling)`, salta i file corrotti o non validi con un messaggio su `Console.Error` e imposta `Propria = true`. Sulle schede proprie non si applicano file di traduzione.
+- **Unione e ripresa pause (`LaboratorioService`)**:
+  - `LaboratorioService.UnisciSchede(incluse, proprie)` unisce le due liste mantenendo le incluse per prime e scartando (con avviso su `Console.Error`) eventuali schede proprie che avessero lo stesso `(Linguaggio, Id)` di un'inclusa.
+  - `LaboratorioService.RicostruisciPausa(pausa, schede)` ricostruisce le coppie `(SchedaLab, VarianteLab)` saltando le schede/varianti eliminate dopo la creazione della pausa e scalando `IndiceScheda` di 1 per ogni voce saltata prima dell'indice corrente; dichiara la pausa orfana (`InvalidOperationException(Strings.Lab_PausaOrfana)`) solo se non resta alcuna scheda da svolgere.
+
 ### Convenzioni: script, eccezioni, cultura
 
 - **Script C#**: `codiceSano` e `righe` sono codice C# valido come script top-level (funzioni a livello superiore, senza `class Program` o `Main`), eseguito con gli using impliciti `System`, `System.Linq`, `System.Collections.Generic`, `System.Text`.
 - **Eccezioni non gestite**: se l'esecuzione solleva un'eccezione, l'output registrato in `output`, `atteso` o `effettivo` consiste nelle eventuali righe stampate fino a quel punto seguite da una riga `!NomeEccezione` (es. `!NullReferenceException`, `!DivideByZeroException`, `!ArgumentOutOfRangeException`). Nelle stringhe multilinea (`chiamata`, `atteso`, `effettivo`) le righe sono separate da `\n`.
-- **Script Python** (`laboratorio/py/`): modulo Python 3 con funzioni a livello superiore, la `chiamata` stampa con `print(...)`. Gli output sono quelli reali di `print` (`True`, `None`, `90.0`, `[1, 2]`); un'eccezione non gestita dà `!NomeEccezione` (es. `!ZeroDivisionError`), un `SyntaxError`/`IndentationError` conta come "non compila" (ammesso solo nelle trappole). Il test lancia `py -3` su Windows e `python3` altrove: per `dotnet test` serve Python installato.
-- **Cultura invariante**: tutti gli output sono valutati con `CultureInfo.InvariantCulture` (decimali col punto, es. `7.5`). Nel runner di test (`LaboratorioEsecuzioneTests.Esegui`), oltre a impostare `CultureInfo.CurrentCulture = CultureInfo.InvariantCulture`, lo `StringWriter` passato a `Console.SetOut` va costruito esplicitamente con `new StringWriter(CultureInfo.InvariantCulture)`: `TextWriter` fissa infatti il proprio `FormatProvider` al momento della costruzione, perciò un `new StringWriter()` senza argomenti cattura la cultura del sistema operativo (formattando `7,5` su macchine italiane).
+- **Script Python** (`laboratorio/py/`): modulo Python 3 con funzioni a livello superiore, la `chiamata` stampa con `print(...)`. Gli output sono quelli reali di `print` (`True`, `None`, `90.0`, `[1, 2]`); un'eccezione non gestita dà `!NomeEccezione` (es. `!ZeroDivisionError`), un `SyntaxError`/`IndentationError` conta come "non compila" (ammesso solo nelle trappole). Il motore lancia `py -3` su Windows e `python3` altrove: per eseguire o verificare schede Python serve Python 3 installato.
+- **Cultura invariante**: tutti gli output sono valutati con `CultureInfo.InvariantCulture` (decimali col punto, es. `7.5`). Nell'esecutore C# del motore (`generazione-laboratorio/motore-laboratorio.cs`, `EsecutoreLab.EseguiCSharp`), oltre a impostare `CultureInfo.CurrentCulture = CultureInfo.InvariantCulture`, lo `StringWriter` passato a `Console.SetOut` va costruito esplicitamente con `new StringWriter(CultureInfo.InvariantCulture)`: `TextWriter` fissa infatti il proprio `FormatProvider` al momento della costruzione, perciò un `new StringWriter()` senza argomenti cattura la cultura del sistema operativo (formattando `7,5` su macchine italiane).
 
-### Scrivere schede nuove
+### Scrivere schede nuove (`generazione-laboratorio/motore-laboratorio.cs`)
 
-Guida (riusabile come prompt per un'IA) e motore in `generazione-laboratorio/`: si scrive una bozza in
-`generazione-laboratorio/bozze/<ling>/` (ignorata da git), il motore
-(`dotnet run --project generazione-laboratorio/motore -- <bozza> <id linguaggio> [--write]`) esegue il codice, calcola
-`output`/`atteso`/`effettivo`, controlla esche, input, correzione e trappole e scrive `laboratorio/<ling>/<id>.json`.
-L'esecutore (`generazione-laboratorio/motore/EsecutoreLab.cs`) è lo stesso dei test, collegato nel csproj di
-`wsa.quiz.core.tests`. Il progetto del motore è fuori da `Wsa.Quiz.sln`.
+Guida (`GUIDA_GENERAZIONE_SCHEDE.md`, riusabile come prompt per un'IA) e motore (`motore-laboratorio.cs`) vivono in
+`generazione-laboratorio/` e sono incorporati come `AvaloniaResource` in `Wsa.Quiz.App.csproj` per essere scaricabili
+dall'app (*Gestione contenuti → Laboratorio → Genera con l'IA*). Il motore è un'applicazione file-based .NET 10 in
+**un solo file** (`#:package Microsoft.CodeAnalysis.CSharp.Scripting@5.12.0`, `#:property PublishAot=false`),
+indipendente dal repo:
+
+- **Preparazione bozza**: `dotnet run generazione-laboratorio/motore-laboratorio.cs -- <bozza.json> <cs|py> [--write]`
+  controlla i vincoli strutturali prima dell'esecuzione, esegue il codice, calcola `output`/`atteso`/`effettivo`,
+  verifica esche, input, correzione e trappole e, con `--write`, scrive il JSON finale comprensivo del campo
+  `"linguaggio"`. Se lanciato **dentro il repo** (trova `Wsa.Quiz.sln` risalendo le cartelle) scrive in
+  `laboratorio/<ling>/<id>.json` (ricalcolando anche in posto una scheda già lì); **fuori dal repo** scrive
+  `<id>.json` accanto alla bozza, rifiutando di sovrascriverla se il percorso coincide.
+- **Verifica rigorosa**: `dotnet run generazione-laboratorio/motore-laboratorio.cs -- --verifica <file.json>...`
+  controlla una o più schede già scritte in un solo processo (Roslyn si avvia una volta sola), senza scrivere nulla,
+  stampando `OK <nome file>` oppure `ERRORE <nome file>: <messaggio>` ed uscendo con codice 1 su qualunque errore
+  strutturale o differenza fra i valori nel file e quelli ricalcolati.
 
 ### Verifica con i test
 
@@ -180,17 +204,18 @@ L'app non compila né esegue codice sul dispositivo: confronta solo le scelte de
 La validazione avviene in sviluppo con:
 
 ```powershell
-dotnet test wsa.quiz.core.tests --filter Laboratorio
+dotnet test wsa.quiz.core.tests --filter "Laboratorio|Motore|ValidatoreImportSchede|SchedeUtente|RipresaPausaLab"
 ```
 
-- **`LaboratorioCoerenzaTests`**: controlla struttura JSON, unicità degli id, vincoli su `righe`/`esche`/`difetti`/`input` e completezza delle traduzioni inglesi.
-- **`LaboratorioEsecuzioneTests`**: esegue ogni variante: C# con Roslyn (`Microsoft.CodeAnalysis.CSharp.Scripting`, dipendenza del solo progetto di test), Python con l'interprete di sistema (`EseguiPython`). Verifica che `righe + chiamata` stampi `output`, che su ogni `input` `codiceSano` stampi `atteso` e `righe` stampi `effettivo`, e — per il livello `media` — che la riga `correzione` produca `atteso` su tutti gli input mentre ciascuna `trappola` fallisca (o non compili) su almeno un input. Quando un'asserzione fallisce, il messaggio riporta scheda, variante, input e il valore reale stampato dal codice.
+- **`LaboratorioCoerenzaTests`**: valida ogni scheda inclusa tramite `ValidatoreImportSchede.Valida`, controlla l'unicità degli id per linguaggio e verifica la completezza delle traduzioni inglesi.
+- **`MotoreLaboratorioTests`**: lancia `dotnet run generazione-laboratorio/motore-laboratorio.cs -- --verifica` su tutte le schede incluse, testa la scrittura fuori dal repo e verifica che le 6 schede rotte di prova (`wsa.quiz.core.tests/Dati/SchedeRotte/*.json`) siano rifiutate **sia** da `ValidatoreImportSchede.Valida` **sia** da `motore-laboratorio.cs -- --verifica` (impedendo che i controlli in Core e quelli nel motore divergano).
+- **`ValidatoreImportSchedeTests`, `SchedeUtenteTests`, `RipresaPausaLabTests`**: coprono i casi d'errore e di lotto del validatore, il ciclo salvataggio/caricamento/eliminazione/unione delle schede proprie e la ripresa delle pause quando vengono eliminate schede proprie.
 
 ### Traduzioni (`traduzioni/en/laboratorio/`)
 
-Ogni scheda ha un file di sovrapposizione in `traduzioni/<lingua>/laboratorio/<linguaggio>/<schedaId>.json`
+Ogni scheda inclusa ha un file di sovrapposizione in `traduzioni/<lingua>/laboratorio/<linguaggio>/<schedaId>.json`
 (es. `traduzioni/en/laboratorio/cs/media-voti.json`), deserializzato in `TraduzioneScheda`
-(`wsa.quiz.core/Models/Laboratorio/TraduzioneScheda.cs`).
+(`wsa.quiz.core/Models/Laboratorio/TraduzioneScheda.cs`). Le schede proprie importate dall'utente non usano file di traduzione.
 
 - Si traducono **solo i testi didattici**: `titolo`, `requisito` e, per ciascuna variante in `varianti[<varId>].difetti` (stesso numero e stesso ordine di `VarianteLab.Difetti`), `indizio` e `spiegazione`.
 - Codice (`codiceSano`, `righe`, `chiamata`, `correzione`, `trappole`), `output`, `esche` e `input` restano nel JSON principale: essendo verificati da Roslyn non vengono duplicati.
@@ -200,5 +225,5 @@ Ogni scheda ha un file di sovrapposizione in `traduzioni/<lingua>/laboratorio/<l
 
 1. Aggiungere la coppia `(Id, Nome)` a `LaboratorioService.Linguaggi` in `wsa.quiz.core/Services/LaboratorioService.cs` (es. `("py", "Python")`).
 2. Creare i file delle schede in `laboratorio/<id>/*.json` e le traduzioni in `traduzioni/en/laboratorio/<id>/*.json` (i glob `..\laboratorio\**\*.json` e `..\traduzioni\**\*.json` nei csproj li includono già).
-3. La UI in `HomeView` elenca automaticamente i linguaggi di `LaboratorioService.Linguaggi` che hanno almeno una scheda valida e registra i risultati in cronologia/statistiche come `"<Nome> · Laboratorio"`.
-4. Aggiungere l'esecutore del nuovo linguaggio in `generazione-laboratorio/motore/EsecutoreLab.cs` (`Esegui` smista per id: Roslyn per `cs`, `EseguiPython` per `py`): lo usano sia il motore sia `LaboratorioEsecuzioneTests`. Dettagli e convenzioni: `generazione-laboratorio/GUIDA_GENERAZIONE_SCHEDE.md`, sezione 6.3.
+3. La UI in `HomeView` e in `GestioneContenutiView` elenca automaticamente i linguaggi di `LaboratorioService.Linguaggi` e registra i risultati in cronologia/statistiche come `"<Nome> · Laboratorio"`.
+4. Aggiungere l'`id` a `MotoreConfig.Linguaggi` e l'esecutore del nuovo linguaggio in `generazione-laboratorio/motore-laboratorio.cs` (`EsecutoreLab.Esegui` smista per id: Roslyn per `cs`, `EseguiPython` per `py`): lo usano sia il motore sia `MotoreLaboratorioTests` (`--verifica`). Dettagli e convenzioni: `generazione-laboratorio/GUIDA_GENERAZIONE_SCHEDE.md`, sezione 6.3.

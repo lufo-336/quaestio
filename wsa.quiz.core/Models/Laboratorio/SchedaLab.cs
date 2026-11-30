@@ -58,11 +58,16 @@ public class SchedaLab
     public List<VarianteLab> Varianti { get; set; } = new();
 
     /// <summary>
-    /// Identificativo del linguaggio (es. "cs"). Non presente nel JSON:
-    /// valorizzato da <see cref="Services.LaboratorioService.CaricaSchede"/> in base alla cartella.
+    /// Identificativo del linguaggio (es. "cs", "py"). Obbligatorio nelle schede importate;
+    /// nelle incluse può mancare nel JSON ed è valorizzato da
+    /// <see cref="Services.LaboratorioService.CaricaSchede"/> in base alla cartella.
     /// </summary>
-    [JsonIgnore]
+    [JsonPropertyName("linguaggio")]
     public string Linguaggio { get; set; } = string.Empty;
+
+    /// <summary>True se la scheda proviene dalla cartella utente (non serializzato nel JSON).</summary>
+    [JsonIgnore]
+    public bool Propria { get; set; }
 }
 
 /// <summary>
