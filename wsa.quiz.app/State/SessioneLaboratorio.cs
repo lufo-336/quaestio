@@ -585,59 +585,15 @@ public class SessioneLaboratorio : ObservableObject
 
     /// <summary>
     /// Ricostruisce una <see cref="SessioneLaboratorio"/> da una <see cref="PausaLaboratorio"/>
-    /// salvata, posizionandola all'inizio (passo 1) della scheda <see cref="PausaLaboratorio.IndiceScheda"/>.
+    /// salvata, saltando le schede non più presenti e posizionandola all'inizio (passo 1)
+    /// della prima scheda da svolgere rimasta.
     /// </summary>
     /// <exception cref="InvalidOperationException">
-    /// Se una scheda o variante della pausa non è più presente fra le schede caricate
-    /// (o se la pausa non è valida).
+    /// Se non resta alcuna scheda da svolgere fra quelle caricate (o se la pausa non è valida).
     /// </exception>
     public static SessioneLaboratorio RiprendiDa(PausaLaboratorio pausa, IReadOnlyList<SchedaLab> schede)
     {
-        if (pausa == null || pausa.Coppie == null || pausa.Coppie.Count == 0)
-            throw new InvalidOperationException(Strings.Lab_PausaOrfana);
-
-        if (pausa.IndiceScheda < 0 || pausa.IndiceScheda >= pausa.Coppie.Count)
-            throw new InvalidOperationException(Strings.Lab_PausaOrfana);
-
-        string langId = pausa.Linguaggio;
-        string nomeLinguaggio = pausa.Linguaggio;
-        foreach (var (id, nome) in LaboratorioService.Linguaggi)
-        {
-            if (string.Equals(id, pausa.Linguaggio, StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(nome, pausa.Linguaggio, StringComparison.OrdinalIgnoreCase))
-            {
-                langId = id;
-                nomeLinguaggio = nome;
-                break;
-            }
-        }
-
-        var perChiave = new Dictionary<(string SchedaId, string VarianteId), (SchedaLab Scheda, VarianteLab Variante)>();
-        foreach (var s in schede)
-        {
-            if (!string.Equals(s.Linguaggio, langId, StringComparison.OrdinalIgnoreCase))
-                continue;
-            foreach (var v in s.Varianti)
-                perChiave.TryAdd((s.Id, v.Id), (s, v));
-        }
-
-        var coppie = new List<(SchedaLab Scheda, VarianteLab Variante)>(pausa.Coppie.Count);
-        foreach (var voce in pausa.Coppie)
-        {
-            if (string.IsNullOrEmpty(voce))
-                throw new InvalidOperationException(Strings.Lab_PausaOrfana);
-
-            int sep = voce.IndexOf('/');
-            if (sep <= 0 || sep >= voce.Length - 1)
-                throw new InvalidOperationException(Strings.Lab_PausaOrfana);
-
-            string schedaId = voce[..sep];
-            string varianteId = voce[(sep + 1)..];
-            if (!perChiave.TryGetValue((schedaId, varianteId), out var coppia))
-                throw new InvalidOperationException(Strings.Lab_PausaOrfana);
-
-            coppie.Add(coppia);
-        }
+        var (coppie, indice, nomeLinguaggio) = LaboratorioService.RicostruisciPausa(pausa, schede);
 
         var sessione = new SessioneLaboratorio(coppie, nomeLinguaggio, pausa.Livello)
         {
@@ -646,13 +602,13 @@ public class SessioneLaboratorio : ObservableObject
                 : pausa.SessioneId,
             _avviataDaRipresa = true,
             _offsetCronometro = pausa.TempoTrascorso,
-            _indiceIniziale = pausa.IndiceScheda
+            _indiceIniziale = indice
         };
 
         // Stato iniziale pronto sui campi privati prima che la vista legga le proprietà o si sottoscriva.
-        sessione._indiceScheda = pausa.IndiceScheda;
-        sessione._schedaCorrente = coppie[pausa.IndiceScheda].Scheda;
-        sessione._varianteCorrente = coppie[pausa.IndiceScheda].Variante;
+        sessione._indiceScheda = indice;
+        sessione._schedaCorrente = coppie[indice].Scheda;
+        sessione._varianteCorrente = coppie[indice].Variante;
 
         if (pausa.Dettagli != null)
         {

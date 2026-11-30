@@ -155,6 +155,8 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
 
 ### Task 3: Ripresa delle pause con schede mancanti
 
+- [x] Fatto (2026-11-30, agy — build e test da eseguire fuori sessione)
+
 **Files:**
 - Modify: `wsa.quiz.core/Services/LaboratorioService.cs`
 - Modify: `wsa.quiz.app/State/SessioneLaboratorio.cs:594-656` (`RiprendiDa` usa il nuovo metodo)
@@ -166,7 +168,7 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
   linguaggio che oggi sta in `RiprendiDa` (righe 602-613): `NomeLinguaggio` è il nome visibile (`"C#"`, `"Python"`)
   che `RiprendiDa` passa al costruttore (riga 642) e che finisce in cronologia come `"C# · Laboratorio"`.
 
-- [ ] **Step 1: Scrivi i test che falliscono.** Pausa con `Coppie = ["a/v1","b/v1","c/v1","d/v1"]`,
+- [x] **Step 1: Scrivi i test che falliscono.** Pausa con `Coppie = ["a/v1","b/v1","c/v1","d/v1"]`,
   `IndiceScheda = 2`, schede `a b c d` di linguaggio `cs`:
   - `RicostruisciPausa_TuttePresenti_Invariata` → 4 coppie, indice 2, `NomeLinguaggio == "C#"`
   - `RicostruisciPausa_MancaSvolta_IndiceScala` (manca `a`) → 3 coppie, indice 1, coppia corrente `c`
@@ -174,7 +176,7 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
   - `RicostruisciPausa_MancanoTutteLeDaSvolgere_Orfana` (mancano `c` e `d`) → `InvalidOperationException`
   - `RicostruisciPausa_NessunaPresente_Orfana`; `RicostruisciPausa_VoceMalformata_Orfana` (`"senzaslash"`)
 - [ ] **Step 2: Esegui** `dotnet test wsa.quiz.core.tests --filter RipresaPausaLab` → build error.
-- [ ] **Step 3: Implementa** con la regola della spec §5.5: si saltano le voci senza scheda; ogni voce saltata con
+- [x] **Step 3: Implementa** con la regola della spec §5.5: si saltano le voci senza scheda; ogni voce saltata con
   indice `< IndiceScheda` fa scalare l'indice di 1; orfana se nessuna coppia o indice `>=` coppie rimaste. Le voci
   malformate restano orfane come oggi. `SessioneLaboratorio.RiprendiDa` chiama `RicostruisciPausa` e usa coppie,
   indice e nome restituiti: **tutte** le occorrenze di `pausa.IndiceScheda` (righe 649-655: `_indiceIniziale`,
