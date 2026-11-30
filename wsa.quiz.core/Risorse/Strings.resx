@@ -33,6 +33,7 @@
   <data name="Import_CorrettaFuoriRange" xml:space="preserve"><value>#{0}: rispostaCorretta fuori range</value></data>
   <data name="Import_RisposteDuplicate" xml:space="preserve"><value>#{0}: risposte duplicate nella stessa domanda</value></data>
   <data name="Import_SpiegazioneMancante" xml:space="preserve"><value>#{0}: spiegazione mancante</value></data>
+  <data name="Import_TipoNonValido" xml:space="preserve"><value>#{0}: tipo mancante o non valido (ammessi: {1})</value></data>
   <data name="Import_DomandaDuplicata" xml:space="preserve"><value>#{0}: domanda duplicata nel file ("{1}")</value></data>
   <data name="Errore_MaterieNonTrovato" xml:space="preserve"><value>File materie.json non trovato.</value></data>
   <data name="Shell_ErroreCaricamento" xml:space="preserve"><value>Errore nel caricamento dei dati</value></data>

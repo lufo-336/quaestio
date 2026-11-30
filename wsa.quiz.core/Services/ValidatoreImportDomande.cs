@@ -59,6 +59,10 @@ public static class ValidatoreImportDomande
                 errori.Add(string.Format(Strings.Import_RisposteDuplicate, n));
             if (string.IsNullOrWhiteSpace(d.Spiegazione))
                 errori.Add(string.Format(Strings.Import_SpiegazioneMancante, n));
+            // Senza un tipo valido la domanda sparirebbe appena si spegne uno
+            // dei filtri "Tipo di domande" in Home (vedi QuizService.FiltraPerTipo).
+            if (!TipiDomanda.Tutti.Contains(d.Tipo, StringComparer.OrdinalIgnoreCase))
+                errori.Add(string.Format(Strings.Import_TipoNonValido, n, string.Join(", ", TipiDomanda.Tutti)));
         }
 
         var testi = domande.Select(d => d.DomandaTesto).ToList();

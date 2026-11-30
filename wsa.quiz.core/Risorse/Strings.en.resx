@@ -33,6 +33,7 @@
   <data name="Import_CorrettaFuoriRange" xml:space="preserve"><value>#{0}: rispostaCorretta out of range</value></data>
   <data name="Import_RisposteDuplicate" xml:space="preserve"><value>#{0}: duplicate answers in the same question</value></data>
   <data name="Import_SpiegazioneMancante" xml:space="preserve"><value>#{0}: missing explanation</value></data>
+  <data name="Import_TipoNonValido" xml:space="preserve"><value>#{0}: missing or invalid type (allowed: {1})</value></data>
   <data name="Import_DomandaDuplicata" xml:space="preserve"><value>#{0}: duplicate question in the file ("{1}")</value></data>
   <data name="Errore_MaterieNonTrovato" xml:space="preserve"><value>materie.json file not found.</value></data>
   <data name="Shell_ErroreCaricamento" xml:space="preserve"><value>Error loading data</value></data>
