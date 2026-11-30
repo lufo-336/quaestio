@@ -136,11 +136,11 @@ Costruita come `QuizView` (riceve `SessioneLaboratorio` e `StorageService`, avvi
 
 #### Interruttore globale `Quiz | Laboratorio`
 
-Un interruttore a due voci in cima a `HomeView`, `CronologiaView`, `StatisticheView` e `SospesiView` governa
+Un interruttore a due voci in cima a `HomeView`, `CronologiaView`, `StatisticheView`, `SospesiView` e `GestioneContenutiView` governa
 l'intera app tramite `PreferenzeUtente.Laboratorio` (affiancato da `LabLivello`, `LabRipassa`, `LabSchede`):
 
 - Ogni vista espone la proprietà `Laboratorio` e l'evento `LaboratorioCambiato`; `MainView.OnLaboratorioCambiato`
-  propaga la scelta alle altre tre viste (protetta dal flag `_propagandoLaboratorio`) e salva `preferenze.json`
+  propaga la scelta alle altre quattro viste (protetta dal flag `_propagandoLaboratorio`) e salva `preferenze.json`
   una volta sola.
 - **Home**: commuta fra i riquadri dei quiz e `ZonaLaboratorio` (*Linguaggio*, *Livello* Base/Media/Alta con
   conteggio schede, *Schede* nuove o da ripassare + numero di schede per sessione, riepilogo da
@@ -153,6 +153,26 @@ l'intera app tramite `PreferenzeUtente.Laboratorio` (affiancato da `LabLivello`,
   `SuffissoMateria` in modalità *Laboratorio*.
 - **Sospesi**: mostra le pause di `quiz_in_pausa.json` con *Quiz* e quelle di `laboratorio_in_pausa.json` con
   *Laboratorio*.
+- **Gestione contenuti (`GestioneContenutiView`)**: in modalità *Quiz* mostra materie, import domande e download di
+  guida + `quiz-engine.js`; in modalità *Laboratorio* aggiorna il sottotitolo col conteggio totale delle schede
+  (incluse + proprie) e mostra tre riquadri:
+  1. *Le tue schede*: per ogni linguaggio di `LaboratorioService.Linguaggi`, il conteggio `"{n} incluse · {m} tue"`
+     (`LinguaggioSchedeItem`) e l'elenco delle schede proprie (`SchedaPropriaItem`: titolo, livello) con *Elimina* e
+     conferma inline;
+  2. *Importa schede*: file picker JSON con selezione multipla (`AllowMultiple = true`, filtro con `Patterns`,
+     `MimeTypes` e `AppleUniformTypeIdentifiers`), validazione del lotto con `ValidatoreImportSchede.ValidaLotto` e
+     anteprima in `PannelloAnteprima` (titolo · livello · linguaggio, avviso se sostituisce una scheda propria già
+     presente, oppure errori per file; *Conferma* visibile solo se c'è almeno un file valido);
+  3. *Genera con l'IA*: download di `GUIDA_GENERAZIONE_SCHEDE.md` e `motore-laboratorio.cs` (incorporati come
+     `AvaloniaResource` sotto `Assets/Guida/`) tramite `ScaricaFileSicuro`, che scrive gli eventuali errori nel
+     testo d'esito della modalità attiva.
+  Cambiando l'interruttore con un'anteprima o una conferma aperta, anteprima e import in sospeso vengono annullati.
+  **Passaggio dell'esito dopo il ricaricamento**: poiché `MainView.Caricamento` unisce schede incluse e proprie
+  (`LaboratorioService.UnisciSchede(CaricaSchede(...), _contenutiUtente.CaricaSchedeUtente())`) e re-inizializza le
+  viste, l'evento `ContenutiCambiati` è tipizzato `EventHandler<string?>?` e trasporta il messaggio d'esito
+  (importazione o eliminazione); il gestore in `MainView` salva il testo e, subito dopo `Caricamento()`, invoca
+  `_gestioneView.MostraEsito(esito)` così che il messaggio resti visibile nella modalità attiva (`EsitoLabText` in
+  Laboratorio, `EsitoNuovaMateria` in Quiz).
 
 #### Pause separate del Laboratorio (`PausaLaboratorio`)
 
@@ -162,10 +182,13 @@ l'intera app tramite `PreferenzeUtente.Laboratorio` (affiancato da `LabLivello`,
   `DataOraPausa`, `Linguaggio`, `Livello`, `Coppie` nel formato `"schedaId/varianteId"`, `IndiceScheda`,
   `TempoTrascorso`) solo i `Dettagli` delle schede **già concluse** (`_dettagliSchedeConcluse`), scartando
   i passi eventualmente già risposti sulla scheda in corso.
-- **Ripresa**: `SessioneLaboratorio.RiprendiDa(pausa, schede)` ricostruisce la sessione ripartendo dal passo 1
-  della scheda `IndiceScheda`. Se una scheda o variante della pausa non esiste più, lancia
-  `InvalidOperationException`, catturata da `MainView.OnRiprendiSospesaLab` (messaggio in `ErrorePanel` ed
-  eliminazione della pausa orfana). Alla conclusione o all'abbandono della sessione ripresa,
+- **Ripresa**: `SessioneLaboratorio.RiprendiDa(pausa, schede)` delega a `LaboratorioService.RicostruisciPausa(pausa, schede)`
+  la risoluzione delle coppie, dell'indice e del nome del linguaggio. Se alcune schede proprie sono state eliminate
+  dopo il salvataggio della pausa, le relative voci vengono saltate e ogni voce saltata con indice `< IndiceScheda`
+  fa scalare l'indice di 1 (se manca la scheda corrente, la sessione riprende dalla successiva). Se una voce è
+  malformata o dopo il ricalcolo non resta alcuna scheda da svolgere (`indice >= coppie.Count`), lancia
+  `InvalidOperationException(Strings.Lab_PausaOrfana)`, catturata da `MainView.OnRiprendiSospesaLab` (messaggio in
+  `ErrorePanel` ed eliminazione della pausa orfana). Alla conclusione o all'abbandono della sessione ripresa,
   `MainView.OnLaboratorioConcluso` elimina la pausa tramite `sessione.IdSessionePausa`.
 - In `SospesiView`, `SessioneSospesaItem` incapsula sia `SessionePausa` sia `PausaLaboratorio` (`ELaboratorio`),
   mostrando per il Laboratorio `"<Linguaggio> · Laboratorio"`, il livello, `"Scheda N di M"` e la durata, e

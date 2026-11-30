@@ -1,45 +1,70 @@
 # Guida alla generazione delle schede del Laboratorio
 
 > **A cosa serve.** È un **prompt riutilizzabile**: dallo a un'IA (o seguilo tu) per scrivere
-> nuove schede del Laboratorio di codice. Insieme c'è il **motore** (`motore/`), che **esegue
-> davvero il codice**, calcola `output`, `atteso` ed `effettivo`, controlla i vincoli più facili da
-> sbagliare e scrive il JSON in `laboratorio/<linguaggio>/`. Tu (o l'IA) scrivi codice, difetti
-> e testi; i valori stampati non si calcolano mai a mente.
+> nuove schede del Laboratorio di codice. Insieme c'è il **motore** (`motore-laboratorio.cs`), un
+> singolo file C# che **esegue davvero il codice**, calcola `output`, `atteso` ed `effettivo`,
+> controlla i vincoli strutturali e di esecuzione e produce il JSON finale pronto da importare
+> nell'app (o da salvare in `laboratorio/<linguaggio>/` dentro il repo). Tu (o l'IA) scrivi codice,
+> difetti e testi; i valori stampati non si calcolano mai a mente.
 >
-> Riferimento completo del formato: `docs/claude/contenuti-e-dati.md`, sezione "Schede del Laboratorio".
+> **Requisiti:** SDK **.NET 10** (per eseguire `motore-laboratorio.cs` e le schede C# con Roslyn);
+> **Python 3** nel `PATH` (`py -3` su Windows, `python3` su macOS/Linux) se generi schede Python (`py`).
+>
+> Riferimento completo del formato (dentro il repo): `docs/claude/contenuti-e-dati.md`, sezione "Schede del Laboratorio".
 
 ---
 
 ## 1. Come usarlo (istruzioni per l'IA)
 
+Puoi usare questa guida **fuori dal repo** (scaricando guida e `motore-laboratorio.cs` dall'app, in
+*Gestione contenuti → Laboratorio*) oppure **dentro il repo** di Quaestio.
+
 1. **Leggi i parametri** della sezione 2. Se manca qualcosa di essenziale (linguaggio, livello,
    quante schede), chiedi.
-2. **Guarda le schede esistenti** dello stesso linguaggio e livello in `laboratorio/<ling>/`, come
-   modello di formato e difficoltà, e per **non ripetere i temi**.
-3. **Scrivi una bozza per scheda** in `generazione-laboratorio/bozze/<ling>/<id>.json` (cartella
-   ignorata da git). **Mai** dentro `laboratorio/`: ogni `.json` lì viene caricato dall'app.
-   Puoi omettere `output`, `atteso` ed `effettivo`: li calcola il motore.
-4. **Lancia il motore in dry run** dalla radice del repo:
-   ```powershell
-   dotnet run --project generazione-laboratorio/motore -- generazione-laboratorio/bozze/py/<id>.json py
-   ```
+2. **Se lavori dentro il repo**, guarda le schede esistenti dello stesso linguaggio e livello in
+   `laboratorio/<ling>/`, come modello di formato e difficoltà, e per **non ripetere i temi**.
+3. **Scrivi una bozza per scheda**:
+   - **Fuori dal repo**: in una cartella di lavoro (es. `bozza-<id>.json`). Non chiamare la bozza
+     esattamente `<id>.json`, perché con `--write` il motore scrive `<id>.json` accanto alla bozza e
+     rifiuta di sovrascriverla.
+   - **Dentro il repo**: in `generazione-laboratorio/bozze/<ling>/<id>.json` (cartella ignorata da
+     git). **Mai** dentro `laboratorio/`: ogni `.json` lì viene caricato dall'app.
+   Puoi omettere `linguaggio`, `output`, `atteso` ed `effettivo`: li calcola e inserisce il motore.
+4. **Lancia il motore in dry run**:
+   - **Fuori dal repo** (dalla cartella dove hai `motore-laboratorio.cs`):
+     ```powershell
+     dotnet run motore-laboratorio.cs -- bozza-<id>.json py
+     ```
+   - **Dentro il repo** (dalla radice del repo):
+     ```powershell
+     dotnet run generazione-laboratorio/motore-laboratorio.cs -- generazione-laboratorio/bozze/py/<id>.json py
+     ```
    Stampa per ogni variante l'output reale e, per ogni input, `atteso`/`effettivo` e se **ESPONE** il
-   difetto. Se trova `ERRORE` esce con codice 1 e non scrive niente.
+   difetto. Se trova `ERRORE` (strutturale o di esecuzione) esce con codice 1 e non scrive niente.
 5. **Leggi il risultato come un revisore**: l'output è quello che volevi? Gli input che espongono il
    difetto sono quelli giusti? Le esche sono ancora credibili ora che conosci l'output vero?
    Correggi la bozza e rilancia finché non ci sono errori e gli `AVVISO` sono spiegati.
-6. **Scrivi la scheda** aggiungendo `--write`: crea `laboratorio/<ling>/<id>.json`.
-   Lo stesso comando su un file già in `laboratorio/` lo ricalcola in posto (utile dopo una modifica al codice).
-7. **Scrivi la traduzione** `traduzioni/en/laboratorio/<ling>/<id>.json` (sezione 8).
-8. **Valida tutto**:
+6. **Scrivi la scheda** aggiungendo `--write`:
+   - **Fuori dal repo**: crea `<id>.json` accanto alla bozza (con il campo `"linguaggio"` già
+     compilato). Puoi anche verificare una o più schede già scritte senza riscriverle con:
+     ```powershell
+     dotnet run motore-laboratorio.cs -- --verifica <id>.json
+     ```
+     Poi importa i file `<id>.json` nell'app da **Gestione contenuti → Laboratorio → Importa schede**.
+     Per le schede proprie importate dall'utente **non serve traduzione**.
+   - **Dentro il repo**: crea `laboratorio/<ling>/<id>.json` (lo stesso comando su un file già in
+     `laboratorio/` lo ricalcola in posto, utile dopo una modifica al codice).
+7. **Solo dentro il repo — scrivi la traduzione** `traduzioni/en/laboratorio/<ling>/<id>.json` (sezione 8)
+   e **valida tutto**:
    ```powershell
-   dotnet test wsa.quiz.core.tests --filter Laboratorio
+   dotnet test wsa.quiz.core.tests --filter "Laboratorio|Motore|ValidatoreImportSchede"
    ```
-   I test controllano tutta la struttura (id, conteggi, righe dei difetti, traduzioni) e rieseguono il codice.
+   I test controllano tutta la struttura (id, conteggi, righe dei difetti, traduzioni) e lanciano
+   `motore-laboratorio.cs -- --verifica` su tutte le schede incluse.
 
-Il motore esegue il codice con l'esecutore del linguaggio (`motore/EsecutoreLab.cs`): oggi C# con Roslyn
-(niente di esterno) e Python con l'interprete di sistema (`py -3` su Windows, `python3` altrove). Per un
-linguaggio che non ha ancora un esecutore vedi la sezione 6.3.
+Il motore esegue il codice con l'esecutore integrato in `motore-laboratorio.cs`: oggi C# con Roslyn
+(pacchetto scaricato automaticamente da `dotnet run`) e Python con l'interprete di sistema (`py -3` su
+Windows, `python3` altrove). Per un linguaggio che non ha ancora un esecutore vedi la sezione 6.3.
 
 ---
 
@@ -114,7 +139,8 @@ Le 2 varianti di una scheda devono avere difetti di **tipo diverso**.
 }
 ```
 
-- `id`: kebab-case, unico nel linguaggio, senza `:`; varianti `v1`, `v2`…
+- `id`: kebab-case ASCII (`^[a-z0-9]+(-[a-z0-9]+)*$`), unico nel linguaggio (e diverso dalle schede incluse se importi nell'app); varianti in kebab-case (`v1`, `v2`…).
+- `linguaggio`: facoltativo nella bozza (il motore lo riceve da riga di comando e lo scrive nel JSON finale con `--write`, così l'import nell'app sa in quale linguaggio salvarla).
 - `codiceSano`: il codice corretto, mai mostrato all'utente: è il riferimento per `atteso`.
 - `righe`: il codice mostrato, con il difetto; `riga` dei difetti è 1-based su `righe`.
 - `chiamata` (della scheda): l'esempio del passo 1; può avere più istruzioni separate da `\n`,
@@ -149,12 +175,14 @@ Le 2 varianti di una scheda devono avere difetti di **tipo diverso**.
 
 ### 6.3 Aggiungere un linguaggio
 
-Prima di scrivere schede in un linguaggio nuovo (es. JavaScript, C++, SQL…) servono, una volta sola:
+Prima di scrivere schede in un linguaggio nuovo (es. JavaScript, C++, SQL…) servono, una volta sola,
+nel repo dell'app:
 1. la coppia `(id, nome)` in `LaboratorioService.Linguaggi` (`wsa.quiz.core/Services/LaboratorioService.cs`):
-   da lì l'app lo mostra in Home e il motore lo accetta;
-2. un esecutore in `generazione-laboratorio/motore/EsecutoreLab.cs` (un caso nuovo in `Esegui`) che rispetti
+   da lì l'app lo mostra in Home e il validatore d'import lo accetta;
+2. lo stesso `id` nell'elenco dei linguaggi supportati (`LinguaggiSupportati`) e il relativo esecutore in
+   `generazione-laboratorio/motore-laboratorio.cs` (un caso nuovo in `EsecutoreLab.Esegui`) che rispetti
    le convenzioni della 6.1: stdout riga per riga, `!NomeEccezione`, `Compilato = false` per un errore di sintassi.
-   Lo usano sia il motore sia i test, quindi basta scriverlo lì;
+   Lo usano sia il motore sia i test (`--verifica`);
 3. una colonna nella tabella 6.2 con le regole del linguaggio (forma del codice, stampa, eccezioni);
 4. i tipi di difetto che hanno senso in quel linguaggio (sezione 7): il vocabolario dei 10 tipi è unico per tutti.
 
@@ -206,7 +234,10 @@ uno più sottile), elencati dal più grave.
 
 ## 8. Traduzione inglese
 
-Ogni scheda ha `traduzioni/en/laboratorio/<ling>/<id>.json` con **solo** i testi didattici:
+> **Solo per le schede incluse nel repo.** Le schede proprie importate dall'app non usano file di
+> traduzione: vengono mostrate così come sono scritte, in qualunque lingua dell'interfaccia.
+
+Ogni scheda inclusa nel repo ha `traduzioni/en/laboratorio/<ling>/<id>.json` con **solo** i testi didattici:
 
 ```json
 {
@@ -225,10 +256,9 @@ Stesse varianti e stesso numero e ordine di difetti della scheda. Il codice non 
 
 ## 9. Checklist finale
 
-- [ ] Il motore dà 0 errori e ogni `AVVISO` è spiegato.
-- [ ] `output`, `atteso`, `effettivo` vengono dal motore (`--write`), non da calcoli a mano.
+- [ ] Il motore dà 0 errori e ogni `AVVISO` è spiegato (`--verifica` stampa `OK`).
+- [ ] `output`, `atteso`, `effettivo` (e `linguaggio`) vengono dal motore (`--write`), non da calcoli a mano.
 - [ ] Le 2 varianti hanno difetti di tipo diverso; ad `alta` sono in ordine di gravità.
 - [ ] Gli indizi non svelano il difetto.
-- [ ] La traduzione inglese c'è ed è allineata.
-- [ ] `dotnet test wsa.quiz.core.tests --filter Laboratorio` è verde.
-- [ ] Nessun file temporaneo in `laboratorio/` o in `traduzioni/`.
+- [ ] **Fuori dal repo**: il file `<id>.json` si importa senza errori in *Gestione contenuti → Laboratorio*.
+- [ ] **Dentro il repo**: la traduzione inglese c'è ed è allineata, `dotnet test wsa.quiz.core.tests` è verde e non restano file temporanei in `laboratorio/` o in `traduzioni/`.

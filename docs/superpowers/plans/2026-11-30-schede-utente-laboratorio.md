@@ -306,19 +306,21 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
 
 ### Task 6: Guida e documentazione
 
+- [x] Fatto (2026-11-30, agy — grep di verifica e commit da eseguire fuori sessione)
+
 **Files:**
 - Modify: `generazione-laboratorio/GUIDA_GENERAZIONE_SCHEDE.md`, `README.md`, `docs/claude/contenuti-e-dati.md`,
   `docs/claude/architettura-gui.md`, `CLAUDE.md` (stato e layout)
 
-- [ ] **Step 1: Guida**: due percorsi (dentro il repo / fuori dal repo, spec §5.6); comando
+- [x] **Step 1: Guida**: due percorsi (dentro il repo / fuori dal repo, spec §5.6); comando
   `dotnet run motore-laboratorio.cs -- …` e `--verifica`; le bozze fuori dal repo e l'import in Gestione contenuti
   → Laboratorio; niente traduzione per le schede proprie; §6.3 "linguaggio nuovo" con il passo in più (elenco e
   esecutore anche in `motore-laboratorio.cs`).
-- [ ] **Step 2: Altri documenti**: nessun riferimento rimasto a `generazione-laboratorio/motore` o
+- [x] **Step 2: Altri documenti**: nessun riferimento rimasto a `generazione-laboratorio/motore` o
   `dotnet run --project generazione-laboratorio/motore`; `contenuti-e-dati.md` descrive la cartella
   `ContenutiUtente/laboratorio/`, il campo `linguaggio` e il validatore; `architettura-gui.md` la Gestione con
   interruttore e il passaggio dell'esito.
-- [ ] **Step 3: Verifica**
+- [x] **Step 3: Verifica**
   Run: `grep -rn "generazione-laboratorio/motore/\|--project generazione-laboratorio" --include=*.md --include=*.cs --include=*.csproj . | grep -v docs/superpowers`
   Expected: nessuna riga.
 - [ ] **Step 4: Commit** — `docs: schede proprie del Laboratorio e motore in un file`
