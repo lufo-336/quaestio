@@ -187,6 +187,8 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
 
 ### Task 4: Motore in un file con `--verifica`
 
+- [x] Fatto (2026-11-30, agy — build, test e rimozione file legacy da eseguire fuori sessione)
+
 **Files:**
 - Create: `generazione-laboratorio/motore-laboratorio.cs`
 - Delete: `generazione-laboratorio/motore/` (`Program.cs`, `EsecutoreLab.cs`, `Motore.csproj`)
@@ -209,11 +211,11 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
   `MotoreLaboratorioTests` (processo `dotnet run <percorso assoluto del motore> -- …`, working directory = radice
   repo salvo dove il test dice altro, timeout 10 minuti, stdout+stderr uniti).
 
-- [ ] **Step 1: Crea le schede rotte di prova** copiando `laboratorio/cs/conta-vocali.json` e rompendo una cosa per
+- [x] **Step 1: Crea le schede rotte di prova** copiando `laboratorio/cs/conta-vocali.json` e rompendo una cosa per
   file: `riga-fuori-range.json`, `tipo-sconosciuto.json`, `esca-uguale-output.json`, `nessun-input-espone.json`
   (`atteso` = `effettivo` su tutti gli input), `id-non-valido.json` (id `"Conta_Vocali"`), `livello-sconosciuto.json`.
   Ognuna col campo `"linguaggio": "cs"`.
-- [ ] **Step 2: Scrivi i test che falliscono** in `MotoreLaboratorioTests.cs`:
+- [x] **Step 2: Scrivi i test che falliscono** in `MotoreLaboratorioTests.cs`:
   - `Verifica_SchedeIncluse_TutteOk` → `--verifica` su tutti i `laboratorio/*/*.json`: exit 0.
   - `SchedeRotte_RifiutateDaValidatoreEMotore` → per ogni file rotto `ValidatoreImportSchede.Valida(json, [])` ha
     errori **e** l'output di un solo `--verifica` su tutti contiene `ERRORE <nome file>` per ciascuno; exit 1.
@@ -231,7 +233,7 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
     `linguaggio`, tutti gli `output`, `atteso` ed `effettivo`, in una cartella temporanea come `bozza.json`; `--write`
     con argomento `py` → exit 0 e scheda scritta con quei campi ricalcolati (la guida permette di ometterli).
 - [ ] **Step 3: Esegui** `dotnet test wsa.quiz.core.tests --filter Motore` → falliscono (il file non esiste).
-- [ ] **Step 4: Implementa `motore-laboratorio.cs`.** Struttura: intestazione `#:package`/`#:property` (vincoli
+- [x] **Step 4: Implementa `motore-laboratorio.cs`.** Struttura: intestazione `#:package`/`#:property` (vincoli
   globali), top-level statements per argomenti e flusso, poi in fondo le classi: copia minima del modello scheda
   (stessi nomi JSON di `SchedaLab.cs`, `linguaggio` compreso), elenco linguaggi `cs`/`py`, vocabolario dei tipi di
   difetto (copia di `TipiDifetto.Tutti`), esecutore (corpo di `EsecutoreLab.cs` invariato), controlli strutturali
