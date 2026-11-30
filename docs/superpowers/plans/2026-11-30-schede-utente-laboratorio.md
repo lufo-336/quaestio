@@ -61,7 +61,8 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
   - `public static (SchedaLab? Scheda, List<string> Errori) Valida(string json, IEnumerable<(string Linguaggio, string Id)> idInclusi, string? linguaggioCartella = null)`
     — `Scheda` è `null` se `Errori.Count > 0`; con `linguaggioCartella` il campo `linguaggio` può mancare e la
     scheda restituita ha `Linguaggio = linguaggioCartella`.
-  - `public sealed record EsitoFileScheda(string NomeFile, SchedaLab? Scheda, List<string> Errori, bool Sostituisce)`
+  - `public sealed record EsitoFileScheda(string NomeFile, string Json, SchedaLab? Scheda, List<string> Errori, bool Sostituisce)`
+    — `Json` è il testo letto (senza BOM), quello che `SalvaSchedaUtente` scrive su disco
   - `public static List<EsitoFileScheda> ValidaLotto(IReadOnlyList<(string NomeFile, string Json)> file, IEnumerable<(string Linguaggio, string Id)> idInclusi, IEnumerable<(string Linguaggio, string Id)> idPropri)`
   - `public static bool IdValido(string id)` (regex dei vincoli globali)
 
@@ -142,7 +143,9 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
   Run: `dotnet test wsa.quiz.core.tests --filter SchedeUtente`
   Expected: build error sui metodi mancanti.
 
-- [ ] **Step 3: Implementa** i metodi sopra. La cartella si crea nel costruttore come quella delle materie.
+- [ ] **Step 3: Implementa** i metodi sopra. `ScriviAtomico` non crea cartelle: `SalvaSchedaUtente` chiama
+  `Directory.CreateDirectory` sulla sottocartella `<ling>` prima di scrivere (come `ScriviDomande`, riga 223), e
+  `CaricaSchedeUtente` salta le sottocartelle che non esistono ancora.
 - [ ] **Step 4: Esegui** `dotnet test wsa.quiz.core.tests` → tutto verde.
 - [ ] **Step 5: Commit** — `feat(core): schede proprie del Laboratorio nella cartella utente`
 
@@ -150,17 +153,18 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
 
 **Files:**
 - Modify: `wsa.quiz.core/Services/LaboratorioService.cs`
-- Modify: `wsa.quiz.app/State/SessioneLaboratorio.cs:594-640` (`RiprendiDa` usa il nuovo metodo)
+- Modify: `wsa.quiz.app/State/SessioneLaboratorio.cs:594-656` (`RiprendiDa` usa il nuovo metodo)
 - Test: `wsa.quiz.core.tests/RipresaPausaLabTests.cs`
 
 **Interfaces:**
-- Produces: `public static (List<(SchedaLab Scheda, VarianteLab Variante)> Coppie, int Indice) RicostruisciPausa(PausaLaboratorio pausa, IReadOnlyList<SchedaLab> schede)`
+- Produces: `public static (List<(SchedaLab Scheda, VarianteLab Variante)> Coppie, int Indice, string NomeLinguaggio) RicostruisciPausa(PausaLaboratorio pausa, IReadOnlyList<SchedaLab> schede)`
   — lancia `InvalidOperationException(Strings.Lab_PausaOrfana)` nei casi orfani. Contiene la risoluzione del
-  linguaggio che oggi sta in `RiprendiDa` (righe 602-613).
+  linguaggio che oggi sta in `RiprendiDa` (righe 602-613): `NomeLinguaggio` è il nome visibile (`"C#"`, `"Python"`)
+  che `RiprendiDa` passa al costruttore (riga 642) e che finisce in cronologia come `"C# · Laboratorio"`.
 
 - [ ] **Step 1: Scrivi i test che falliscono.** Pausa con `Coppie = ["a/v1","b/v1","c/v1","d/v1"]`,
   `IndiceScheda = 2`, schede `a b c d` di linguaggio `cs`:
-  - `RicostruisciPausa_TuttePresenti_Invariata` → 4 coppie, indice 2
+  - `RicostruisciPausa_TuttePresenti_Invariata` → 4 coppie, indice 2, `NomeLinguaggio == "C#"`
   - `RicostruisciPausa_MancaSvolta_IndiceScala` (manca `a`) → 3 coppie, indice 1, coppia corrente `c`
   - `RicostruisciPausa_MancaCorrente_RiprendeDallaSuccessiva` (manca `c`) → 3 coppie, indice 2, corrente `d`
   - `RicostruisciPausa_MancanoTutteLeDaSvolgere_Orfana` (mancano `c` e `d`) → `InvalidOperationException`
@@ -168,8 +172,9 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
 - [ ] **Step 2: Esegui** `dotnet test wsa.quiz.core.tests --filter RipresaPausaLab` → build error.
 - [ ] **Step 3: Implementa** con la regola della spec §5.5: si saltano le voci senza scheda; ogni voce saltata con
   indice `< IndiceScheda` fa scalare l'indice di 1; orfana se nessuna coppia o indice `>=` coppie rimaste. Le voci
-  malformate restano orfane come oggi. `SessioneLaboratorio.RiprendiDa` chiama `RicostruisciPausa` e usa coppie e
-  indice restituiti; il resto del metodo non cambia. Ripassa non va toccato: `LaboratorioService.CoppieDaId`
+  malformate restano orfane come oggi. `SessioneLaboratorio.RiprendiDa` chiama `RicostruisciPausa` e usa coppie,
+  indice e nome restituiti: **tutte** le occorrenze di `pausa.IndiceScheda` (righe 649-655: `_indiceIniziale`,
+  `_indiceScheda`, scheda e variante correnti) diventano l'indice restituito; il resto del metodo non cambia. Ripassa non va toccato: `LaboratorioService.CoppieDaId`
   (riga 382) salta già le coppie che non esistono più.
 - [ ] **Step 4: Esegui** `dotnet test wsa.quiz.core.tests` e `dotnet build wsa.quiz.desktop` → verdi.
 - [ ] **Step 5: Commit** — `fix(lab): una pausa riprende anche se manca qualche scheda`
@@ -179,6 +184,7 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
 **Files:**
 - Create: `generazione-laboratorio/motore-laboratorio.cs`
 - Delete: `generazione-laboratorio/motore/` (`Program.cs`, `EsecutoreLab.cs`, `Motore.csproj`)
+- Delete: `wsa.quiz.core.tests/LaboratorioEsecuzioneTests.cs`
 - Modify: `wsa.quiz.core.tests/Wsa.Quiz.Core.Tests.csproj` (togli il `Compile Include` di `EsecutoreLab.cs`, righe 23-24,
   e i pacchetti Roslyn se servivano solo a quello)
 - Modify: `wsa.quiz.core.tests/LaboratorioEsecuzioneTests.cs` (riscritto)
@@ -191,7 +197,7 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
   - `dotnet run generazione-laboratorio/motore-laboratorio.cs -- <bozza.json> <cs|py> [--write]` — come oggi
     (`Program.cs`), più controlli strutturali prima dell'esecuzione e campo `linguaggio` nel JSON scritto.
   - `dotnet run generazione-laboratorio/motore-laboratorio.cs -- --verifica <file.json>...` — per ogni file stampa
-    `OK <file>` oppure una o più righe `ERRORE <file>: <messaggio>`; exit 0 se tutti OK, 1 altrimenti. Linguaggio:
+    `OK <nome file>` oppure una o più righe `ERRORE <nome file>: <messaggio>` (`<nome file>` = `Path.GetFileName`); exit 0 se tutti OK, 1 altrimenti. Linguaggio:
     campo `linguaggio`, altrimenti nome della cartella padre se è un linguaggio supportato, altrimenti `ERRORE`.
 - Helper di test: `internal static (int Exit, string Output) LanciaMotore(params string[] argomenti)` in
   `MotoreLaboratorioTests` (processo `dotnet run <percorso assoluto del motore> -- …`, working directory = radice
@@ -212,14 +218,24 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
     del file invariato.
   - `Motore_RigaFuoriRange_ErroreNonCrash` → bozza `riga-fuori-range.json` in dry run: exit 1, output con `ERRORE`,
     senza `Unhandled exception`.
-  Riscrivi `LaboratorioEsecuzioneTests` riducendolo al solo `Verifica_SchedeIncluse_TutteOk` (sposta lì il test o
-  cancella il file: un solo posto).
+  **Cancella** `LaboratorioEsecuzioneTests.cs`: tutti i test che lanciano il motore stanno nella sola classe
+  `MotoreLaboratorioTests`, così xUnit non lancia due `dotnet run` dello stesso file in parallelo (la cache di build
+  delle app file-based si contenderebbe i file).
+  - `Motore_BozzaSenzaCampiCalcolati_Scrive` → bozza ricavata da `laboratorio/py/merge-intervalli.json` togliendo
+    `linguaggio`, tutti gli `output`, `atteso` ed `effettivo`, in una cartella temporanea come `bozza.json`; `--write`
+    con argomento `py` → exit 0 e scheda scritta con quei campi ricalcolati (la guida permette di ometterli).
 - [ ] **Step 3: Esegui** `dotnet test wsa.quiz.core.tests --filter Motore` → falliscono (il file non esiste).
 - [ ] **Step 4: Implementa `motore-laboratorio.cs`.** Struttura: intestazione `#:package`/`#:property` (vincoli
   globali), top-level statements per argomenti e flusso, poi in fondo le classi: copia minima del modello scheda
   (stessi nomi JSON di `SchedaLab.cs`, `linguaggio` compreso), elenco linguaggi `cs`/`py`, vocabolario dei tipi di
   difetto (copia di `TipiDifetto.Tutti`), esecutore (corpo di `EsecutoreLab.cs` invariato), controlli strutturali
-  (stessa lista del Task 1), controlli d'esecuzione di `Program.cs` di oggi. In `--verifica` ogni differenza fra
+  (stessa lista del Task 1) divisi in due momenti, controlli d'esecuzione di `Program.cs` di oggi.
+  **Prima dell'esecuzione** solo ciò che non dipende da valori calcolati: id, titolo, requisito, chiamata,
+  `codiceSano`, livello, 2–4 varianti, righe, esche non vuote e uniche, conteggi dei difetti, righe in range, tipi,
+  indizio/spiegazione, correzione e trappole per `media`, 3–4 input con chiamata. **Dopo l'esecuzione** (sui valori
+  ricalcolati): esche fuori dall'output, almeno un input che espone e uno no. In modalità bozza `linguaggio`,
+  `output`, `atteso`, `effettivo` possono mancare (il linguaggio arriva dall'argomento); in `--verifica` `output`
+  non vuoto e linguaggio (campo o cartella) sono obbligatori prima dell'esecuzione. In `--verifica` ogni differenza fra
   valore ricalcolato e valore nel file è un `ERRORE` (output, atteso, effettivo; correzione che non dà l'atteso;
   trappola che dà il risultato giusto). Destinazione di `--write` come spec §5.1. Commento in testa: a cosa serve,
   i due modi d'uso, requisiti (SDK .NET 10, Python 3 per `py`), e che modello/vocabolario/linguaggi sono copie da
@@ -255,7 +271,8 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
   `OnLaboratorioCambiato` e lì propaga anche a `_gestioneView`; il gestore di `ContenutiCambiati` salva il testo,
   fa `Dispatcher.UIThread.Post(Caricamento)` e dopo il ricaricamento chiama `_gestioneView.MostraEsito(testo)`.
 - [ ] **Step 2: interruttore** in testa alla vista, copiato da `CronologiaView.axaml:128-141`. In modalità Quiz la
-  vista è identica a oggi.
+  vista è identica a oggi. In modalità Laboratorio il sottotitolo in testa (`{Binding Sottotitolo}`, oggi
+  "N materie disponibili") mostra il numero di schede (incluse + tue).
 - [ ] **Step 3: riquadro "Le tue schede"** (spec §5.4): per linguaggio, `"{n} incluse · {m} tue"` e l'elenco delle
   proprie (titolo, livello) con Elimina + conferma in linea come le materie. Elimina → `EliminaSchedaUtente` →
   `ContenutiCambiati` con l'esito.
@@ -263,7 +280,8 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
   `new FilePickerFileType("JSON") { Patterns = ["*.json"], MimeTypes = ["application/json"], AppleUniformTypeIdentifiers = ["public.json"] }`;
   legge ogni file, chiama `ValidaLotto` (inclusi = schede con `Propria == false`, propri = con `Propria == true`),
   mostra in `PannelloAnteprima` una riga per file (valido: titolo · livello · linguaggio, più "sostituisce la scheda
-  esistente" se `Sostituisce`; non valido: i suoi errori). Conferma: `SalvaSchedaUtente` per ogni valido, poi
+  esistente" se `Sostituisce`; non valido: i suoi errori). `BottoneConferma.IsVisible = validi > 0`.
+  Conferma: `SalvaSchedaUtente(e.Scheda.Linguaggio, e.Scheda.Id, e.Json)` per ogni valido, poi
   `ContenutiCambiati("importate N schede, M scartate")`. Annulla: niente.
 - [ ] **Step 5: riquadro "Genera con l'IA"**: testo breve (requisiti: SDK .NET 10, Python 3 per le schede Python) e
   due bottoni che scaricano `GUIDA_GENERAZIONE_SCHEDE.md` e `motore-laboratorio.cs` con `ScaricaFileSicuro`;
@@ -294,3 +312,11 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
   Run: `grep -rn "generazione-laboratorio/motore/\|--project generazione-laboratorio" --include=*.md --include=*.cs --include=*.csproj . | grep -v docs/superpowers`
   Expected: nessuna riga.
 - [ ] **Step 4: Commit** — `docs: schede proprie del Laboratorio e motore in un file`
+
+## Revisione del piano
+
+Rivisto il 2026-11-30 da agy (Gemini 4 Neon medium): 6 punti, tutti verificati e integrati (controlli del motore
+divisi prima/dopo l'esecuzione perché le bozze possono omettere i valori calcolati; `NomeLinguaggio` e tutte le
+occorrenze di `IndiceScheda` nella ripresa; test del motore in una sola classe e nome file nelle righe `ERRORE`;
+`Json` in `EsitoFileScheda` e Conferma nascosta senza file validi; creazione della sottocartella `<ling>`;
+sottotitolo in modalità Laboratorio).
