@@ -60,6 +60,45 @@ public static class LaboratorioService
     }
 
     /// <summary>
+    /// Unisce le schede incluse e quelle dell'utente: le incluse precedono;
+    /// un'eventuale scheda propria con lo stesso <c>(Linguaggio, Id)</c> di un'inclusa viene scartata.
+    /// </summary>
+    public static List<SchedaLab> UnisciSchede(
+        IEnumerable<SchedaLab> incluse,
+        IEnumerable<SchedaLab> proprie)
+    {
+        var risultato = new List<SchedaLab>();
+        var visti = new HashSet<(string Linguaggio, string Id)>();
+
+        if (incluse != null)
+        {
+            foreach (var s in incluse)
+            {
+                if (s == null) continue;
+                if (visti.Add((s.Linguaggio ?? string.Empty, s.Id ?? string.Empty)))
+                    risultato.Add(s);
+            }
+        }
+
+        if (proprie != null)
+        {
+            foreach (var s in proprie)
+            {
+                if (s == null) continue;
+                var chiave = (s.Linguaggio ?? string.Empty, s.Id ?? string.Empty);
+                if (!visti.Add(chiave))
+                {
+                    Console.Error.WriteLine($"[ATTENZIONE] Scheda utente '{chiave.Item1}/{chiave.Item2}' scartata: già presente.");
+                    continue;
+                }
+                risultato.Add(s);
+            }
+        }
+
+        return risultato;
+    }
+
+    /// <summary>
     /// Sovrappone titolo, requisito, indizi e spiegazioni tradotti da
     /// <c>traduzioni/&lt;lingua&gt;/laboratorio/&lt;linguaggio&gt;/&lt;schedaId&gt;.json</c>.
     /// Mai bloccante: file assente o rotto lascia la scheda in italiano;

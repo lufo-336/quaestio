@@ -112,6 +112,8 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
 
 ### Task 2: Schede proprie su disco e unione con le incluse
 
+- [x] Fatto (2026-11-30, agy — build e test da eseguire fuori sessione)
+
 **Files:**
 - Modify: `wsa.quiz.core/Services/ContenutiUtenteService.cs`
 - Modify: `wsa.quiz.core/Services/LaboratorioService.cs`
@@ -132,7 +134,7 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
   - `public static List<SchedaLab> UnisciSchede(IEnumerable<SchedaLab> incluse, IEnumerable<SchedaLab> proprie)` —
     incluse prima; una propria con lo stesso `(Linguaggio, Id)` di un'inclusa viene scartata (`Console.Error`).
 
-- [ ] **Step 1: Scrivi i test che falliscono** (cartella temporanea per test, cancellata in `Dispose`):
+- [x] **Step 1: Scrivi i test che falliscono** (cartella temporanea per test, cancellata in `Dispose`):
   - `SalvaECarica_SchedaPropria_TornaConPropriaTrue`
   - `SalvaSchedaUtente_DueVolte_UnaSolaScheda` (seconda volta con titolo diverso → `CaricaSchedeUtente()` ha 1
     scheda col titolo nuovo)
@@ -145,7 +147,7 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
   Run: `dotnet test wsa.quiz.core.tests --filter SchedeUtente`
   Expected: build error sui metodi mancanti.
 
-- [ ] **Step 3: Implementa** i metodi sopra. `ScriviAtomico` non crea cartelle: `SalvaSchedaUtente` chiama
+- [x] **Step 3: Implementa** i metodi sopra. `ScriviAtomico` non crea cartelle: `SalvaSchedaUtente` chiama
   `Directory.CreateDirectory` sulla sottocartella `<ling>` prima di scrivere (come `ScriviDomande`, riga 223), e
   `CaricaSchedeUtente` salta le sottocartelle che non esistono ancora.
 - [ ] **Step 4: Esegui** `dotnet test wsa.quiz.core.tests` → tutto verde.
