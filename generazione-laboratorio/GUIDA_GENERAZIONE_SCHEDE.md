@@ -179,7 +179,7 @@ Prima di scrivere schede in un linguaggio nuovo (es. JavaScript, C++, SQL…) se
 nel repo dell'app:
 1. la coppia `(id, nome)` in `LaboratorioService.Linguaggi` (`wsa.quiz.core/Services/LaboratorioService.cs`):
    da lì l'app lo mostra in Home e il validatore d'import lo accetta;
-2. lo stesso `id` nell'elenco dei linguaggi supportati (`LinguaggiSupportati`) e il relativo esecutore in
+2. lo stesso `id` nell'elenco dei linguaggi supportati (`MotoreConfig.Linguaggi`) e il relativo esecutore in
    `generazione-laboratorio/motore-laboratorio.cs` (un caso nuovo in `EsecutoreLab.Esegui`) che rispetti
    le convenzioni della 6.1: stdout riga per riga, `!NomeEccezione`, `Compilato = false` per un errore di sintassi.
    Lo usano sia il motore sia i test (`--verifica`);
