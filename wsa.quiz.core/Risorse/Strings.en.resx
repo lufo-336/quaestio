@@ -386,4 +386,52 @@
   <data name="Lab_PausaSpiegazione" xml:space="preserve"><value>Cancel resumes the session. Abandon ends it and saves completed steps to History. Save and exit puts it in Paused: you will resume from the start of the current exercise.</value></data>
   <data name="Lab_PausaOrfana" xml:space="preserve"><value>The exercises in this paused session are no longer available.</value></data>
   <data name="Lab_SospesiNessunaDettaglio" xml:space="preserve"><value>Paused Lab sessions appear here. Press Pause or ESC during a session to pause it.</value></data>
+  <data name="ImportLab_JsonNonValido" xml:space="preserve"><value>Invalid JSON: {0}</value></data>
+  <data name="ImportLab_SchedaVuota" xml:space="preserve"><value>The file does not contain a valid exercise.</value></data>
+  <data name="ImportLab_SenzaId" xml:space="preserve"><value>(no id)</value></data>
+  <data name="ImportLab_IdMancante" xml:space="preserve"><value>{0}: missing id</value></data>
+  <data name="ImportLab_IdNonValido" xml:space="preserve"><value>{0}: invalid id (use lowercase a-z, digits 0-9 and hyphens only)</value></data>
+  <data name="ImportLab_IdGiaInclusa" xml:space="preserve"><value>{0}: a built-in exercise with the same id already exists for '{1}'</value></data>
+  <data name="ImportLab_LinguaggioMancante" xml:space="preserve"><value>{0}: missing 'linguaggio' field</value></data>
+  <data name="ImportLab_LinguaggioNonValido" xml:space="preserve"><value>{0}: unsupported language '{1}' (allowed: {2})</value></data>
+  <data name="ImportLab_TitoloMancante" xml:space="preserve"><value>{0}: missing title</value></data>
+  <data name="ImportLab_RequisitoMancante" xml:space="preserve"><value>{0}: missing requirement</value></data>
+  <data name="ImportLab_ChiamataMancante" xml:space="preserve"><value>{0}: missing call</value></data>
+  <data name="ImportLab_CodiceSanoMancante" xml:space="preserve"><value>{0}: missing or empty codiceSano</value></data>
+  <data name="ImportLab_LivelloNonValido" xml:space="preserve"><value>{0}: invalid level '{1}' (allowed: {2})</value></data>
+  <data name="ImportLab_VariantiConteggio" xml:space="preserve"><value>{0}: 2 to 4 variants are required</value></data>
+  <data name="ImportLab_VarianteNulla" xml:space="preserve"><value>{0} #{1}: null variant</value></data>
+  <data name="ImportLab_VarianteIdMancante" xml:space="preserve"><value>{0} {1}: missing variant id</value></data>
+  <data name="ImportLab_VarianteIdNonValido" xml:space="preserve"><value>{0} {1}: invalid variant id (use lowercase a-z, digits 0-9 and hyphens only)</value></data>
+  <data name="ImportLab_VarianteDuplicata" xml:space="preserve"><value>{0} {1}: duplicate variant id</value></data>
+  <data name="ImportLab_RigheMancanti" xml:space="preserve"><value>{0} {1}: missing or empty code lines</value></data>
+  <data name="ImportLab_OutputMancante" xml:space="preserve"><value>{0} {1}: missing or empty output</value></data>
+  <data name="ImportLab_EschePoche" xml:space="preserve"><value>{0} {1}: at least 2 decoys are required</value></data>
+  <data name="ImportLab_EscaVuota" xml:space="preserve"><value>{0} {1}: empty decoy</value></data>
+  <data name="ImportLab_EscaNellOutput" xml:space="preserve"><value>{0} {1}: decoy '{2}' appears in output</value></data>
+  <data name="ImportLab_EscaDuplicata" xml:space="preserve"><value>{0} {1}: duplicate decoy '{2}'</value></data>
+  <data name="ImportLab_DifettiUno" xml:space="preserve"><value>{0} {1}: level {2} requires exactly 1 defect</value></data>
+  <data name="ImportLab_DifettiAlta" xml:space="preserve"><value>{0} {1}: level alta requires 2 to 3 defects</value></data>
+  <data name="ImportLab_DifettoNullo" xml:space="preserve"><value>{0} {1}: null defect</value></data>
+  <data name="ImportLab_RigaFuoriRange" xml:space="preserve"><value>{0} {1}: defect line {2} out of range (1..{3})</value></data>
+  <data name="ImportLab_RigaDifettoDuplicata" xml:space="preserve"><value>{0} {1}: multiple defects on line {2}</value></data>
+  <data name="ImportLab_RigaDifettoVuotaOParentesi" xml:space="preserve"><value>{0} {1}: defect line {2} cannot be empty or a single brace</value></data>
+  <data name="ImportLab_RigaDifettoInCodiceSano" xml:space="preserve"><value>{0} {1}: defect line {2} appears identical in codiceSano</value></data>
+  <data name="ImportLab_TipoDifettoNonValido" xml:space="preserve"><value>{0} {1}: unknown defect type '{2}'</value></data>
+  <data name="ImportLab_IndizioMancante" xml:space="preserve"><value>{0} {1}: missing hint</value></data>
+  <data name="ImportLab_SpiegazioneMancante" xml:space="preserve"><value>{0} {1}: missing explanation</value></data>
+  <data name="ImportLab_CorrezioneMancante" xml:space="preserve"><value>{0} {1}: missing fix (required for media level)</value></data>
+  <data name="ImportLab_CorrezioneUgualeRiga" xml:space="preserve"><value>{0} {1}: fix matches the buggy line</value></data>
+  <data name="ImportLab_TrappoleConteggio" xml:space="preserve"><value>{0} {1}: exactly 2 traps are required (media level)</value></data>
+  <data name="ImportLab_TrappolaVuota" xml:space="preserve"><value>{0} {1}: trap {2} is empty</value></data>
+  <data name="ImportLab_TrappoleDuplicate" xml:space="preserve"><value>{0} {1}: the two traps are identical</value></data>
+  <data name="ImportLab_TrappolaUgualeCorrezione" xml:space="preserve"><value>{0} {1}: a trap matches the fix</value></data>
+  <data name="ImportLab_TrappolaUgualeRiga" xml:space="preserve"><value>{0} {1}: a trap matches the buggy line</value></data>
+  <data name="ImportLab_InputConteggio" xml:space="preserve"><value>{0} {1}: 3 to 4 inputs are required</value></data>
+  <data name="ImportLab_InputNullo" xml:space="preserve"><value>{0} {1}: null input</value></data>
+  <data name="ImportLab_InputChiamataMancante" xml:space="preserve"><value>{0} {1}: missing input call</value></data>
+  <data name="ImportLab_InputDuplicato" xml:space="preserve"><value>{0} {1}: duplicate input call '{2}'</value></data>
+  <data name="ImportLab_NessunInputEspone" xml:space="preserve"><value>{0} {1}: at least one input must expose the defect</value></data>
+  <data name="ImportLab_NessunInputSano" xml:space="preserve"><value>{0} {1}: at least one input must not expose the defect</value></data>
+  <data name="ImportLab_DuplicatoNelLotto" xml:space="preserve"><value>{0}: duplicate exercise in the same import for '{1}'</value></data>
 </root>

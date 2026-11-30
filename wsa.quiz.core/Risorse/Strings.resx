@@ -386,4 +386,52 @@
   <data name="Lab_PausaSpiegazione" xml:space="preserve"><value>Annulla riprende la sessione. Abbandona la chiude e salva i passi completati in cronologia. Salva e esci la mette nei Sospesi: riprenderai dall'inizio della scheda in corso.</value></data>
   <data name="Lab_PausaOrfana" xml:space="preserve"><value>Le schede di questa pausa non sono più disponibili.</value></data>
   <data name="Lab_SospesiNessunaDettaglio" xml:space="preserve"><value>Le sessioni del Laboratorio messe in pausa compaiono qui. Premi Pausa o ESC durante una sessione per metterla in pausa.</value></data>
+  <data name="ImportLab_JsonNonValido" xml:space="preserve"><value>JSON non valido: {0}</value></data>
+  <data name="ImportLab_SchedaVuota" xml:space="preserve"><value>Il file non contiene una scheda valida.</value></data>
+  <data name="ImportLab_SenzaId" xml:space="preserve"><value>(senza id)</value></data>
+  <data name="ImportLab_IdMancante" xml:space="preserve"><value>{0}: id mancante</value></data>
+  <data name="ImportLab_IdNonValido" xml:space="preserve"><value>{0}: id non valido (usa solo lettere minuscole a-z, cifre 0-9 e trattini)</value></data>
+  <data name="ImportLab_IdGiaInclusa" xml:space="preserve"><value>{0}: esiste già una scheda inclusa con lo stesso id per '{1}'</value></data>
+  <data name="ImportLab_LinguaggioMancante" xml:space="preserve"><value>{0}: campo 'linguaggio' mancante</value></data>
+  <data name="ImportLab_LinguaggioNonValido" xml:space="preserve"><value>{0}: linguaggio '{1}' non supportato (ammessi: {2})</value></data>
+  <data name="ImportLab_TitoloMancante" xml:space="preserve"><value>{0}: titolo mancante</value></data>
+  <data name="ImportLab_RequisitoMancante" xml:space="preserve"><value>{0}: requisito mancante</value></data>
+  <data name="ImportLab_ChiamataMancante" xml:space="preserve"><value>{0}: chiamata mancante</value></data>
+  <data name="ImportLab_CodiceSanoMancante" xml:space="preserve"><value>{0}: codiceSano mancante o vuoto</value></data>
+  <data name="ImportLab_LivelloNonValido" xml:space="preserve"><value>{0}: livello '{1}' non valido (ammessi: {2})</value></data>
+  <data name="ImportLab_VariantiConteggio" xml:space="preserve"><value>{0}: servono da 2 a 4 varianti</value></data>
+  <data name="ImportLab_VarianteNulla" xml:space="preserve"><value>{0} #{1}: variante nulla</value></data>
+  <data name="ImportLab_VarianteIdMancante" xml:space="preserve"><value>{0} {1}: id variante mancante</value></data>
+  <data name="ImportLab_VarianteIdNonValido" xml:space="preserve"><value>{0} {1}: id variante non valido (usa solo lettere minuscole a-z, cifre 0-9 e trattini)</value></data>
+  <data name="ImportLab_VarianteDuplicata" xml:space="preserve"><value>{0} {1}: id variante duplicato</value></data>
+  <data name="ImportLab_RigheMancanti" xml:space="preserve"><value>{0} {1}: righe di codice mancanti o vuote</value></data>
+  <data name="ImportLab_OutputMancante" xml:space="preserve"><value>{0} {1}: output mancante o vuoto</value></data>
+  <data name="ImportLab_EschePoche" xml:space="preserve"><value>{0} {1}: servono almeno 2 esche</value></data>
+  <data name="ImportLab_EscaVuota" xml:space="preserve"><value>{0} {1}: esca vuota</value></data>
+  <data name="ImportLab_EscaNellOutput" xml:space="preserve"><value>{0} {1}: l'esca '{2}' compare nell'output</value></data>
+  <data name="ImportLab_EscaDuplicata" xml:space="preserve"><value>{0} {1}: esca duplicata '{2}'</value></data>
+  <data name="ImportLab_DifettiUno" xml:space="preserve"><value>{0} {1}: il livello {2} richiede esattamente 1 difetto</value></data>
+  <data name="ImportLab_DifettiAlta" xml:space="preserve"><value>{0} {1}: il livello alta richiede da 2 a 3 difetti</value></data>
+  <data name="ImportLab_DifettoNullo" xml:space="preserve"><value>{0} {1}: difetto nullo</value></data>
+  <data name="ImportLab_RigaFuoriRange" xml:space="preserve"><value>{0} {1}: riga difetto {2} fuori range (1..{3})</value></data>
+  <data name="ImportLab_RigaDifettoDuplicata" xml:space="preserve"><value>{0} {1}: più difetti sulla riga {2}</value></data>
+  <data name="ImportLab_RigaDifettoVuotaOParentesi" xml:space="preserve"><value>{0} {1}: la riga {2} del difetto non può essere vuota o una sola parentesi</value></data>
+  <data name="ImportLab_RigaDifettoInCodiceSano" xml:space="preserve"><value>{0} {1}: la riga {2} del difetto compare identica in codiceSano</value></data>
+  <data name="ImportLab_TipoDifettoNonValido" xml:space="preserve"><value>{0} {1}: tipo difetto sconosciuto '{2}'</value></data>
+  <data name="ImportLab_IndizioMancante" xml:space="preserve"><value>{0} {1}: indizio mancante</value></data>
+  <data name="ImportLab_SpiegazioneMancante" xml:space="preserve"><value>{0} {1}: spiegazione mancante</value></data>
+  <data name="ImportLab_CorrezioneMancante" xml:space="preserve"><value>{0} {1}: correzione mancante (obbligatoria a livello media)</value></data>
+  <data name="ImportLab_CorrezioneUgualeRiga" xml:space="preserve"><value>{0} {1}: la correzione coincide con la riga difettosa</value></data>
+  <data name="ImportLab_TrappoleConteggio" xml:space="preserve"><value>{0} {1}: servono esattamente 2 trappole (livello media)</value></data>
+  <data name="ImportLab_TrappolaVuota" xml:space="preserve"><value>{0} {1}: trappola {2} vuota</value></data>
+  <data name="ImportLab_TrappoleDuplicate" xml:space="preserve"><value>{0} {1}: le due trappole sono uguali</value></data>
+  <data name="ImportLab_TrappolaUgualeCorrezione" xml:space="preserve"><value>{0} {1}: una trappola coincide con la correzione</value></data>
+  <data name="ImportLab_TrappolaUgualeRiga" xml:space="preserve"><value>{0} {1}: una trappola coincide con la riga difettosa</value></data>
+  <data name="ImportLab_InputConteggio" xml:space="preserve"><value>{0} {1}: servono da 3 a 4 input</value></data>
+  <data name="ImportLab_InputNullo" xml:space="preserve"><value>{0} {1}: input nullo</value></data>
+  <data name="ImportLab_InputChiamataMancante" xml:space="preserve"><value>{0} {1}: chiamata input mancante</value></data>
+  <data name="ImportLab_InputDuplicato" xml:space="preserve"><value>{0} {1}: chiamata input duplicata '{2}'</value></data>
+  <data name="ImportLab_NessunInputEspone" xml:space="preserve"><value>{0} {1}: serve almeno un input che espone il difetto</value></data>
+  <data name="ImportLab_NessunInputSano" xml:space="preserve"><value>{0} {1}: serve almeno un input che non espone il difetto</value></data>
+  <data name="ImportLab_DuplicatoNelLotto" xml:space="preserve"><value>{0}: scheda duplicata nello stesso import per '{1}'</value></data>
 </root>

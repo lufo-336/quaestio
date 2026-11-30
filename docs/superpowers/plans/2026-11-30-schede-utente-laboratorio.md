@@ -47,6 +47,8 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
 
 ### Task 1: Campo `linguaggio` e validatore delle schede
 
+- [x] Fatto (2026-11-30, agy — build e test da eseguire fuori sessione)
+
 **Files:**
 - Modify: `wsa.quiz.core/Models/Laboratorio/SchedaLab.cs:60-65` (`Linguaggio`: da `[JsonIgnore]` a
   `[JsonPropertyName("linguaggio")]`; nuova `[JsonIgnore] public bool Propria { get; set; }`)
@@ -66,7 +68,7 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
   - `public static List<EsitoFileScheda> ValidaLotto(IReadOnlyList<(string NomeFile, string Json)> file, IEnumerable<(string Linguaggio, string Id)> idInclusi, IEnumerable<(string Linguaggio, string Id)> idPropri)`
   - `public static bool IdValido(string id)` (regex dei vincoli globali)
 
-- [ ] **Step 1: Scrivi i test che falliscono** in `ValidatoreImportSchedeTests.cs`. Base: una scheda valida
+- [x] **Step 1: Scrivi i test che falliscono** in `ValidatoreImportSchedeTests.cs`. Base: una scheda valida
   costruita in un helper `JsonValido(string id = "prova-scheda", string? linguaggio = "cs")` serializzando una
   `SchedaLab` di livello `base` con 2 varianti, 1 difetto ciascuna, 2 esche, 3 input (uno con
   `atteso != effettivo`). Test:
@@ -89,7 +91,7 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
   Run: `dotnet test wsa.quiz.core.tests --filter ValidatoreImportSchede`
   Expected: build error, `ValidatoreImportSchede` non esiste.
 
-- [ ] **Step 3: Implementa** `SchedaLab` (modifiche sopra) e `ValidatoreImportSchede`. Deserializza con
+- [x] **Step 3: Implementa** `SchedaLab` (modifiche sopra) e `ValidatoreImportSchede`. Deserializza con
   `StorageService.OpzioniLettura` dopo `json.TrimStart('﻿')`; `JsonException` e risultato `null` → un errore.
   I controlli sono **tutti** quelli di `LaboratorioCoerenzaTests.Scheda_ECoerente` (righe 70-160 di oggi: campi non
   vuoti, livello, 2–4 varianti, id variante unici, esche ≥ 2 non vuote/uniche/non nell'output, 1 difetto per
@@ -98,7 +100,7 @@ Leggere spec e piano insieme: la spec dice il perché, il piano le decisioni di 
   spec §5.2. Ogni messaggio inizia con `<id scheda>` o `<id scheda> <id variante>:`. Le schede caricate dal JSON
   non portano `Propria`: resta `false`.
 
-- [ ] **Step 4: `LaboratorioCoerenzaTests.Scheda_ECoerente`** diventa: leggi il file, ricava `ling` dalla cartella,
+- [x] **Step 4: `LaboratorioCoerenzaTests.Scheda_ECoerente`** diventa: leggi il file, ricava `ling` dalla cartella,
   `Valida(json, [], ling)` e `Assert.True(errori.Count == 0, string.Join("\n", errori))`. Restano com'erano
   `IdSchede_UniciNelLinguaggio` e i test delle traduzioni.
 
