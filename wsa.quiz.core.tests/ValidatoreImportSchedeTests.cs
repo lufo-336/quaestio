@@ -140,6 +140,15 @@ public class ValidatoreImportSchedeTests
     }
 
     [Fact]
+    public void Valida_LinguaggioDiversoDallaCartella_Errore()
+    {
+        var (scheda, errori) = ValidatoreImportSchede.Valida(JsonValido(linguaggio: "py"), [], "cs");
+
+        Assert.Null(scheda);
+        Assert.NotEmpty(errori);
+    }
+
+    [Fact]
     public void Valida_LinguaggioMancanteConCartella_Accettata()
     {
         var (scheda, errori) = ValidatoreImportSchede.Valida(JsonValido(linguaggio: null), [], "py");

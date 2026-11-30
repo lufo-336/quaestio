@@ -394,6 +394,7 @@
   <data name="ImportLab_IdGiaInclusa" xml:space="preserve"><value>{0}: a built-in exercise with the same id already exists for '{1}'</value></data>
   <data name="ImportLab_LinguaggioMancante" xml:space="preserve"><value>{0}: missing 'linguaggio' field</value></data>
   <data name="ImportLab_LinguaggioNonValido" xml:space="preserve"><value>{0}: unsupported language '{1}' (allowed: {2})</value></data>
+  <data name="ImportLab_LinguaggioDiversoDaCartella" xml:space="preserve"><value>{0}: the 'linguaggio' field ('{1}') does not match the folder '{2}'</value></data>
   <data name="ImportLab_TitoloMancante" xml:space="preserve"><value>{0}: missing title</value></data>
   <data name="ImportLab_RequisitoMancante" xml:space="preserve"><value>{0}: missing requirement</value></data>
   <data name="ImportLab_ChiamataMancante" xml:space="preserve"><value>{0}: missing call</value></data>
@@ -444,11 +445,11 @@
   <data name="GestioneLab_ScegliJson" xml:space="preserve"><value>📁  Choose JSON files</value></data>
   <data name="GestioneLab_ScegliFileTitolo" xml:space="preserve"><value>Choose exercise JSON files</value></data>
   <data name="GestioneLab_SostituisceEsistente" xml:space="preserve"><value>replaces the existing exercise</value></data>
-  <data name="GestioneLab_AnteprimaNessunaValida" xml:space="preserve"><value>No valid exercises — {0} invalid</value></data>
-  <data name="GestioneLab_AnteprimaValide" xml:space="preserve"><value>Import preview — {0} valid exercises</value></data>
-  <data name="GestioneLab_AnteprimaMista" xml:space="preserve"><value>Import preview — {0} valid, {1} invalid</value></data>
-  <data name="GestioneLab_Importate" xml:space="preserve"><value>Imported {0} exercises.</value></data>
-  <data name="GestioneLab_ImportateEScartate" xml:space="preserve"><value>Imported {0} exercises, {1} skipped.</value></data>
+  <data name="GestioneLab_AnteprimaNessunaValida" xml:space="preserve"><value>No valid exercises — invalid: {0}</value></data>
+  <data name="GestioneLab_AnteprimaValide" xml:space="preserve"><value>Import preview — valid exercises: {0}</value></data>
+  <data name="GestioneLab_AnteprimaMista" xml:space="preserve"><value>Import preview — valid: {0}, invalid: {1}</value></data>
+  <data name="GestioneLab_Importate" xml:space="preserve"><value>Exercises imported: {0}.</value></data>
+  <data name="GestioneLab_ImportateEScartate" xml:space="preserve"><value>Exercises imported: {0}, skipped: {1}.</value></data>
   <data name="GestioneLab_IaTitolo" xml:space="preserve"><value>Generate with AI</value></data>
   <data name="GestioneLab_IaDescrizione" xml:space="preserve"><value>The 'motore-laboratorio.cs' engine runs the exercise code and checks all rules (requires the .NET 10 SDK, and Python 3 for Python exercises). The guide explains how to use it with an AI; import the resulting JSON files above.</value></data>
 </root>

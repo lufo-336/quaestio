@@ -81,6 +81,12 @@ public static partial class ValidatoreImportSchede
             string ammessi = string.Join(", ", LaboratorioService.Linguaggi.Select(l => l.Id));
             errori.Add(string.Format(Strings.ImportLab_LinguaggioNonValido, idLabel, ling, ammessi));
         }
+        else if (!string.IsNullOrWhiteSpace(linguaggioCartella) &&
+                 !string.Equals(ling, linguaggioCartella.Trim(), StringComparison.Ordinal))
+        {
+            // Un file in laboratorio/cs/ che dichiara "py" finirebbe sotto Python e non si potrebbe più eliminare.
+            errori.Add(string.Format(Strings.ImportLab_LinguaggioDiversoDaCartella, idLabel, ling, linguaggioCartella.Trim()));
+        }
         else
         {
             scheda.Linguaggio = ling;
