@@ -1,6 +1,6 @@
 {
   "titolo": "Sum of a buffer's bytes",
-  "requisito": "Returns the sum, without truncating it, of the first n bytes of a buffer.",
+  "requisito": "Computes the exact sum of the first n bytes of a buffer (0 if n <= 0).",
   "varianti": {
     "v1": {
       "difetti": [
@@ -13,8 +13,8 @@
     "v2": {
       "difetti": [
         {
-          "indizio": "Look at the initial value of the index used by the loop.",
-          "spiegazione": "The index i starts at 1 instead of 0, so the first byte of the buffer is never added: with 100, 120 and 80 the total is 200 instead of 300."
+          "indizio": "Look at the operator used to update somma inside the loop.",
+          "spiegazione": "Using = instead of += overwrites the previous value of somma at each step, so the function returns only the last byte read (80 instead of 300 for {100, 120, 80})."
         }
       ]
     }

@@ -1,262 +1,236 @@
 {
   "id": "compressione-rle",
-  "titolo": "Compressione run-length su buffer ASCII",
+  "titolo": "Compressione RLE con verifica lunghezza",
   "livello": "alta",
-  "requisito": "Comprime una stringa ASCII non vuota in formato RLE (<conteggio><carattere>, es. 'aaabb' -> '3a2b') usando un buffer temporaneo di capacità cap (4..128). Se ignora_spazi è true salta gli spazi; se il testo compresso supera cap - 1 caratteri libera il buffer e restituisce 'overflow'. Restituisce 'non valido' se src è nullo o vuoto o cap non è in 4..128.",
-  "chiamata": "const char* r1 = comprimi_rle(\"aaabbc\", 32, false);\nprintf(\"%s buf=%d\\n\", r1, buf_attivi);\nconst char* r2 = comprimi_rle(\"aa bb\", 32, true);\nprintf(\"%s buf=%d\\n\", r2, buf_attivi);\nconst char* r3 = comprimi_rle(\"abcdef\", 6, false);\nprintf(\"%s buf=%d\\n\", r3, buf_attivi);",
+  "requisito": "Comprime una stringa ASCII priva di cifre in formato RLE (<conteggio><carattere>, es. 'aaabb' -> '3a2b') in un buffer di capacità cap (4..64); se ignora_spazi è true salta gli spazi. Ricalcola poi la lunghezza originale dai conteggi scritti e restituisce '<rle> [<tot>]', oppure 'non valido' (src nullo/vuoto o cap fuori da 4..64) o 'overflow' se non entra nel buffer incluso '\\0'.",
+  "chiamata": "cout << comprimi_rle(\"aaabbc\", 32, false) << endl;\ncout << comprimi_rle(\"aa bb\", 32, true) << endl;\ncout << comprimi_rle(\"ab\", 4, false) << endl;",
   "codiceSano": [
-    "int buf_attivi = 0;",
-    "",
-    "void chiudi_buf(char* p) {",
-    "    delete[] p;",
-    "    buf_attivi--;",
-    "}",
-    "",
-    "const char* comprimi_rle(const char* src, int cap,",
-    "                         bool ignora_spazi) {",
-    "    static char out[128];",
-    "    if (!src || src[0] == '\\0' || cap < 4 || cap > 128) {",
-    "        snprintf(out, sizeof(out), \"non valido\");",
-    "        return out;",
-    "    }",
+    "string comprimi_rle(const char* src, int cap,",
+    "                    bool ignora_spazi) {",
+    "    if (!src || src[0] == '\\0' || cap < 4 || cap > 64)",
+    "        return \"non valido\";",
+    "    char tmp[128] = {0};",
     "    int n = (int)strlen(src);",
-    "    char* tmp = new char[cap]();",
-    "    buf_attivi++;",
-    "    int pos = 0;",
-    "    int i = 0;",
+    "    int pos = 0, i = 0;",
     "    while (i < n) {",
     "        if (ignora_spazi && src[i] == ' ') {",
-    "            i++;",
-    "            continue;",
+    "            i++; continue;",
     "        }",
     "        char ch = src[i];",
     "        int j = i + 1;",
-    "        while (j < n && src[j] == ch)",
-    "            j++;",
+    "        while (j < n && src[j] == ch) j++;",
     "        int run = j - i;",
     "        char pezzo[16];",
     "        int k = snprintf(pezzo, sizeof(pezzo),",
     "                         \"%d%c\", run, ch);",
-    "        if (pos + k >= cap) {",
-    "            chiudi_buf(tmp);",
-    "            snprintf(out, sizeof(out), \"overflow\");",
-    "            return out;",
-    "        }",
+    "        if (pos + k >= cap) return \"overflow\";",
     "        memcpy(tmp + pos, pezzo, k);",
     "        pos += k;",
     "        i = j;",
     "    }",
     "    tmp[pos] = '\\0';",
-    "    snprintf(out, sizeof(out), \"%s\", tmp);",
-    "    chiudi_buf(tmp);",
-    "    return out;",
+    "    int dec = 0, p = 0;",
+    "    while (p < pos) {",
+    "        int cnt = 0;",
+    "        while (p < pos && tmp[p] >= '0' && tmp[p] <= '9') {",
+    "            cnt = cnt * 10 + (tmp[p] - '0');",
+    "            p++;",
+    "        }",
+    "        if (p < pos) { dec += cnt; p++; }",
+    "    }",
+    "    char out[160];",
+    "    snprintf(out, sizeof(out), \"%s [%d]\", tmp, dec);",
+    "    return string(out);",
     "}"
   ],
   "varianti": [
     {
       "id": "v1",
       "righe": [
-        "int buf_attivi = 0;",
-        "",
-        "void chiudi_buf(char* p) {",
-        "    delete[] p;",
-        "    buf_attivi--;",
-        "}",
-        "",
-        "const char* comprimi_rle(const char* src, int cap,",
-        "                         bool ignora_spazi) {",
-        "    static char out[128];",
-        "    if (!src || cap < 4 || cap > 128) {",
-        "        snprintf(out, sizeof(out), \"non valido\");",
-        "        return out;",
-        "    }",
+        "string comprimi_rle(const char* src, int cap,",
+        "                    bool ignora_spazi) {",
+        "    if (!src || src[0] == '\\0' || cap < 4 || cap > 64)",
+        "        return \"non valido\";",
+        "    char tmp[128] = {0};",
         "    int n = (int)strlen(src);",
-        "    char* tmp = new char[cap]();",
-        "    buf_attivi++;",
-        "    int pos = 0;",
-        "    int i = 0;",
-        "    while (i < n - 1) {",
-        "        if (ignora_spazi && src[i] == ' ') {",
-        "            i++;",
-        "            continue;",
+        "    int pos = 0, i = 0;",
+        "    while (i < n) {",
+        "        if (!ignora_spazi && src[i] == ' ') {",
+        "            i++; continue;",
         "        }",
         "        char ch = src[i];",
         "        int j = i + 1;",
-        "        while (j < n && src[j] == ch)",
-        "            j++;",
+        "        while (j < n && src[j] == ch) j++;",
         "        uint8_t run = j - i;",
         "        char pezzo[16];",
         "        int k = snprintf(pezzo, sizeof(pezzo),",
         "                         \"%d%c\", run, ch);",
-        "        if (pos + k >= cap) {",
-        "            chiudi_buf(tmp);",
-        "            snprintf(out, sizeof(out), \"overflow\");",
-        "            return out;",
-        "        }",
+        "        if (pos + k >= cap) return \"overflow\";",
         "        memcpy(tmp + pos, pezzo, k);",
         "        pos += k;",
         "        i = j;",
         "    }",
         "    tmp[pos] = '\\0';",
-        "    snprintf(out, sizeof(out), \"%s\", tmp);",
-        "    chiudi_buf(tmp);",
-        "    return out;",
+        "    int dec = 0, p = 0;",
+        "    while (p < pos) {",
+        "        int cnt = 0;",
+        "        while (p < pos && tmp[p] >= '0' && tmp[p] <= '9') {",
+        "            cnt = cnt * 10 + tmp[p];",
+        "            p++;",
+        "        }",
+        "        if (p < pos) { dec += cnt; p++; }",
+        "    }",
+        "    char out[160];",
+        "    snprintf(out, sizeof(out), \"%s [%d]\", tmp, dec);",
+        "    return string(out);",
         "}"
       ],
       "output": [
-        "3a2b buf=0",
-        "2a2b buf=0",
-        "overflow buf=0"
+        "3a2b1c [150]",
+        "2a1 2b [149]",
+        "overflow"
       ],
       "esche": [
-        "3a2b1c buf=0",
-        "3a2b1c buf=1",
-        "3a2b1b buf=0",
-        "1a1b1c buf=0"
+        "3a2b1c [6]",
+        "2a2b [4]",
+        "2a2b [98]",
+        "2a1 2b [5]"
       ],
       "difetti": [
         {
-          "riga": 20,
-          "tipo": "Confine",
-          "indizio": "Controlla la condizione di terminazione del ciclo esterno sui caratteri di src.",
-          "spiegazione": "Usare i < n - 1 esclude l'ultima posizione della stringa: se il testo termina con un carattere isolato, l'ultima sequenza di lunghezza 1 non viene compressa."
+          "riga": 29,
+          "tipo": "OperandoSbagliato",
+          "indizio": "Controlla come vengono convertite in numero le cifre del conteggio nella fase di verifica.",
+          "spiegazione": "Sommare tmp[p] senza sottrarre '0' usa il codice ASCII del carattere (es. '3' vale 51) invece del valore numerico, falsando il totale ricostruito."
         },
         {
-          "riga": 29,
+          "riga": 9,
+          "tipo": "CondizioneInvertita",
+          "indizio": "Guarda la condizione che decide se saltare gli spazi durante la scansione.",
+          "spiegazione": "La negazione ! davanti a ignora_spazi inverte il flag: gli spazi vengono compressi quando dovrebbero essere saltati e ignorati quando andrebbero mantenuti."
+        },
+        {
+          "riga": 15,
           "tipo": "Overflow",
           "indizio": "Osserva il tipo usato per memorizzare la lunghezza della sequenza ripetuta.",
-          "spiegazione": "uint8_t contiene solo valori 0..255: una sequenza di 256 o più caratteri uguali fa il giro modulo 256 (ad esempio 260 diventa 4)."
-        },
-        {
-          "riga": 11,
-          "tipo": "NullVuoto",
-          "indizio": "Guarda i controlli iniziali sulla stringa sorgente src.",
-          "spiegazione": "Manca la verifica src[0] == '\\0': passando una stringa vuota la funzione restituisce '' anziché 'non valido'."
+          "spiegazione": "uint8_t contiene solo valori 0..255: una sequenza di 260 caratteri uguali fa il giro modulo 256 diventando 4."
         }
       ],
       "input": [
         {
-          "chiamata": "const char* r = comprimi_rle(\"aabbc\", 32, false);\nprintf(\"%s\\n\", r);",
-          "atteso": "2a2b1c",
-          "effettivo": "2a2b"
+          "chiamata": "cout << comprimi_rle(\"aaabbc\", 32, false) << endl;",
+          "atteso": "3a2b1c [6]",
+          "effettivo": "3a2b1c [150]"
         },
         {
-          "chiamata": "char s[265];\nmemset(s, 'a', 260);\ns[260] = '\\0';\nconst char* r = comprimi_rle(s, 32, false);\nprintf(\"%s\\n\", r);",
-          "atteso": "260a",
-          "effettivo": "4a"
+          "chiamata": "cout << comprimi_rle(\"a b\", 32, true) << endl;",
+          "atteso": "1a1b [2]",
+          "effettivo": "1a1 1b [147]"
         },
         {
-          "chiamata": "const char* r = comprimi_rle(\"\", 16, false);\nprintf(\"%s\\n\", r);",
-          "atteso": "non valido"
+          "chiamata": "char s[265]; memset(s, 'a', 260); s[260] = '\\0';\ncout << comprimi_rle(s, 32, false) << endl;",
+          "atteso": "260a [260]",
+          "effettivo": "4a [52]"
         },
         {
-          "chiamata": "const char* r = comprimi_rle(\"aaabbb\", 32, false);\nprintf(\"%s\\n\", r);",
-          "atteso": "3a3b",
-          "effettivo": "3a3b"
+          "chiamata": "cout << comprimi_rle(\"abcdef\", 6, false) << endl;",
+          "atteso": "overflow",
+          "effettivo": "overflow"
         }
       ]
     },
     {
       "id": "v2",
       "righe": [
-        "int buf_attivi = 0;",
-        "",
-        "void chiudi_buf(char* p) {",
-        "    delete[] p;",
-        "    buf_attivi--;",
-        "}",
-        "",
-        "const char* comprimi_rle(const char* src, int cap,",
-        "                         bool ignora_spazi) {",
-        "    static char out[128];",
-        "    if (!src || src[0] == '\\0' || cap < 4 || cap > 128) {",
-        "        snprintf(out, sizeof(out), \"non valido\");",
-        "        return out;",
-        "    }",
+        "string comprimi_rle(const char* src, int cap,",
+        "                    bool ignora_spazi) {",
+        "    if (!src || cap < 4 || cap > 64)",
+        "        return \"non valido\";",
+        "    char tmp[128] = {0};",
         "    int n = (int)strlen(src);",
-        "    char* tmp = new char[cap]();",
-        "    buf_attivi++;",
-        "    int pos = 0;",
-        "    int i = 0;",
+        "    int pos = 0, i = 0;",
         "    while (i < n) {",
-        "        if (!ignora_spazi && src[i] == ' ') {",
-        "            i++;",
-        "            continue;",
+        "        if (ignora_spazi && src[i] == ' ') {",
+        "            i++; continue;",
         "        }",
         "        char ch = src[i];",
         "        int j = i + 1;",
-        "        while (j < n && src[j] == ch)",
-        "            j++;",
+        "        while (j < n && src[j] == ch) j++;",
         "        int run = j - i;",
         "        char pezzo[16];",
         "        int k = snprintf(pezzo, sizeof(pezzo),",
-        "                         \"%d%c\", j, ch);",
-        "        if (pos + k >= cap) {",
-        "            tmp = nullptr;",
-        "            snprintf(out, sizeof(out), \"overflow\");",
-        "            return out;",
-        "        }",
+        "                         \"%d%c\", run, ch);",
+        "        if (pos + k > cap) return \"overflow\";",
         "        memcpy(tmp + pos, pezzo, k);",
         "        pos += k;",
-        "        i = j;",
+        "        i++;",
         "    }",
         "    tmp[pos] = '\\0';",
-        "    snprintf(out, sizeof(out), \"%s\", tmp);",
-        "    chiudi_buf(tmp);",
-        "    return out;",
+        "    int dec = 0, p = 0;",
+        "    while (p < pos) {",
+        "        int cnt = 0;",
+        "        while (p < pos && tmp[p] >= '0' && tmp[p] <= '9') {",
+        "            cnt = cnt * 10 + (tmp[p] - '0');",
+        "            p++;",
+        "        }",
+        "        if (p < pos) { dec += cnt; p++; }",
+        "    }",
+        "    char out[160];",
+        "    snprintf(out, sizeof(out), \"%s [%d]\", tmp, dec);",
+        "    return string(out);",
         "}"
       ],
       "output": [
-        "3a5b6c buf=0",
-        "2a3 5b buf=0",
-        "overflow buf=1"
+        "3a2a1a2b1b1c [10]",
+        "2a1a2b1b [6]",
+        "1a1b [2]"
       ],
       "esche": [
-        "3a2b1c buf=0",
-        "2a2b buf=0",
-        "overflow buf=0",
-        "3a2b5c buf=0"
+        "3a2b1c [6]",
+        "2a2b [4]",
+        "overflow",
+        "3a2a1a2b1b1c [6]"
       ],
       "difetti": [
         {
-          "riga": 34,
-          "tipo": "RisorsaNonChiusa",
-          "indizio": "Controlla cosa succede al buffer temporaneo quando il risultato supera cap.",
-          "spiegazione": "Assegnare tmp = nullptr al posto di chiudi_buf(tmp) evita la delete[] sul ritorno anticipato per overflow, lasciando il buffer allocato e buf_attivi a 1."
-        },
-        {
-          "riga": 21,
-          "tipo": "CondizioneInvertita",
-          "indizio": "Guarda la condizione che gestisce gli spazi durante la scansione della stringa.",
-          "spiegazione": "La negazione ! davanti a ignora_spazi inverte il comportamento: gli spazi vengono ignorati quando dovrebbero essere compressi e compressi quando andrebbero saltati."
-        },
-        {
-          "riga": 32,
+          "riga": 22,
           "tipo": "OperandoSbagliato",
-          "indizio": "Osserva quale intero viene formattato prima del carattere in pezzo.",
-          "spiegazione": "Passare j (l'indice di fine sequenza) invece di run (j - i) stampa la posizione cumulativa nella stringa anziché la lunghezza effettiva della ripetizione."
+          "indizio": "Guarda come avanza l'indice i al termine di una sequenza di caratteri uguali.",
+          "spiegazione": "Incrementare i++ invece di i = j non salta la sequenza appena compressa, ricomprimendo tutti i suffissi della ripetizione (es. 'aaab' diventa '3a2a1a1b')."
+        },
+        {
+          "riga": 19,
+          "tipo": "Confine",
+          "indizio": "Controlla il limite di capienza prima di copiare pezzo in tmp.",
+          "spiegazione": "Usare pos + k > cap al posto di >= non riserva il byte per il terminatore '\\0', accettando una stringa di esattamente cap caratteri invece di segnalare 'overflow'."
+        },
+        {
+          "riga": 3,
+          "tipo": "NullVuoto",
+          "indizio": "Osserva i controlli iniziali sulla stringa sorgente src.",
+          "spiegazione": "Manca il controllo src[0] == '\\0': passando una stringa vuota la funzione restituisce ' [0]' anziché 'non valido'."
         }
       ],
       "input": [
         {
-          "chiamata": "const char* r = comprimi_rle(\"abcd\", 6, false);\nprintf(\"%s buf=%d\\n\", r, buf_attivi);",
-          "atteso": "overflow buf=0",
-          "effettivo": "overflow buf=1"
+          "chiamata": "cout << comprimi_rle(\"aaab\", 32, false) << endl;",
+          "atteso": "3a1b [4]",
+          "effettivo": "3a2a1a1b [7]"
         },
         {
-          "chiamata": "const char* r = comprimi_rle(\"aa aa\", 32, true);\nprintf(\"%s\\n\", r);",
-          "atteso": "2a2a",
-          "effettivo": "2a3 5a"
+          "chiamata": "cout << comprimi_rle(\"ab\", 4, false) << endl;",
+          "atteso": "overflow",
+          "effettivo": "1a1b [2]"
         },
         {
-          "chiamata": "const char* r = comprimi_rle(\"aaabb\", 32, false);\nprintf(\"%s\\n\", r);",
-          "atteso": "3a2b",
-          "effettivo": "3a5b"
+          "chiamata": "cout << comprimi_rle(\"\", 16, false) << endl;",
+          "atteso": "non valido",
+          "effettivo": " [0]"
         },
         {
-          "chiamata": "const char* r = comprimi_rle(\"aaaa\", 32, false);\nprintf(\"%s buf=%d\\n\", r, buf_attivi);",
-          "atteso": "4a buf=0",
-          "effettivo": "4a buf=0"
+          "chiamata": "cout << comprimi_rle(\"abcd\", 32, false) << endl;",
+          "atteso": "1a1b1c1d [4]",
+          "effettivo": "1a1b1c1d [4]"
         }
       ]
     }

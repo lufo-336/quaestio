@@ -13,8 +13,8 @@
     "v2": {
       "difetti": [
         {
-          "indizio": "Look at the condition that handles an empty remaining list.",
-          "spiegazione": "codici.at(0).empty() accesses index 0 before checking whether the vector contains any elements: when the list is empty or all codes are filtered out, it throws out_of_range."
+          "indizio": "Look at the check on the first character of the code.",
+          "spiegazione": "c[0] == scarto inverts the prefix rule: instead of discarding codes starting with scarto, the function keeps only those and discards all others."
         }
       ]
     }

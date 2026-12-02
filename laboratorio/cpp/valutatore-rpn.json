@@ -2,8 +2,8 @@
   "id": "valutatore-rpn",
   "titolo": "Valutatore di espressioni postfisse (RPN)",
   "livello": "alta",
-  "requisito": "Valuta un'espressione in notazione postfissa separata da spazi con interi, operatori binari (+, -, *, /) e unario ABS (valore assoluto) su una pila di profondità massima 4. Restituisce il risultato con 1 decimale; su espressione malformata o divisione per zero restituisce 'errore', mentre un intero fuori intervallo lascia propagare out_of_range.",
-  "chiamata": "cout << valuta_rpn(\"10 3 -\") << endl;\ncout << valuta_rpn(\"5 2 /\") << endl;\ncout << valuta_rpn(\"-4 ABS\") << endl;",
+  "requisito": "Valuta un'espressione in notazione postfissa separata da spazi con interi, operatori binari (+, -, *, /) e unario ABS (valore assoluto) su una pila di profondità massima 4. Restituisce il risultato con 1 decimale; su qualsiasi token non valido, espressione malformata o divisione per zero restituisce 'errore'.",
+  "chiamata": "cout << valuta_rpn(\"10 3 -\") << endl;\ncout << valuta_rpn(\"-4 ABS\") << endl;\ncout << valuta_rpn(\"   \") << endl;",
   "codiceSano": [
     "string valuta_rpn(const string& expr) {",
     "    istringstream iss(expr);",
@@ -12,18 +12,15 @@
     "    while (iss >> tok) {",
     "        if (tok == \"ABS\") {",
     "            if (pila.empty()) return \"errore\";",
-    "            double x = pila.at(pila.size() - 1);",
-    "            pila.pop_back();",
+    "            double x = pila.back(); pila.pop_back();",
     "            pila.push_back(x < 0 ? -x : x);",
     "            continue;",
     "        }",
     "        if (tok == \"+\" || tok == \"-\" ||",
     "            tok == \"*\" || tok == \"/\") {",
     "            if (pila.size() < 2) return \"errore\";",
-    "            double b = pila.at(pila.size() - 1);",
-    "            pila.pop_back();",
-    "            double a = pila.at(pila.size() - 1);",
-    "            pila.pop_back();",
+    "            double b = pila.back(); pila.pop_back();",
+    "            double a = pila.back(); pila.pop_back();",
     "            double res = 0;",
     "            if (tok == \"+\") res = a + b;",
     "            else if (tok == \"-\") res = a - b;",
@@ -41,7 +38,7 @@
     "            int val = stoi(tok, &pos);",
     "            if (pos != tok.size()) return \"errore\";",
     "            pila.push_back(val);",
-    "        } catch (const invalid_argument&) {",
+    "        } catch (const exception&) {",
     "            return \"errore\";",
     "        }",
     "    }",
@@ -60,20 +57,17 @@
         "    string tok;",
         "    vector<double> pila;",
         "    while (iss >> tok) {",
-        "        if (tok == \"ABS\") {",
+        "        if (tok == \"abs\") {",
         "            if (pila.empty()) return \"errore\";",
-        "            double x = pila.at(pila.size() - 1);",
-        "            pila.pop_back();",
+        "            double x = pila.back(); pila.pop_back();",
         "            pila.push_back(x < 0 ? -x : x);",
         "            continue;",
         "        }",
         "        if (tok == \"+\" || tok == \"-\" ||",
         "            tok == \"*\" || tok == \"/\") {",
         "            if (pila.size() < 2) return \"errore\";",
-        "            double b = pila.at(pila.size() - 1);",
-        "            pila.pop_back();",
-        "            double a = pila.at(pila.size() - 1);",
-        "            pila.pop_back();",
+        "            double b = pila.back(); pila.pop_back();",
+        "            double a = pila.back(); pila.pop_back();",
         "            double res = 0;",
         "            if (tok == \"+\") res = a + b;",
         "            else if (tok == \"-\") res = b - a;",
@@ -91,7 +85,7 @@
         "            int val = stoi(tok, &pos);",
         "            if (pos != tok.size()) return \"errore\";",
         "            pila.push_back(val);",
-        "        } catch (...) {",
+        "        } catch (const exception&) {",
         "            return \"errore\";",
         "        }",
         "    }",
@@ -103,40 +97,40 @@
       ],
       "output": [
         "-7.0",
-        "2.5",
-        "4.0"
+        "errore",
+        "errore"
       ],
       "esche": [
         "7.0",
-        "errore",
-        "2.0",
-        "-4.0"
+        "4.0",
+        "-4.0",
+        "13.0"
       ],
       "difetti": [
         {
-          "riga": 37,
-          "tipo": "EccezioneInghiottita",
-          "indizio": "Guarda il blocco catch attorno alla conversione numerica con stoi.",
-          "spiegazione": "catch (...) cattura anche std::out_of_range oltre a invalid_argument, nascondendo un intero fuori intervallo sotto 'errore' invece di lasciar propagare l'eccezione come specificato."
-        },
-        {
-          "riga": 31,
-          "tipo": "Confine",
-          "indizio": "Controlla il limite di profondità massima prima di inserire un operando nella pila.",
-          "spiegazione": "La condizione pila.size() >= 3 blocca già il quarto operando, limitando la profondità della pila a 3 elementi anziché 4."
-        },
-        {
-          "riga": 22,
+          "riga": 19,
           "tipo": "OperandoSbagliato",
           "indizio": "Osserva l'ordine dei due operandi estratti dalla pila nella sottrazione.",
           "spiegazione": "Calcolare b - a invece di a - b inverte sottraendo e minuendo (es. '10 3 -' produce -7.0 invece di 7.0)."
+        },
+        {
+          "riga": 6,
+          "tipo": "ConfrontoStringhe",
+          "indizio": "Controlla come viene confrontato il token del comando unario di valore assoluto.",
+          "spiegazione": "Il confronto tok == \"abs\" usa lettere minuscole anziché \"ABS\": qualsiasi occorrenza di ABS non viene riconosciuta e fallisce il parsing come numero, restituendo 'errore'."
+        },
+        {
+          "riga": 28,
+          "tipo": "Confine",
+          "indizio": "Controlla il limite di profondità massima prima di inserire un operando nella pila.",
+          "spiegazione": "La condizione pila.size() >= 3 blocca già il quarto operando, limitando la profondità della pila a 3 elementi anziché 4."
         }
       ],
       "input": [
         {
-          "chiamata": "cout << valuta_rpn(\"99999999999999\") << endl;",
-          "atteso": "!out_of_range",
-          "effettivo": "errore"
+          "chiamata": "cout << valuta_rpn(\"15 4 -\") << endl;",
+          "atteso": "11.0",
+          "effettivo": "-11.0"
         },
         {
           "chiamata": "cout << valuta_rpn(\"1 2 3 4 + + +\") << endl;",
@@ -144,9 +138,9 @@
           "effettivo": "errore"
         },
         {
-          "chiamata": "cout << valuta_rpn(\"15 4 -\") << endl;",
-          "atteso": "11.0",
-          "effettivo": "-11.0"
+          "chiamata": "cout << valuta_rpn(\"-5 ABS\") << endl;",
+          "atteso": "5.0",
+          "effettivo": "errore"
         },
         {
           "chiamata": "cout << valuta_rpn(\"3 4 + 2 *\") << endl;",
@@ -165,25 +159,22 @@
         "    while (iss >> tok) {",
         "        if (tok == \"ABS\") {",
         "            if (pila.empty()) return \"errore\";",
-        "            double x = pila.at(pila.size() - 1);",
-        "            pila.pop_back();",
+        "            double x = pila.back(); pila.pop_back();",
         "            pila.push_back(x > 0 ? -x : x);",
         "            continue;",
         "        }",
-        "        if (tok == \"+\" || tok == \"-\" ||",
+        "        if (tok == \"+\" || tok[0] == '-' ||",
         "            tok == \"*\" || tok == \"/\") {",
         "            if (pila.size() < 2) return \"errore\";",
-        "            double b = pila.at(pila.size() - 1);",
-        "            pila.pop_back();",
-        "            double a = pila.at(pila.size() - 1);",
-        "            pila.pop_back();",
+        "            double b = pila.back(); pila.pop_back();",
+        "            double a = pila.back(); pila.pop_back();",
         "            double res = 0;",
         "            if (tok == \"+\") res = a + b;",
         "            else if (tok == \"-\") res = a - b;",
         "            else if (tok == \"*\") res = a * b;",
         "            else {",
         "                if (b == 0) return \"errore\";",
-        "                res = (int)a / (int)b;",
+        "                res = a / b;",
         "            }",
         "            pila.push_back(res);",
         "            continue;",
@@ -194,7 +185,7 @@
         "            int val = stoi(tok, &pos);",
         "            if (pos != tok.size()) return \"errore\";",
         "            pila.push_back(val);",
-        "        } catch (const invalid_argument&) {",
+        "        } catch (const exception&) {",
         "            return \"errore\";",
         "        }",
         "    }",
@@ -206,33 +197,33 @@
       ],
       "output": [
         "7.0",
-        "2.0",
-        "-4.0"
+        "errore",
+        "!out_of_range"
       ],
       "esche": [
-        "2.5",
         "4.0",
-        "errore",
-        "-7.0"
+        "-4.0",
+        "-7.0",
+        "0.0"
       ],
       "difetti": [
         {
-          "riga": 41,
+          "riga": 38,
           "tipo": "NullVuoto",
           "indizio": "Guarda il controllo sulla dimensione finale della pila al termine del ciclo.",
-          "spiegazione": "Controllare pila.size() > 1 non intercetta il caso pila vuota (size == 0): con una stringa vuota o di soli spazi pila.at(0) lancia out_of_range."
+          "spiegazione": "Controllare pila.size() > 1 non intercetta la pila vuota (size == 0): con una stringa vuota o di soli spazi pila.at(0) lancia out_of_range."
         },
         {
-          "riga": 26,
-          "tipo": "DivisioneIntera",
-          "indizio": "Controlla l'operazione eseguita nel ramo della divisione.",
-          "spiegazione": "Convertire entrambi gli operandi a int prima della divisione esegue una divisione intera che tronca i decimali (es. '5 2 /' dà 2.0 invece di 2.5)."
+          "riga": 12,
+          "tipo": "ConfrontoStringhe",
+          "indizio": "Controlla come viene riconosciuto l'operatore di sottrazione rispetto agli altri token.",
+          "spiegazione": "Verificare tok[0] == '-' invece di tok == \"-\" scambia qualsiasi numero negativo (es. '-4') per l'operatore di sottrazione."
         },
         {
-          "riga": 10,
+          "riga": 9,
           "tipo": "CondizioneInvertita",
           "indizio": "Osserva l'operatore ternario applicato dal comando unario ABS.",
-          "spiegazione": "La condizione x > 0 ? -x : x è invertita rispetto a x < 0: rende negativi i valori positivi e lascia negativi quelli già minori di zero."
+          "spiegazione": "La condizione x > 0 ? -x : x è invertita rispetto a x < 0: rende negativi i valori positivi e lascia invariati quelli negativi."
         }
       ],
       "input": [
@@ -242,9 +233,9 @@
           "effettivo": "!out_of_range"
         },
         {
-          "chiamata": "cout << valuta_rpn(\"7 2 /\") << endl;",
-          "atteso": "3.5",
-          "effettivo": "3.0"
+          "chiamata": "cout << valuta_rpn(\"-5 2 +\") << endl;",
+          "atteso": "-3.0",
+          "effettivo": "errore"
         },
         {
           "chiamata": "cout << valuta_rpn(\"6 ABS\") << endl;",

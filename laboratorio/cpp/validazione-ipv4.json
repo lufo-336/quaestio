@@ -3,7 +3,7 @@
   "titolo": "Validazione e somma di un indirizzo IPv4",
   "livello": "media",
   "requisito": "Verifica che una stringa rappresenti un indirizzo IPv4 valido: quattro numeri decimali tra 0 e 255 separati da '.', senza zeri iniziali superflui (es. '01') o altri caratteri. Restituisce la somma dei quattro ottetti se valido, altrimenti -1.",
-  "chiamata": "printf(\"%d\\n\", somma_ottetti_ipv4(\"255.255.255.0\"));\nprintf(\"%d\\n\", somma_ottetti_ipv4(\"10.0.0.1\"));\nprintf(\"%d\\n\", somma_ottetti_ipv4(\"192.168.01.1\"));",
+  "chiamata": "printf(\"%d\\n\", somma_ottetti_ipv4(\"255.255.255.0\"));\nprintf(\"%d\\n\", somma_ottetti_ipv4(\"1.2.3.4\"));\nprintf(\"%d\\n\", somma_ottetti_ipv4(\"192.168.01.1\"));",
   "codiceSano": [
     "int somma_ottetti_ipv4(const char* ip) {",
     "    if (!ip || ip[0] == '\\0') return -1;",
@@ -57,13 +57,13 @@
       ],
       "output": [
         "-1",
-        "11",
+        "10",
         "-1"
       ],
       "esche": [
         "765",
         "0",
-        "36"
+        "362"
       ],
       "difetti": [
         {
@@ -111,7 +111,7 @@
         "        int cifre = 0, val = 0;",
         "        while (ip[i] >= '0' && ip[i] <= '9') {",
         "            if (cifre == 1 && val == 0) return -1;",
-        "            val = val + (ip[i] - '0');",
+        "            val = val * 10 + ip[i];",
         "            if (val > 255) return -1;",
         "            cifre++;",
         "            i++;",
@@ -128,48 +128,48 @@
         "}"
       ],
       "output": [
-        "36",
-        "2",
+        "-1",
+        "202",
         "-1"
       ],
       "esche": [
         "765",
-        "11",
-        "0"
+        "10",
+        "362"
       ],
       "difetti": [
         {
           "riga": 8,
           "tipo": "OperandoSbagliato",
-          "indizio": "Guarda come viene aggiornato val per ogni cifra.",
-          "spiegazione": "Manca la moltiplicazione per 10 prima di sommare la nuova cifra: val somma le singole cifre invece di comporre il numero decimale, così '300.1.1.1' vale 3 e risulta valido (somma 6) anziché -1.",
+          "indizio": "Guarda come viene convertito ciascun carattere cifra in valore numerico.",
+          "spiegazione": "Manca - '0' su ip[i]: viene sommato il codice ASCII della cifra ('0' = 48, '1' = 49, ...), quindi \"1.2.3.4\" somma 49 + 50 + 51 + 52 = 202 e un ottetto a due cifre supera subito 255.",
           "correzione": "            val = val * 10 + (ip[i] - '0');",
           "trappole": [
-            "            val = val * 10 + ip[i];",
-            "            val += (ip[i] - '0') * 10;"
+            "            val = val * 10 + (ip[i] - 49);",
+            "            val = val + (ip[i] - '0');"
           ]
         }
       ],
       "input": [
         {
-          "chiamata": "printf(\"%d\\n\", somma_ottetti_ipv4(\"192.168.1.1\"));",
-          "atteso": "362",
-          "effettivo": "29"
-        },
-        {
-          "chiamata": "printf(\"%d\\n\", somma_ottetti_ipv4(\"300.1.1.1\"));",
-          "atteso": "-1",
-          "effettivo": "6"
-        },
-        {
           "chiamata": "printf(\"%d\\n\", somma_ottetti_ipv4(\"1.2.3.4\"));",
           "atteso": "10",
-          "effettivo": "10"
+          "effettivo": "202"
         },
         {
-          "chiamata": "printf(\"%d\\n\", somma_ottetti_ipv4(\"0.0.0.0\"));",
-          "atteso": "0",
-          "effettivo": "0"
+          "chiamata": "printf(\"%d\\n\", somma_ottetti_ipv4(\"10.0.0.1\"));",
+          "atteso": "11",
+          "effettivo": "-1"
+        },
+        {
+          "chiamata": "printf(\"%d\\n\", somma_ottetti_ipv4(\"192.168.01.1\"));",
+          "atteso": "-1",
+          "effettivo": "-1"
+        },
+        {
+          "chiamata": "printf(\"%d\\n\", somma_ottetti_ipv4(\"1.2.3.a\"));",
+          "atteso": "-1",
+          "effettivo": "-1"
         }
       ]
     }

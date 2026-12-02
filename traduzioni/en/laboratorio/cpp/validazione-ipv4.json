@@ -13,8 +13,8 @@
     "v2": {
       "difetti": [
         {
-          "indizio": "Look at how val is updated for each digit.",
-          "spiegazione": "The multiplication by 10 before adding the new digit is missing: val adds the individual digits instead of building the decimal number, so '300.1.1.1' evaluates to 3 and passes as valid (sum 6) instead of -1."
+          "indizio": "Look at how each digit character is converted into a numeric value.",
+          "spiegazione": "- '0' is missing on ip[i]: the character's ASCII code is added instead ('0' = 48, '1' = 49, ...), so \"1.2.3.4\" sums 49 + 50 + 51 + 52 = 202 and any two-digit octet immediately exceeds 255."
         }
       ]
     }

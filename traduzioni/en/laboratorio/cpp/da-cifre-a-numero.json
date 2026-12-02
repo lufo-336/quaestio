@@ -13,8 +13,8 @@
     "v2": {
       "difetti": [
         {
-          "indizio": "Look at the index the for loop starts from.",
-          "spiegazione": "The loop starts at i = 1 and ignores the first digit of the string: \"472\" becomes 72 and a one-digit string always gives 0."
+          "indizio": "Look at the type of the variable that accumulates the result.",
+          "spiegazione": "valore is declared as unsigned char (max 255) and overflows modulo 256 before the final conversion to unsigned: \"472\" becomes 472 mod 256 = 216 and \"300\" becomes 44."
         }
       ]
     }

@@ -1,20 +1,20 @@
 {
   "titolo": "Postfix (RPN) expression evaluator",
-  "requisito": "Evaluates a space-separated postfix expression with integers, binary operators (+, -, *, /), and unary ABS (absolute value) on a stack of maximum depth 4. Returns the result with 1 decimal place; on a malformed expression or division by zero returns 'errore', while an out-of-range integer lets out_of_range propagate.",
+  "requisito": "Evaluates a space-separated postfix expression with integers, binary operators (+, -, *, /), and unary ABS (absolute value) on a stack of maximum depth 4. Returns the result with 1 decimal place; on any invalid token, malformed expression, or division by zero returns 'errore'.",
   "varianti": {
     "v1": {
       "difetti": [
         {
-          "indizio": "Look at the catch block wrapping numeric conversion with stoi.",
-          "spiegazione": "catch (...) catches std::out_of_range in addition to invalid_argument, hiding an out-of-range integer as 'errore' instead of letting the exception propagate as specified."
-        },
-        {
-          "indizio": "Check the maximum depth check before pushing an operand onto the stack.",
-          "spiegazione": "The condition pila.size() >= 3 rejects the fourth operand, limiting stack depth to 3 elements instead of 4."
-        },
-        {
           "indizio": "Look at the order of the two operands popped from the stack during subtraction.",
           "spiegazione": "Computing b - a instead of a - b swaps subtrahend and minuend (for example, '10 3 -' evaluates to -7.0 instead of 7.0)."
+        },
+        {
+          "indizio": "Check how the unary absolute-value command token is compared.",
+          "spiegazione": "Comparing tok == \"abs\" uses lowercase letters instead of \"ABS\": every occurrence of ABS goes unrecognized and fails integer parsing, returning 'errore'."
+        },
+        {
+          "indizio": "Check the maximum depth limit before pushing an operand onto the stack.",
+          "spiegazione": "The condition pila.size() >= 3 rejects the fourth operand, limiting stack depth to 3 elements instead of 4."
         }
       ]
     },
@@ -25,8 +25,8 @@
           "spiegazione": "Checking pila.size() > 1 misses the empty stack case (size == 0): on an empty or whitespace-only string pila.at(0) throws out_of_range."
         },
         {
-          "indizio": "Check the operation performed in the division branch.",
-          "spiegazione": "Casting both operands to int before dividing performs integer division that truncates decimals (for example, '5 2 /' yields 2.0 instead of 2.5)."
+          "indizio": "Check how the subtraction operator is matched compared to other tokens.",
+          "spiegazione": "Checking tok[0] == '-' instead of tok == \"-\" mistakes any negative number (such as '-4') for the subtraction operator."
         },
         {
           "indizio": "Look at the ternary condition applied by the unary ABS command.",

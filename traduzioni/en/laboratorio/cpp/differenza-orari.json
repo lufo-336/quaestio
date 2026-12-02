@@ -1,6 +1,6 @@
 {
   "titolo": "Duration in hours between two times",
-  "requisito": "Given two times in 'HH:MM' format (hours 00-23, minutes 00-59), returns the duration in decimal hours from start to end (if end is earlier than start, wraps past midnight). Returns -1 if at least one time is invalid.",
+  "requisito": "Given two times in 'HH:MM' format (hours 00-23, minutes 00-59), returns the duration in decimal hours from start to end (equal times return 0; if end is strictly earlier than start, wraps past midnight). Returns -1 if at least one time is invalid.",
   "varianti": {
     "v1": {
       "difetti": [
@@ -13,8 +13,8 @@
     "v2": {
       "difetti": [
         {
-          "indizio": "Look at the bounds check on hours and minutes.",
-          "spiegazione": "The condition uses ore >= 23 instead of ore > 23: it rejects valid 23:xx times (such as '23:30' or '23:00'), returning -1."
+          "indizio": "Look at the condition that handles wrapping past midnight.",
+          "spiegazione": "With <=, the case m2 == m1 is treated as wrapping past midnight: two equal times (e.g. \"10:00\" and \"10:00\") return 24 instead of 0."
         }
       ]
     }

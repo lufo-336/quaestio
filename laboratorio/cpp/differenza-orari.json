@@ -2,7 +2,7 @@
   "id": "differenza-orari",
   "titolo": "Durata in ore tra due orari",
   "livello": "media",
-  "requisito": "Dati due orari nel formato 'HH:MM' (ore 00-23, minuti 00-59), restituisce la durata in ore decimali dall'inizio alla fine (se la fine è minore dell'inizio, considera il passaggio alla mezzanotte). Restituisce -1 se almeno un orario non è valido.",
+  "requisito": "Dati due orari nel formato 'HH:MM' (ore 00-23, minuti 00-59), restituisce la durata in ore decimali dall'inizio alla fine (orari uguali danno 0; se la fine è strettamente minore dell'inizio, considera il passaggio alla mezzanotte). Restituisce -1 se almeno un orario non è valido.",
   "chiamata": "cout << ore_tra(\"09:00\", \"10:30\") << endl;\ncout << ore_tra(\"22:30\", \"23:30\") << endl;\ncout << ore_tra(\"23:00\", \"01:00\") << endl;",
   "codiceSano": [
     "int in_minuti(const string& s) {",
@@ -56,8 +56,8 @@
       ],
       "esche": [
         "1.5",
-        "0",
-        "-1"
+        "-22",
+        "22"
       ],
       "difetti": [
         {
@@ -106,7 +106,7 @@
         "    }",
         "    int ore = (s[0] - '0') * 10 + (s[1] - '0');",
         "    int min = (s[3] - '0') * 10 + (s[4] - '0');",
-        "    if (ore >= 23 || min > 59) return -1;",
+        "    if (ore > 23 || min > 59) return -1;",
         "    return ore * 60 + min;",
         "}",
         "",
@@ -114,53 +114,53 @@
         "    int m1 = in_minuti(inizio);",
         "    int m2 = in_minuti(fine);",
         "    if (m1 < 0 || m2 < 0) return -1;",
-        "    if (m2 < m1) m2 += 24 * 60;",
+        "    if (m2 <= m1) m2 += 24 * 60;",
         "    return (m2 - m1) / 60.0;",
         "}"
       ],
       "output": [
         "1.5",
-        "-1",
-        "-1"
+        "1",
+        "2"
       ],
       "esche": [
-        "1",
-        "2",
-        "0"
+        "1.3",
+        "-22",
+        "-1"
       ],
       "difetti": [
         {
-          "riga": 9,
+          "riga": 17,
           "tipo": "Confine",
-          "indizio": "Guarda il controllo sui limiti di ore e minuti.",
-          "spiegazione": "La condizione usa ore >= 23 invece di ore > 23: rifiuta gli orari validi delle 23 (come '23:30' o '23:00'), restituendo -1.",
-          "correzione": "    if (ore > 23 || min > 59) return -1;",
+          "indizio": "Guarda la condizione che gestisce il passaggio alla mezzanotte.",
+          "spiegazione": "Con <= il caso m2 == m1 viene trattato come passaggio alla mezzanotte: due orari uguali (es. \"10:00\" e \"10:00\") restituiscono 24 invece di 0.",
+          "correzione": "    if (m2 < m1) m2 += 24 * 60;",
           "trappole": [
-            "    if (ore > 24 || min > 59) return -1;",
-            "    if (ore > 23 || min >= 59) return -1;"
+            "    if (m2 > m1) m2 += 24 * 60;",
+            "    if (m2 <= m1) m2 += 12 * 60;"
           ]
         }
       ],
       "input": [
         {
-          "chiamata": "cout << ore_tra(\"22:00\", \"23:30\") << endl;",
-          "atteso": "1.5",
-          "effettivo": "-1"
+          "chiamata": "cout << ore_tra(\"10:00\", \"10:00\") << endl;",
+          "atteso": "0",
+          "effettivo": "24"
+        },
+        {
+          "chiamata": "cout << ore_tra(\"00:00\", \"00:00\") << endl;",
+          "atteso": "0",
+          "effettivo": "24"
         },
         {
           "chiamata": "cout << ore_tra(\"23:00\", \"01:00\") << endl;",
           "atteso": "2",
-          "effettivo": "-1"
+          "effettivo": "2"
         },
         {
-          "chiamata": "cout << ore_tra(\"08:00\", \"24:00\") << endl;",
-          "atteso": "-1",
-          "effettivo": "-1"
-        },
-        {
-          "chiamata": "cout << ore_tra(\"08:59\", \"09:59\") << endl;",
-          "atteso": "1",
-          "effettivo": "1"
+          "chiamata": "cout << ore_tra(\"09:00\", \"10:30\") << endl;",
+          "atteso": "1.5",
+          "effettivo": "1.5"
         }
       ]
     }

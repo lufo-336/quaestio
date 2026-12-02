@@ -152,7 +152,7 @@
           "correzione": "    if (!riga || !chiave || chiave[0] == '\\0')",
           "trappole": [
             "    if (!riga || !chiave || riga[0] == '\\0')",
-            "    if (!riga || !chiave || chiave[0] == '=')"
+            "    if (!riga || !chiave || strlen(chiave) <= 1)"
           ]
         }
       ],
@@ -168,9 +168,9 @@
           "effettivo": "-1"
         },
         {
-          "chiamata": "printf(\"%d\\n\", leggi_config(\"porta=8080\", \"porta\", 80));",
-          "atteso": "8080",
-          "effettivo": "8080"
+          "chiamata": "printf(\"%d\\n\", leggi_config(\"k=42\", \"k\", 0));",
+          "atteso": "42",
+          "effettivo": "42"
         },
         {
           "chiamata": "printf(\"%d\\n\", leggi_config(\"porta=\", \"porta\", 80));",

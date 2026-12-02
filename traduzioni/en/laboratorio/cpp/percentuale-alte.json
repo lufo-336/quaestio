@@ -1,12 +1,12 @@
 {
   "titolo": "Percentage of high readings",
-  "requisito": "Returns the integer percentage of sensor readings strictly above a threshold (0 if there are no readings).",
+  "requisito": "Returns the truncated integer percentage of sensor readings strictly above a threshold (0 if there are no readings).",
   "varianti": {
     "v1": {
       "difetti": [
         {
           "indizio": "Look at the order of operations in the return statement.",
-          "spiegazione": "alte / size() is an integer division and runs before the * 100: it gives 0 (or 1 if all readings are high), so the result is always 0 or 100. With 2 high readings out of 4 the value is 2 / 4 = 0, so 0."
+          "spiegazione": "alte / v.size() is an integer division and runs before the * 100: it gives 0 (or 1 if all readings are high), so the result is always 0 or 100. With 2 high readings out of 4 the value is 2 / 4 = 0, so 0."
         }
       ]
     },

@@ -1,36 +1,36 @@
 {
   "titolo": "Circular buffer for log events",
-  "requisito": "Manages a circular buffer of capacity cap (1..16) processing n integer events: >0 pushes the code (if full and sovrascrivi is true overwrites the oldest, otherwise ignores the event), 0 pops the oldest if present, <0 aborts immediately after freeing the buffer and returns 'errore'. Returns 'non valido' if ev is null, n <= 0, or cap is not in 1..16. Returns length, first element (0 if empty), sum of popped values, and fill percentage (1 decimal place).",
+  "requisito": "Manages a circular buffer of capacity cap (1..8) processing n (1..8) integer events: >0 inserts the code (if full and sovrascrivi is true overwrites the oldest, otherwise ignores the event), 0 pops the oldest if present, <0 stops immediately and returns 'errore'. Returns 'non valido' if ev is null or n or cap are out of range; otherwise returns length, first element (0 if empty), and sum of popped values.",
   "varianti": {
     "v1": {
       "difetti": [
         {
-          "indizio": "Check the condition that detects when the circular buffer has reached maximum capacity.",
-          "spiegazione": "Comparing lun == cap - 1 triggers overwriting one slot before the actual capacity, leaving the queue permanently one element short of cap."
-        },
-        {
           "indizio": "Look at which array element is read to obtain the first value in the queue.",
-          "spiegazione": "Reading coda[0] instead of coda[testa] returns the physical start slot of the array rather than the logical head of the circular queue, which shifts after pops or overwrites."
+          "spiegazione": "Reading coda[0] instead of coda[testa] returns the physical start slot of the buffer rather than the logical head of the circular queue, which shifts after pops or overwrites."
         },
         {
-          "indizio": "Look at the initial validation checks on the input parameters of simula_log.",
-          "spiegazione": "The n <= 0 check is missing: when passed an empty sequence, the function still allocates the buffer and returns an empty summary instead of 'non valido'."
+          "indizio": "Look at how the write index pos is computed in the circular buffer.",
+          "spiegazione": "Computing testa + lun without % cap advances writes past cap into unused buffer slots instead of wrapping back to zero, leaving stale values at the start."
+        },
+        {
+          "indizio": "Check the accepted bounds for the queue capacity cap.",
+          "spiegazione": "The condition cap <= 1 wrongly rejects queues with capacity 1, which should be valid."
         }
       ]
     },
     "v2": {
       "difetti": [
         {
-          "indizio": "Check what happens to the dynamically allocated memory on the early return for a negative event.",
-          "spiegazione": "Setting coda = nullptr without calling libera_coda(coda) fails to free the allocated buffer on the early return and leaves alloc_vivi incremented."
+          "indizio": "Look at the condition deciding whether to discard a new event when the queue is full.",
+          "spiegazione": "The negation ! is missing before sovrascrivi: when sovrascrivi is true new events are ignored, whereas when it is false overwriting is attempted."
         },
         {
-          "indizio": "Look at the condition deciding whether to discard a new event when the buffer is full.",
-          "spiegazione": "The negation ! is missing before sovrascrivi: when sovrascrivi is true new events are dropped, whereas when it is false the oldest element is overwritten."
+          "indizio": "Check how primo is determined after the event loop finishes.",
+          "spiegazione": "Reading coda[testa] without checking lun > 0 returns the stale value remaining in the slot when the queue ends empty instead of 0."
         },
         {
-          "indizio": "Look at the fill percentage calculation before formatting the output.",
-          "spiegazione": "lun, 100, and cap are all int: integer division truncates decimals (for example, 37.5 becomes 37) before converting to double."
+          "indizio": "Look at how the queue state is updated when removing the oldest element to make room.",
+          "spiegazione": "lun-- is missing before inserting: the length lun is not decremented before the following lun++, exceeding capacity cap."
         }
       ]
     }

@@ -2,7 +2,7 @@
   "id": "somma-byte",
   "titolo": "Somma dei byte di un buffer",
   "livello": "base",
-  "requisito": "Restituisce la somma, senza troncarla, dei primi n byte di un buffer.",
+  "requisito": "Calcola la somma esatta dei primi n byte di un buffer (0 se n <= 0).",
   "chiamata": "unsigned char buf[] = {100, 120, 80};\nprintf(\"%u\\n\", somma_byte(buf, 3));",
   "codiceSano": [
     "// Somma i byte del buffer.",
@@ -70,43 +70,48 @@
         "// Somma i byte del buffer.",
         "unsigned somma_byte(const unsigned char* dati, int n) {",
         "    unsigned somma = 0;",
-        "    int i = 1;",
+        "    int i = 0;",
         "    while (i < n) {",
-        "        somma += dati[i];",
+        "        somma = dati[i];",
         "        i++;",
         "    }",
         "    return somma;",
         "}"
       ],
       "output": [
-        "200"
+        "80"
       ],
       "esche": [
         "300",
-        "180"
+        "100"
       ],
       "difetti": [
         {
-          "riga": 4,
-          "tipo": "Confine",
-          "indizio": "Guarda il valore iniziale dell'indice usato dal ciclo.",
-          "spiegazione": "L'indice i parte da 1 invece che da 0, quindi il primo byte del buffer non viene mai sommato: con 100, 120 e 80 il totale è 200 invece di 300."
+          "riga": 6,
+          "tipo": "OperandoSbagliato",
+          "indizio": "Guarda l'operatore usato per aggiornare somma dentro il ciclo.",
+          "spiegazione": "Con = al posto di += il valore precedente di somma viene sovrascritto a ogni passo, così la funzione restituisce solo l'ultimo byte letto (80 invece di 300 per {100, 120, 80})."
         }
       ],
       "input": [
         {
           "chiamata": "unsigned char a[] = {50, 60, 70};\nprintf(\"%u\\n\", somma_byte(a, 3));",
           "atteso": "180",
-          "effettivo": "130"
+          "effettivo": "70"
         },
         {
           "chiamata": "unsigned char b[] = {9};\nprintf(\"%u\\n\", somma_byte(b, 1));",
           "atteso": "9",
-          "effettivo": "0"
+          "effettivo": "9"
         },
         {
           "chiamata": "unsigned char c[] = {1};\nprintf(\"%u\\n\", somma_byte(c, 0));",
           "atteso": "0",
+          "effettivo": "0"
+        },
+        {
+          "chiamata": "unsigned char d[] = {10, 0};\nprintf(\"%u\\n\", somma_byte(d, 2));",
+          "atteso": "10",
           "effettivo": "0"
         }
       ]
