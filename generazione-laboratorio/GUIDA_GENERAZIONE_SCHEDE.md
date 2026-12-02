@@ -8,7 +8,9 @@
 > difetti e testi; i valori stampati non si calcolano mai a mente.
 >
 > **Requisiti:** SDK **.NET 10** (per eseguire `motore-laboratorio.cs` e le schede C# con Roslyn);
-> **Python 3** nel `PATH` (`py -3` su Windows, `python3` su macOS/Linux) se generi schede Python (`py`).
+> **Python 3** nel `PATH` (`py -3` su Windows, `python3` su macOS/Linux) se generi schede Python (`py`);
+> **`g++`** con supporto C++17 nel `PATH` se generi schede C/C++ (`cpp`): su Fedora `sudo dnf install gcc-c++`,
+> su macOS gli strumenti da riga di comando di Xcode (`xcode-select --install`).
 >
 > Riferimento completo del formato (dentro il repo): `docs/claude/contenuti-e-dati.md`, sezione "Schede del Laboratorio".
 
