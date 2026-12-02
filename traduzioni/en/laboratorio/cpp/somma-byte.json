@@ -1,0 +1,22 @@
+{
+  "titolo": "Sum of a buffer's bytes",
+  "requisito": "Returns the sum, without truncating it, of the first n bytes of a buffer.",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Look at the type of the variable that accumulates the total.",
+          "spiegazione": "somma is an unsigned char: it can hold at most 255 and wraps around to 0 every time it is exceeded. With 100 + 120 + 80 = 300 the result becomes 300 - 256 = 44."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Look at the initial value of the index used by the loop.",
+          "spiegazione": "The index i starts at 1 instead of 0, so the first byte of the buffer is never added: with 100, 120 and 80 the total is 200 instead of 300."
+        }
+      ]
+    }
+  }
+}

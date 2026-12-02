@@ -1,0 +1,22 @@
+{
+  "titolo": "Reversing a character buffer",
+  "requisito": "Reverses in place the order of the first n characters of a buffer.",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Look at the initial value of the index j.",
+          "spiegazione": "j starts at n - 2 instead of n - 1: the last character stays in place and only the first n - 1 are reversed. \"stampa\" becomes \"pmatsa\"."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Look at where the value assigned to buf[j] comes from.",
+          "spiegazione": "buf[j] receives buf[i], which has already been overwritten, instead of the value saved in tmp: the first half is mirrored onto the second and \"stampa\" becomes \"apmmpa\"."
+        }
+      ]
+    }
+  }
+}

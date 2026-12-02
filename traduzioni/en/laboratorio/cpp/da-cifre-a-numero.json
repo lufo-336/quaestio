@@ -1,0 +1,22 @@
+{
+  "titolo": "From digit string to number",
+  "requisito": "Converts a string made only of decimal digits into the number it represents (the empty string is 0).",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Look at the statement that updates valore for each digit.",
+          "spiegazione": "The previous value is not multiplied by 10: the digits are only added together, so \"472\" gives 4 + 7 + 2 = 13 instead of 472."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Look at the index the for loop starts from.",
+          "spiegazione": "The loop starts at i = 1 and ignores the first digit of the string: \"472\" becomes 72 and a one-digit string always gives 0."
+        }
+      ]
+    }
+  }
+}

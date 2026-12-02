@@ -1,0 +1,22 @@
+{
+  "titolo": "Word count",
+  "requisito": "Counts the words in a line of text; words are separated by one or more spaces.",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Look at how the variable dentro is updated at every character.",
+          "spiegazione": "dentro becomes true on spaces and false on letters: the opposite of what is needed. Almost every letter is then treated as the start of a word, and for \"a casa blu\" the count rises to 6."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Look at the position the for loop starts from.",
+          "spiegazione": "The loop starts at i = 1 and never examines the first character of the line: if the first word is a single letter, like the 'a' in \"a casa blu\", it is not counted."
+        }
+      ]
+    }
+  }
+}
