@@ -21,6 +21,7 @@ public static class LaboratorioService
     [
         ("cs", "C#"),
         ("py", "Python"),
+        ("cpp", "C / C++"),
     ];
 
     /// <summary>

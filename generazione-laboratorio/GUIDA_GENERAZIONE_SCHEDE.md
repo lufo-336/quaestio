@@ -64,7 +64,7 @@ Puoi usare questa guida **fuori dal repo** (scaricando guida e `motore-laborator
 
 Il motore esegue il codice con l'esecutore integrato in `motore-laboratorio.cs`: oggi C# con Roslyn
 (pacchetto scaricato automaticamente da `dotnet run`) e Python con l'interprete di sistema (`py -3` su
-Windows, `python3` altrove). Per un linguaggio che non ha ancora un esecutore vedi la sezione 6.3.
+Windows, `python3` altrove) e C/C++ compilato con `g++ -std=c++17` (da installare a parte). Per un linguaggio che non ha ancora un esecutore vedi la sezione 6.3.
 
 ---
 
@@ -72,7 +72,7 @@ Windows, `python3` altrove). Per un linguaggio che non ha ancora un esecutore ve
 
 | Parametro | Valore | Note |
 |---|---|---|
-| **Linguaggio** | id del linguaggio (oggi `cs` o `py`) | un linguaggio nuovo va prima aggiunto all'app e al motore: sezione 6.3 |
+| **Linguaggio** | id del linguaggio (oggi `cs`, `py` o `cpp`) | un linguaggio nuovo va prima aggiunto all'app e al motore: sezione 6.3 |
 | **Livello** | `base`, `media` o `alta` | sezione 4 |
 | **Numero di schede** | _(es. 3)_ | ogni scheda ha 2 varianti (fino a 4) |
 | **Temi** | _(facoltativo)_ | credibili per il lavoro, diversi da quelli già presenti |
@@ -166,12 +166,14 @@ Le 2 varianti di una scheda devono avere difetti di **tipo diverso**.
 
 ### 6.2 Come si applicano ai linguaggi di oggi
 
-| | C# (`cs`) | Python (`py`) |
-|---|---|---|
-| Forma del codice | script top-level, using impliciti `System`, `System.Linq`, `System.Collections.Generic`, `System.Text` | modulo con `def` a livello superiore, indentazione a 4 spazi |
-| Stampa | `Console.WriteLine(...)`, cultura invariante | `print(...)`: `True`, `None`, `90.0` (un float intero ha `.0`), `[1, 2]`, stringhe senza virgolette |
-| Eccezione | `!DivideByZeroException` | `!ZeroDivisionError` |
-| "Non compila" | errore di compilazione Roslyn | `SyntaxError` / `IndentationError` |
+| | C# (`cs`) | Python (`py`) | C / C++ (`cpp`) |
+|---|---|---|---|
+| Forma del codice | script top-level, using impliciti `System`, `System.Linq`, `System.Collections.Generic`, `System.Text` | modulo con `def` a livello superiore, indentazione a 4 spazi | funzioni libere a livello superiore, niente `main` (la genera il motore); già inclusi `<iostream> <string> <vector> <map> <unordered_map> <set> <algorithm> <numeric> <sstream> <iomanip> <stdexcept> <optional> <cstdio> <cstring> <cmath> <cstdint> <climits>` e `using namespace std;`; stile C (`printf`, array, puntatori) e C++ sono entrambi ammessi |
+| Stampa | `Console.WriteLine(...)`, cultura invariante | `print(...)`: `True`, `None`, `90.0` (un float intero ha `.0`), `[1, 2]`, stringhe senza virgolette | `cout << … << endl` o `printf`; `bool` stampa `1`/`0` (o `true`/`false` con `boolalpha`); un `double` intero stampa `90` e non `90.0`; per i decimali `fixed << setprecision(n)` |
+| Eccezione | `!DivideByZeroException` | `!ZeroDivisionError` | `!out_of_range` (nome del tipo senza `std::`); divisione intera per zero = `!SIGFPE`, accesso a memoria non valida = `!SIGSEGV` |
+| "Non compila" | errore di compilazione Roslyn | `SyntaxError` / `IndentationError` | errore di `g++` |
+
+**C++: niente comportamento indefinito** (indice fuori dai limiti con `[]`, variabile non inizializzata, overflow di `int` con segno): l'output cambierebbe fra macchine e compilatori. Per un indice fuori range usa `.at()` (lancia `out_of_range`); per l'overflow usa tipi senza segno (`unsigned`, che fanno il giro in modo definito). Un `!SIGSEGV` è ammesso solo per una dereferenza di `nullptr`.
 
 ### 6.3 Aggiungere un linguaggio
 

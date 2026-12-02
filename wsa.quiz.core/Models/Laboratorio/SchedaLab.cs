@@ -58,7 +58,7 @@ public class SchedaLab
     public List<VarianteLab> Varianti { get; set; } = new();
 
     /// <summary>
-    /// Identificativo del linguaggio (es. "cs", "py"). Obbligatorio nelle schede importate;
+    /// Identificativo del linguaggio (es. "cs", "py", "cpp"). Obbligatorio nelle schede importate;
     /// nelle incluse può mancare nel JSON ed è valorizzato da
     /// <see cref="Services.LaboratorioService.CaricaSchede"/> in base alla cartella.
     /// </summary>
