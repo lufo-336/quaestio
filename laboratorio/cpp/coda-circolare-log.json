@@ -1,0 +1,272 @@
+{
+  "id": "coda-circolare-log",
+  "titolo": "Coda circolare per eventi di log",
+  "livello": "alta",
+  "requisito": "Gestisce una coda circolare di capacità cap (1..16) elaborando n eventi interi: >0 inserisce il codice (se piena e sovrascrivi è true scarta il più vecchio, altrimenti ignora l'evento), 0 estrae il più vecchio se presente, <0 interrompe subito liberando il buffer e restituisce 'errore'. Se ev è nullo, n <= 0 o cap non è in 1..16 restituisce 'non valido'. Restituisce lunghezza, primo elemento (0 se vuota), somma estratti e percentuale di riempimento (1 decimale).",
+  "chiamata": "int e1[] = {10, 20, 30, 40, 50};\nconst char* r1 = simula_log(e1, 5, 4, true);\nprintf(\"%s vivi=%d\\n\", r1, alloc_vivi);\nint e2[] = {5, 0, 8, 9, 12};\nconst char* r2 = simula_log(e2, 5, 8, false);\nprintf(\"%s vivi=%d\\n\", r2, alloc_vivi);\nint e3[] = {4, -1, 7};\nconst char* r3 = simula_log(e3, 3, 2, true);\nprintf(\"%s vivi=%d\\n\", r3, alloc_vivi);",
+  "codiceSano": [
+    "int alloc_vivi = 0;",
+    "",
+    "void libera_coda(int* p) {",
+    "    delete[] p;",
+    "    alloc_vivi--;",
+    "}",
+    "",
+    "const char* simula_log(const int* ev, int n, int cap,",
+    "                       bool sovrascrivi) {",
+    "    static char out[64];",
+    "    if (!ev || n <= 0 || cap < 1 || cap > 16) {",
+    "        snprintf(out, sizeof(out), \"non valido\");",
+    "        return out;",
+    "    }",
+    "    int* coda = new int[cap]();",
+    "    alloc_vivi++;",
+    "    int testa = 0, lun = 0, somma_est = 0;",
+    "    for (int i = 0; i < n; i++) {",
+    "        int val = ev[i];",
+    "        if (val < 0) {",
+    "            libera_coda(coda);",
+    "            snprintf(out, sizeof(out), \"errore\");",
+    "            return out;",
+    "        }",
+    "        if (val > 0) {",
+    "            if (lun == cap && !sovrascrivi)",
+    "                continue;",
+    "            if (lun == cap) {",
+    "                testa = (testa + 1) % cap;",
+    "                lun--;",
+    "            }",
+    "            int pos = (testa + lun) % cap;",
+    "            coda[pos] = val;",
+    "            lun++;",
+    "        } else if (lun > 0) {",
+    "            somma_est += coda[testa];",
+    "            testa = (testa + 1) % cap;",
+    "            lun--;",
+    "        }",
+    "    }",
+    "    int primo = (lun > 0) ? coda[testa] : 0;",
+    "    double perc = lun * 100.0 / cap;",
+    "    libera_coda(coda);",
+    "    snprintf(out, sizeof(out),",
+    "             \"n=%d p=%d est=%d (%.1f%%)\",",
+    "             lun, primo, somma_est, perc);",
+    "    return out;",
+    "}"
+  ],
+  "varianti": [
+    {
+      "id": "v1",
+      "righe": [
+        "int alloc_vivi = 0;",
+        "",
+        "void libera_coda(int* p) {",
+        "    delete[] p;",
+        "    alloc_vivi--;",
+        "}",
+        "",
+        "const char* simula_log(const int* ev, int n, int cap,",
+        "                       bool sovrascrivi) {",
+        "    static char out[64];",
+        "    if (!ev || cap < 1 || cap > 16) {",
+        "        snprintf(out, sizeof(out), \"non valido\");",
+        "        return out;",
+        "    }",
+        "    int* coda = new int[cap]();",
+        "    alloc_vivi++;",
+        "    int testa = 0, lun = 0, somma_est = 0;",
+        "    for (int i = 0; i < n; i++) {",
+        "        int val = ev[i];",
+        "        if (val < 0) {",
+        "            libera_coda(coda);",
+        "            snprintf(out, sizeof(out), \"errore\");",
+        "            return out;",
+        "        }",
+        "        if (val > 0) {",
+        "            if (lun == cap && !sovrascrivi)",
+        "                continue;",
+        "            if (lun == cap - 1) {",
+        "                testa = (testa + 1) % cap;",
+        "                lun--;",
+        "            }",
+        "            int pos = (testa + lun) % cap;",
+        "            coda[pos] = val;",
+        "            lun++;",
+        "        } else if (lun > 0) {",
+        "            somma_est += coda[testa];",
+        "            testa = (testa + 1) % cap;",
+        "            lun--;",
+        "        }",
+        "    }",
+        "    int primo = (lun > 0) ? coda[0] : 0;",
+        "    double perc = lun * 100.0 / cap;",
+        "    libera_coda(coda);",
+        "    snprintf(out, sizeof(out),",
+        "             \"n=%d p=%d est=%d (%.1f%%)\",",
+        "             lun, primo, somma_est, perc);",
+        "    return out;",
+        "}"
+      ],
+      "output": [
+        "n=3 p=50 est=0 (75.0%) vivi=0",
+        "n=3 p=5 est=5 (37.5%) vivi=0",
+        "errore vivi=0"
+      ],
+      "esche": [
+        "n=4 p=20 est=0 (100.0%) vivi=0",
+        "n=3 p=8 est=5 (37.5%) vivi=0",
+        "n=3 p=20 est=0 (75.0%) vivi=0",
+        "n=3 p=5 est=5 (37.5%) vivi=1"
+      ],
+      "difetti": [
+        {
+          "riga": 28,
+          "tipo": "Confine",
+          "indizio": "Controlla la condizione che verifica se la coda circolare ha raggiunto la capienza massima.",
+          "spiegazione": "Confrontare lun == cap - 1 fa scattare la sovrascrittura con una cella di anticipo rispetto alla capienza reale, lasciando la coda sempre con un elemento in meno di cap."
+        },
+        {
+          "riga": 41,
+          "tipo": "OperandoSbagliato",
+          "indizio": "Osserva quale elemento dell'array viene letto per ricavare il primo valore della coda.",
+          "spiegazione": "Leggere coda[0] invece di coda[testa] restituisce lo slot fisico iniziale dell'array anziché la testa logica della coda circolare, che si sposta dopo estrazioni o sovrascritture."
+        },
+        {
+          "riga": 11,
+          "tipo": "NullVuoto",
+          "indizio": "Guarda i controlli iniziali sui parametri in ingresso di simula_log.",
+          "spiegazione": "Manca il controllo n <= 0: passando una sequenza vuota la funzione alloca comunque il buffer e restituisce il riepilogo vuoto invece di 'non valido'."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "int e[] = {10, 20, 30, 40};\nconst char* r = simula_log(e, 4, 4, true);\nprintf(\"%s\\n\", r);",
+          "atteso": "n=4 p=10 est=0 (100.0%)",
+          "effettivo": "n=3 p=10 est=0 (75.0%)"
+        },
+        {
+          "chiamata": "int e[] = {5, 0, 8};\nconst char* r = simula_log(e, 3, 4, false);\nprintf(\"%s\\n\", r);",
+          "atteso": "n=1 p=8 est=5 (25.0%)",
+          "effettivo": "n=1 p=5 est=5 (25.0%)"
+        },
+        {
+          "chiamata": "int e[] = {10};\nconst char* r = simula_log(e, 0, 4, true);\nprintf(\"%s\\n\", r);",
+          "atteso": "non valido",
+          "effettivo": "n=0 p=0 est=0 (0.0%)"
+        },
+        {
+          "chiamata": "int e[] = {10, 20};\nconst char* r = simula_log(e, 2, 4, true);\nprintf(\"%s\\n\", r);",
+          "atteso": "n=2 p=10 est=0 (50.0%)",
+          "effettivo": "n=2 p=10 est=0 (50.0%)"
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "righe": [
+        "int alloc_vivi = 0;",
+        "",
+        "void libera_coda(int* p) {",
+        "    delete[] p;",
+        "    alloc_vivi--;",
+        "}",
+        "",
+        "const char* simula_log(const int* ev, int n, int cap,",
+        "                       bool sovrascrivi) {",
+        "    static char out[64];",
+        "    if (!ev || n <= 0 || cap < 1 || cap > 16) {",
+        "        snprintf(out, sizeof(out), \"non valido\");",
+        "        return out;",
+        "    }",
+        "    int* coda = new int[cap]();",
+        "    alloc_vivi++;",
+        "    int testa = 0, lun = 0, somma_est = 0;",
+        "    for (int i = 0; i < n; i++) {",
+        "        int val = ev[i];",
+        "        if (val < 0) {",
+        "            coda = nullptr;",
+        "            snprintf(out, sizeof(out), \"errore\");",
+        "            return out;",
+        "        }",
+        "        if (val > 0) {",
+        "            if (lun == cap && sovrascrivi)",
+        "                continue;",
+        "            if (lun == cap) {",
+        "                testa = (testa + 1) % cap;",
+        "                lun--;",
+        "            }",
+        "            int pos = (testa + lun) % cap;",
+        "            coda[pos] = val;",
+        "            lun++;",
+        "        } else if (lun > 0) {",
+        "            somma_est += coda[testa];",
+        "            testa = (testa + 1) % cap;",
+        "            lun--;",
+        "        }",
+        "    }",
+        "    int primo = (lun > 0) ? coda[testa] : 0;",
+        "    double perc = lun * 100 / cap;",
+        "    libera_coda(coda);",
+        "    snprintf(out, sizeof(out),",
+        "             \"n=%d p=%d est=%d (%.1f%%)\",",
+        "             lun, primo, somma_est, perc);",
+        "    return out;",
+        "}"
+      ],
+      "output": [
+        "n=4 p=10 est=0 (100.0%) vivi=0",
+        "n=3 p=8 est=5 (37.0%) vivi=0",
+        "errore vivi=1"
+      ],
+      "esche": [
+        "n=4 p=20 est=0 (100.0%) vivi=0",
+        "n=3 p=8 est=5 (37.5%) vivi=0",
+        "errore vivi=0",
+        "n=4 p=10 est=0 (100.0%) vivi=1"
+      ],
+      "difetti": [
+        {
+          "riga": 21,
+          "tipo": "RisorsaNonChiusa",
+          "indizio": "Controlla cosa accade alla memoria dinamica sul ritorno anticipato per evento negativo.",
+          "spiegazione": "Azzerare il puntatore con coda = nullptr senza chiamare libera_coda(coda) non libera il buffer allocato e lascia alloc_vivi incrementato."
+        },
+        {
+          "riga": 26,
+          "tipo": "CondizioneInvertita",
+          "indizio": "Guarda la condizione che decide se scartare un nuovo evento quando la coda è piena.",
+          "spiegazione": "Manca la negazione ! davanti a sovrascrivi: quando sovrascrivi è true il nuovo evento viene ignorato, mentre quando è false sovrascrive l'elemento più vecchio."
+        },
+        {
+          "riga": 42,
+          "tipo": "DivisioneIntera",
+          "indizio": "Osserva il calcolo della percentuale di riempimento prima della formattazione.",
+          "spiegazione": "lun, 100 e cap sono tutti int: la divisione intera tronca i decimali (es. 37.5 diventa 37) prima della conversione a double."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "int e[] = {1, -1};\nconst char* r = simula_log(e, 2, 4, true);\nprintf(\"%s vivi=%d\\n\", r, alloc_vivi);",
+          "atteso": "errore vivi=0",
+          "effettivo": "errore vivi=1"
+        },
+        {
+          "chiamata": "int e[] = {10, 20, 30};\nconst char* r = simula_log(e, 3, 2, true);\nprintf(\"%s\\n\", r);",
+          "atteso": "n=2 p=20 est=0 (100.0%)",
+          "effettivo": "n=2 p=10 est=0 (100.0%)"
+        },
+        {
+          "chiamata": "int e[] = {1, 2, 3};\nconst char* r = simula_log(e, 3, 8, false);\nprintf(\"%s\\n\", r);",
+          "atteso": "n=3 p=1 est=0 (37.5%)",
+          "effettivo": "n=3 p=1 est=0 (37.0%)"
+        },
+        {
+          "chiamata": "int e[] = {10, 0, 20, 30};\nconst char* r = simula_log(e, 4, 4, true);\nprintf(\"%s vivi=%d\\n\", r, alloc_vivi);",
+          "atteso": "n=2 p=20 est=10 (50.0%) vivi=0",
+          "effettivo": "n=2 p=20 est=10 (50.0%) vivi=0"
+        }
+      ]
+    }
+  ],
+  "linguaggio": "cpp"
+}

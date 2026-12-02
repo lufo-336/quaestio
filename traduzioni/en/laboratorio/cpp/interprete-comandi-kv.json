@@ -1,0 +1,38 @@
+{
+  "titolo": "Key-value protocol command interpreter",
+  "requisito": "Executes a sequence of case-insensitive text commands on a key-value store protected by a global lock: 'SET <k> <v>' stores the integer (skips non-numeric, propagates out_of_range), 'GET <k>' counts a hit if present, 'PUL <soglia>' removes entries with value < soglia, 'ABORT' releases the lock and returns 'annullato'. Returns 'occupato' if the lock is already active, 'vuoto' if cmd is empty, or active key count, value sum, and hit percentage (1 decimal place).",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Check what happens to index j when PUL removes a pair from the vector.",
+          "spiegazione": "j-- is missing after tab.erase(tab.begin() + j): when two consecutive entries are below the threshold, the second shifts into index j and is skipped by the for loop increment."
+        },
+        {
+          "indizio": "Look at how key p2 is normalized before lookup or insertion.",
+          "spiegazione": "Assigning p2 without minuscolo(p2) makes keys case-sensitive, breaking case-insensitive lookup (for example, 'SET Porta 80' followed by 'GET porta' fails to find the key)."
+        },
+        {
+          "indizio": "Look at the hit percentage calculation over GET commands.",
+          "spiegazione": "hits, 100, and gets are all int: integer division truncates decimals (for example, 37.5 becomes 37.0) before assigning to double."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Look at the catch clause around numeric parsing in the SET command.",
+          "spiegazione": "catch (...) catches std::out_of_range as well as invalid_argument, silently discarding an out-of-range integer instead of letting the exception propagate."
+        },
+        {
+          "indizio": "Check what is cleaned up or released before the early return on ABORT.",
+          "spiegazione": "Calling tab.clear() instead of setting lock_kv = false leaves the lock acquired after ABORT, blocking all subsequent calls with 'occupato'."
+        },
+        {
+          "indizio": "Look at the type of the somma accumulator used for active values.",
+          "spiegazione": "uint16_t only represents values up to 65535: when the sum exceeds 65535 (for example, 40000 + 30000) it wraps around modulo 65536 to 4464."
+        }
+      ]
+    }
+  }
+}

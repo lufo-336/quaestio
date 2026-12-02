@@ -1,0 +1,38 @@
+{
+  "titolo": "Run-length compression on ASCII buffer",
+  "requisito": "Compresses a non-empty ASCII string into RLE format (<count><char>, e.g. 'aaabb' -> '3a2b') using a temporary buffer of capacity cap (4..128). If ignora_spazi is true spaces are skipped; if the compressed output exceeds cap - 1 characters it frees the buffer and returns 'overflow'. Returns 'non valido' if src is null or empty or cap is not in 4..128.",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Check the termination condition of the outer loop over the characters of src.",
+          "spiegazione": "Using i < n - 1 excludes the final character position: if the text ends with a single isolated character, that trailing run of length 1 is never compressed."
+        },
+        {
+          "indizio": "Look at the type used to store the length of each repeated character run.",
+          "spiegazione": "uint8_t only holds values 0..255: a run of 256 or more identical characters wraps around modulo 256 (for example, 260 becomes 4)."
+        },
+        {
+          "indizio": "Look at the initial guard checks on the source string src.",
+          "spiegazione": "The src[0] == '\\0' check is missing: passing an empty string returns '' instead of 'non valido'."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Check what happens to the temporary buffer when the compressed output exceeds cap.",
+          "spiegazione": "Assigning tmp = nullptr instead of calling chiudi_buf(tmp) skips delete[] on the overflow early return, leaking the buffer and leaving buf_attivi at 1."
+        },
+        {
+          "indizio": "Look at the condition handling spaces while scanning the input string.",
+          "spiegazione": "Adding ! before ignora_spazi reverses the flag behavior: spaces are skipped when they should be compressed and compressed when they should be skipped."
+        },
+        {
+          "indizio": "Look at which integer is formatted before the character into pezzo.",
+          "spiegazione": "Passing j (the run end index) instead of run (j - i) outputs the cumulative position in the string rather than the actual repetition count."
+        }
+      ]
+    }
+  }
+}

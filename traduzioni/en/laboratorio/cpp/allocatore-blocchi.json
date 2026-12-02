@@ -1,0 +1,38 @@
+{
+  "titolo": "Fixed-block allocator with active table",
+  "requisito": "Simulates a pool of cap contiguous blocks (1..16) processing n commands: 'ALL:<id>:<k>' allocates the first contiguous free span of k blocks for id (incrementing fall if invalid or out of space); 'LIB:<id>' frees all spans belonging to id. Returns 'non valido' if cmd is null, n <= 0, or cap is not in 1..16; otherwise returns occupied blocks, percentage (1 decimal place), and failures.",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Check the upper bound of the loop searching for k contiguous free blocks.",
+          "spiegazione": "Using p < cap - k instead of p <= cap - k excludes the very last valid starting slot in the pool, causing allocations that fit exactly at the end to fail."
+        },
+        {
+          "indizio": "Look at what happens to the table index j when LIB removes an entry.",
+          "spiegazione": "After shifting later entries left and decrementing n_tab, j-- is missing: when the same id owns two consecutive allocations, the second slides into index j and is skipped."
+        },
+        {
+          "indizio": "Look at what value is added to occ in the final tally over the tab table.",
+          "spiegazione": "Adding 1 instead of tab[j].len counts the number of allocation entries rather than the total number of occupied blocks."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Check how the release command verb is compared.",
+          "spiegazione": "op == \"LIB\" compares the memory address of the local buffer op with the string literal rather than its text content: the check is always false and no blocks are ever freed."
+        },
+        {
+          "indizio": "Look at the initial validation checks on the function parameters.",
+          "spiegazione": "The n <= 0 check is missing: with zero commands the function returns occ=0 instead of 'non valido'."
+        },
+        {
+          "indizio": "Look at the expression computing the pool occupancy percentage.",
+          "spiegazione": "occ, 100, and cap are all int: integer division truncates decimals (for example, 37.5 becomes 37) before converting to double."
+        }
+      ]
+    }
+  }
+}
