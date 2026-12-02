@@ -1,0 +1,171 @@
+{
+  "id": "variazioni-visite",
+  "titolo": "Analisi variazioni visite",
+  "livello": "media",
+  "requisito": "Data una lista di visite giornaliere (interi >= 0, ignorando None o negativi) e salto_min > 0, analizza le coppie di giorni consecutivi validi: conta gli incrementi >= salto_min e calcola la variazione media su tutti i passaggi (arrotondata a 1 decimale). Restituisce \"dati insufficienti\" se salto_min <= 0 o restano meno di 2 giorni validi.",
+  "chiamata": "print(analizza_visite([100, 120, 115, 145], 20))\nprint(analizza_visite([50, None, 80, 120], 30))\nprint(analizza_visite([10, 10, 10], 5))",
+  "codiceSano": [
+    "def analizza_visite(visite, salto_min):",
+    "    if visite is None or salto_min <= 0:",
+    "        return \"dati insufficienti\"",
+    "    validi = []",
+    "    for v in visite:",
+    "        if v is not None and v >= 0:",
+    "            validi.append(v)",
+    "    if len(validi) < 2:",
+    "        return \"dati insufficienti\"",
+    "    picchi = 0",
+    "    somma_delta = 0",
+    "    passaggi = len(validi) - 1",
+    "    for i in range(passaggi):",
+    "        delta = validi[i + 1] - validi[i]",
+    "        somma_delta += delta",
+    "        if delta >= salto_min:",
+    "            picchi += 1",
+    "    media = round(somma_delta / passaggi, 1)",
+    "    return f\"picchi={picchi}; media={media}\""
+  ],
+  "varianti": [
+    {
+      "id": "v1",
+      "righe": [
+        "def analizza_visite(visite, salto_min):",
+        "    if visite is None or salto_min <= 0:",
+        "        return \"dati insufficienti\"",
+        "    validi = []",
+        "    for v in visite:",
+        "        if v is not None and v >= 0:",
+        "            validi.append(v)",
+        "    if len(validi) < 2:",
+        "        return \"dati insufficienti\"",
+        "    picchi = 0",
+        "    somma_delta = 0",
+        "    passaggi = len(validi) - 1",
+        "    for i in range(passaggi):",
+        "        delta = validi[i + 1] - validi[i]",
+        "        somma_delta += delta",
+        "        if delta < salto_min:",
+        "            picchi += 1",
+        "    media = round(somma_delta / passaggi, 1)",
+        "    return f\"picchi={picchi}; media={media}\""
+      ],
+      "output": [
+        "picchi=1; media=15.0",
+        "picchi=0; media=35.0",
+        "picchi=2; media=0.0"
+      ],
+      "esche": [
+        "picchi=2; media=15.0",
+        "picchi=2; media=35.0",
+        "picchi=0; media=0.0",
+        "picchi=1; media=35.0"
+      ],
+      "difetti": [
+        {
+          "riga": 16,
+          "tipo": "CondizioneInvertita",
+          "indizio": "Controlla la disuguaglianza che decide se una variazione è un picco.",
+          "spiegazione": "Usare delta < salto_min inverte il controllo rispetto a >=: conta le variazioni inferiori alla soglia (o i cali) al posto degli incrementi che raggiungono salto_min.",
+          "correzione": "        if delta >= salto_min:",
+          "trappole": [
+            "        if delta > salto_min:",
+            "        if delta <= salto_min:"
+          ]
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "print(analizza_visite([10, 30, 30], 20))",
+          "atteso": "picchi=1; media=10.0",
+          "effettivo": "picchi=1; media=10.0"
+        },
+        {
+          "chiamata": "print(analizza_visite([10, 40, 70], 25))",
+          "atteso": "picchi=2; media=30.0",
+          "effettivo": "picchi=0; media=30.0"
+        },
+        {
+          "chiamata": "print(analizza_visite([50, 40, 30], 15))",
+          "atteso": "picchi=0; media=-10.0",
+          "effettivo": "picchi=2; media=-10.0"
+        },
+        {
+          "chiamata": "print(analizza_visite([10, -5], 10))",
+          "atteso": "dati insufficienti",
+          "effettivo": "dati insufficienti"
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "righe": [
+        "def analizza_visite(visite, salto_min):",
+        "    if visite is None or salto_min <= 0:",
+        "        return \"dati insufficienti\"",
+        "    validi = []",
+        "    for v in visite:",
+        "        if v is not None and v >= 0:",
+        "            validi.append(v)",
+        "    if len(validi) < 2:",
+        "        return \"dati insufficienti\"",
+        "    picchi = 0",
+        "    somma_delta = 0",
+        "    passaggi = len(validi) - 1",
+        "    for i in range(passaggi):",
+        "        delta = validi[i + 1] - validi[i]",
+        "        somma_delta += delta",
+        "        if delta >= salto_min:",
+        "            picchi += 1",
+        "    media = round(somma_delta // passaggi, 1)",
+        "    return f\"picchi={picchi}; media={media}\""
+      ],
+      "output": [
+        "picchi=2; media=15",
+        "picchi=2; media=35",
+        "picchi=0; media=0"
+      ],
+      "esche": [
+        "picchi=2; media=15.0",
+        "picchi=2; media=35.0",
+        "picchi=0; media=0.0",
+        "picchi=1; media=15"
+      ],
+      "difetti": [
+        {
+          "riga": 18,
+          "tipo": "DivisioneIntera",
+          "indizio": "Osserva l'operatore usato nel calcolo della media delle variazioni.",
+          "spiegazione": "L'operatore // esegue una divisione intera: tronca la parte decimale (es. 17.5 diventa 17) e fa stampare un intero privo del decimale richiesto.",
+          "correzione": "    media = round(somma_delta / passaggi, 1)",
+          "trappole": [
+            "    media = round(somma_delta / len(validi), 1)",
+            "    media = int(somma_delta / passaggi)"
+          ]
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "print(analizza_visite([100, 125, 135], 20))",
+          "atteso": "picchi=1; media=17.5",
+          "effettivo": "picchi=1; media=17"
+        },
+        {
+          "chiamata": "print(analizza_visite([10, 40, 30], 20))",
+          "atteso": "picchi=1; media=10.0",
+          "effettivo": "picchi=1; media=10"
+        },
+        {
+          "chiamata": "print(analizza_visite([10, None, 50], 0))",
+          "atteso": "dati insufficienti",
+          "effettivo": "dati insufficienti"
+        },
+        {
+          "chiamata": "print(analizza_visite([-2, None, 10], 5))",
+          "atteso": "dati insufficienti",
+          "effettivo": "dati insufficienti"
+        }
+      ]
+    }
+  ],
+  "linguaggio": "py"
+}

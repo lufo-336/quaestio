@@ -1,0 +1,34 @@
+{
+  "titolo": "Subscription billing",
+  "requisito": "Given a piani dictionary (name -> (base_fee, included, extra)) and a utenze list (client, plan, seats, active), computes bills for active subscriptions only, skipping None entries or None/empty client names (without modifying piani). An unknown or None plan or seats < 0 raises ValueError; each seat beyond included costs extra. Returns \"non valido\" if piani or utenze is None; otherwise active count, total revenue, average (1 decimal), and the first client with the highest bill (\"-\" if none).",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Check the guard on the client name before calling .strip().",
+          "spiegazione": "Calling cliente.strip() without checking cliente is None first raises AttributeError as soon as an entry has a null client."
+        },
+        {
+          "indizio": "Look at how the extra seat count is calculated in costo_piano.",
+          "spiegazione": "Setting eccedenza = posti without subtracting inclusi charges the extra fee for all seats instead of only those beyond the included allowance."
+        },
+        {
+          "indizio": "Look at the comparison used to update the highest-billing client.",
+          "spiegazione": "Using conto >= max_conto instead of > overwrites the previous maximum on a tie, returning the last client instead of the first."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Check the initial condition in costo_piano.",
+          "spiegazione": "The condition posti >= inclusi is inverted relative to <=: above the threshold it returns only the base fee, and below it subtracts negative extra charges."
+        },
+        {
+          "indizio": "Look at how ValueError is handled when validating plan and seats.",
+          "spiegazione": "The except ValueError block swallows unknown-plan or negative-seat errors and skips the entry instead of failing with ValueError."
+        }
+      ]
+    }
+  }
+}
