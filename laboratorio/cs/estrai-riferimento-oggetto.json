@@ -1,0 +1,184 @@
+{
+  "id": "estrai-riferimento-oggetto",
+  "titolo": "Estrazione codice riferimento da oggetto",
+  "livello": "media",
+  "requisito": "Cerca il primo codice racchiuso tra parentesi quadre [ ] nell'oggetto di un messaggio, ne rimuove gli spazi ai bordi e lo converte in maiuscolo. Restituisce \"non valido\" se il testo è nullo o vuoto, le parentesi mancano o il codice è vuoto. Se è fornito un elenco di prefissi ammessi non vuoto, verifica che il codice inizi con almeno uno di essi (ignorando maiuscole/minuscole), altrimenti restituisce \"non ammesso\".",
+  "chiamata": "Console.WriteLine(EstraiCodice(\"[prj-1] ok\", null));\nConsole.WriteLine(EstraiCodice(\"Rif [A1] pratica\", null));\nConsole.WriteLine(EstraiCodice(\"Vuoto []\", null));",
+  "codiceSano": [
+    "string EstraiCodice(string? testo, string?[]? prefissi)",
+    "{",
+    "    if (string.IsNullOrWhiteSpace(testo))",
+    "        return \"non valido\";",
+    "    int ini = testo.IndexOf('[');",
+    "    int fine = ini < 0 ? -1 : testo.IndexOf(']', ini + 1);",
+    "    if (ini < 0 || fine <= ini + 1)",
+    "        return \"non valido\";",
+    "    string raw = testo.Substring(ini + 1, fine - ini - 1);",
+    "    string codice = raw.Trim().ToUpperInvariant();",
+    "    if (codice.Length == 0)",
+    "        return \"non valido\";",
+    "    if (prefissi == null || prefissi.Length == 0)",
+    "        return codice;",
+    "    var modo = StringComparison.OrdinalIgnoreCase;",
+    "    foreach (string? p in prefissi)",
+    "    {",
+    "        if (string.IsNullOrWhiteSpace(p))",
+    "            continue;",
+    "        if (codice.StartsWith(p.Trim(), modo))",
+    "            return codice;",
+    "    }",
+    "    return \"non ammesso\";",
+    "}"
+  ],
+  "varianti": [
+    {
+      "id": "v1",
+      "righe": [
+        "string EstraiCodice(string? testo, string?[]? prefissi)",
+        "{",
+        "    if (string.IsNullOrWhiteSpace(testo))",
+        "        return \"non valido\";",
+        "    int ini = testo.IndexOf('[');",
+        "    int fine = ini < 0 ? -1 : testo.IndexOf(']', ini + 1);",
+        "    if (ini < 0 || fine <= ini + 1)",
+        "        return \"non valido\";",
+        "    string raw = testo.Substring(ini + 1, fine);",
+        "    string codice = raw.Trim().ToUpperInvariant();",
+        "    if (codice.Length == 0)",
+        "        return \"non valido\";",
+        "    if (prefissi == null || prefissi.Length == 0)",
+        "        return codice;",
+        "    var modo = StringComparison.OrdinalIgnoreCase;",
+        "    foreach (string? p in prefissi)",
+        "    {",
+        "        if (string.IsNullOrWhiteSpace(p))",
+        "            continue;",
+        "        if (codice.StartsWith(p.Trim(), modo))",
+        "            return codice;",
+        "    }",
+        "    return \"non ammesso\";",
+        "}"
+      ],
+      "output": [
+        "PRJ-1]",
+        "A1] PRA",
+        "non valido"
+      ],
+      "esche": [
+        "PRJ-1",
+        "A1",
+        "A1]"
+      ],
+      "difetti": [
+        {
+          "riga": 9,
+          "tipo": "OperandoSbagliato",
+          "indizio": "Guarda i due argomenti passati a Substring.",
+          "spiegazione": "In C# il secondo argomento di Substring è la lunghezza, non l'indice finale: passare fine include caratteri oltre la parentesi chiusa o lancia ArgumentOutOfRangeException.",
+          "correzione": "    string raw = testo.Substring(ini + 1, fine - ini - 1);",
+          "trappole": [
+            "    string raw = testo.Substring(ini + 1, fine - ini);",
+            "    string raw = testo.Substring(ini, fine - ini - 1);"
+          ]
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "Console.WriteLine(EstraiCodice(\"Ok [AB-2]\", null));",
+          "atteso": "AB-2",
+          "effettivo": "!ArgumentOutOfRangeException"
+        },
+        {
+          "chiamata": "Console.WriteLine(EstraiCodice(\"[doc-5] fatto\", null));",
+          "atteso": "DOC-5",
+          "effettivo": "DOC-5]"
+        },
+        {
+          "chiamata": "Console.WriteLine(EstraiCodice(\"Senza codice\", null));",
+          "atteso": "non valido",
+          "effettivo": "non valido"
+        },
+        {
+          "chiamata": "Console.WriteLine(EstraiCodice(\"Rif [  ] x\", null));",
+          "atteso": "non valido",
+          "effettivo": "!ArgumentOutOfRangeException"
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "righe": [
+        "string EstraiCodice(string? testo, string?[]? prefissi)",
+        "{",
+        "    if (string.IsNullOrWhiteSpace(testo))",
+        "        return \"non valido\";",
+        "    int ini = testo.IndexOf('[');",
+        "    int fine = ini < 0 ? -1 : testo.IndexOf(']', ini + 1);",
+        "    if (ini < 0 || fine <= ini + 1)",
+        "        return \"non valido\";",
+        "    string raw = testo.Substring(ini + 1, fine - ini - 1);",
+        "    string codice = raw.Trim().ToUpperInvariant();",
+        "    if (codice.Length == 0)",
+        "        return \"non valido\";",
+        "    if (prefissi == null || prefissi.Length == 0)",
+        "        return codice;",
+        "    var modo = StringComparison.OrdinalIgnoreCase;",
+        "    foreach (string? p in prefissi)",
+        "    {",
+        "        if (p == \"\")",
+        "            continue;",
+        "        if (codice.StartsWith(p.Trim(), modo))",
+        "            return codice;",
+        "    }",
+        "    return \"non ammesso\";",
+        "}"
+      ],
+      "output": [
+        "PRJ-1",
+        "A1",
+        "non valido"
+      ],
+      "esche": [
+        "PRJ-1]",
+        "A1] PRAT",
+        "non ammesso"
+      ],
+      "difetti": [
+        {
+          "riga": 18,
+          "tipo": "NullVuoto",
+          "indizio": "Guarda la guardia all'inizio del ciclo sui prefissi ammessi.",
+          "spiegazione": "Controllare solo p == \"\" non intercetta null (NullReferenceException su p.Trim()) né stringhe di soli spazi, che dopo Trim() diventano \"\" e fanno riuscire StartsWith su qualsiasi codice.",
+          "correzione": "        if (string.IsNullOrWhiteSpace(p))",
+          "trappole": [
+            "        if (p == null)",
+            "        if (string.IsNullOrEmpty(p))"
+          ]
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "var p = new string?[] { null, \"DOC\" };\nConsole.WriteLine(EstraiCodice(\"[PRJ-1]\", p));",
+          "atteso": "non ammesso",
+          "effettivo": "!NullReferenceException"
+        },
+        {
+          "chiamata": "var p = new string?[] { \" \", \"DOC\" };\nConsole.WriteLine(EstraiCodice(\"[PRJ-1]\", p));",
+          "atteso": "non ammesso",
+          "effettivo": "PRJ-1"
+        },
+        {
+          "chiamata": "var p = new string?[] { \"DOC\", \"PRJ\" };\nConsole.WriteLine(EstraiCodice(\"[PRJ-1]\", p));",
+          "atteso": "PRJ-1",
+          "effettivo": "PRJ-1"
+        },
+        {
+          "chiamata": "var p = new string?[] { \"\", \"DOC\" };\nConsole.WriteLine(EstraiCodice(\"[DOC-2]\", p));",
+          "atteso": "DOC-2",
+          "effettivo": "DOC-2"
+        }
+      ]
+    }
+  ],
+  "linguaggio": "cs"
+}

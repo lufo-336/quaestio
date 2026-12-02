@@ -1,0 +1,187 @@
+{
+  "id": "aggiorna-licenze-team",
+  "titolo": "Assegnazione licenze per team",
+  "livello": "media",
+  "requisito": "Applica una sequenza di movimenti nel formato \"TEAM:DELTA\" (es. \"Dev:+2\" o \"QA:-1\") a una mappa delle licenze attive, senza scendere sotto zero. Se una voce non ha due campi o il delta non è un intero valido, restituisce \"errore\". Al termine elimina dalla mappa i team rimasti con 0 licenze e restituisce il riepilogo ordinato alfabeticamente (\"Team=N\" separati da \", \") o \"nessuna\".",
+  "chiamata": "var b = new Dictionary<string, int> { [\"Dev\"] = 4 };\nConsole.WriteLine(LicenzeTeam(b, new[] { \"Dev:-1\" }));\nvar c = new Dictionary<string, int> { [\"Ops\"] = 1 };\nConsole.WriteLine(LicenzeTeam(c, new[] { \"Ops:+2\" }));\nvar a = new Dictionary<string, int> { [\"QA\"] = 2 };\nConsole.WriteLine(LicenzeTeam(a, new[] { \"QA:-2\" }));",
+  "codiceSano": [
+    "string LicenzeTeam(Dictionary<string, int> d, string[] ops)",
+    "{",
+    "    foreach (string op in ops)",
+    "    {",
+    "        string[] parti = op.Split(':');",
+    "        if (parti.Length != 2)",
+    "            return \"errore\";",
+    "        string team = parti[0].Trim();",
+    "        int delta = 0;",
+    "        try { delta = int.Parse(parti[1]); }",
+    "        catch (FormatException) { return \"errore\"; }",
+    "        d.TryGetValue(team, out int attuali);",
+    "        d[team] = Math.Max(0, attuali + delta);",
+    "    }",
+    "    foreach (string t in d.Keys.ToList())",
+    "    {",
+    "        if (d[t] <= 0)",
+    "            d.Remove(t);",
+    "    }",
+    "    if (d.Count == 0)",
+    "        return \"nessuna\";",
+    "    var voci = d.OrderBy(x => x.Key, StringComparer.Ordinal)",
+    "        .Select(x => $\"{x.Key}={x.Value}\");",
+    "    return string.Join(\", \", voci);",
+    "}"
+  ],
+  "varianti": [
+    {
+      "id": "v1",
+      "righe": [
+        "string LicenzeTeam(Dictionary<string, int> d, string[] ops)",
+        "{",
+        "    foreach (string op in ops)",
+        "    {",
+        "        string[] parti = op.Split(':');",
+        "        if (parti.Length != 2)",
+        "            return \"errore\";",
+        "        string team = parti[0].Trim();",
+        "        int delta = 0;",
+        "        try { delta = int.Parse(parti[1]); }",
+        "        catch (FormatException) { return \"errore\"; }",
+        "        d.TryGetValue(team, out int attuali);",
+        "        d[team] = Math.Min(0, attuali + delta);",
+        "    }",
+        "    foreach (string t in d.Keys.ToList())",
+        "    {",
+        "        if (d[t] <= 0)",
+        "            d.Remove(t);",
+        "    }",
+        "    if (d.Count == 0)",
+        "        return \"nessuna\";",
+        "    var voci = d.OrderBy(x => x.Key, StringComparer.Ordinal)",
+        "        .Select(x => $\"{x.Key}={x.Value}\");",
+        "    return string.Join(\", \", voci);",
+        "}"
+      ],
+      "output": [
+        "nessuna",
+        "nessuna",
+        "nessuna"
+      ],
+      "esche": [
+        "Dev=3",
+        "Ops=3",
+        "Dev=0"
+      ],
+      "difetti": [
+        {
+          "riga": 13,
+          "tipo": "OperandoSbagliato",
+          "indizio": "Guarda come viene limitato a zero il nuovo numero di licenze.",
+          "spiegazione": "Math.Min(0, attuali + delta) restituisce sempre 0 o un valore negativo: ogni team finisce a zero o sotto e la pulizia finale lo elimina. Per non scendere sotto zero serve Math.Max(0, ...).",
+          "correzione": "        d[team] = Math.Max(0, attuali + delta);",
+          "trappole": [
+            "        d[team] = Math.Abs(attuali + delta);",
+            "        d[team] = attuali + Math.Max(0, delta);"
+          ]
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "var d = new Dictionary<string, int> { [\"QA\"] = 1 };\nConsole.WriteLine(LicenzeTeam(d, new[] { \"QA:-1\" }));",
+          "atteso": "nessuna",
+          "effettivo": "nessuna"
+        },
+        {
+          "chiamata": "var d = new Dictionary<string, int>();\nd[\"A\"] = 2; d[\"B\"] = 1;\nConsole.WriteLine(LicenzeTeam(d, new[] { \"A:-3\" }));",
+          "atteso": "B=1",
+          "effettivo": "B=1"
+        },
+        {
+          "chiamata": "var d = new Dictionary<string, int> { [\"Dev\"] = 2 };\nConsole.WriteLine(LicenzeTeam(d, new[] { \"Dev:+1\" }));",
+          "atteso": "Dev=3",
+          "effettivo": "nessuna"
+        },
+        {
+          "chiamata": "var d = new Dictionary<string, int>();\nConsole.WriteLine(LicenzeTeam(d, new[] { \"Ops:+2\" }));",
+          "atteso": "Ops=2",
+          "effettivo": "nessuna"
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "righe": [
+        "string LicenzeTeam(Dictionary<string, int> d, string[] ops)",
+        "{",
+        "    foreach (string op in ops)",
+        "    {",
+        "        string[] parti = op.Split(':');",
+        "        if (parti.Length != 2)",
+        "            return \"errore\";",
+        "        string team = parti[0].Trim();",
+        "        int delta = 0;",
+        "        try { delta = int.Parse(parti[1]); }",
+        "        catch (FormatException) { continue; }",
+        "        d.TryGetValue(team, out int attuali);",
+        "        d[team] = Math.Max(0, attuali + delta);",
+        "    }",
+        "    foreach (string t in d.Keys.ToList())",
+        "    {",
+        "        if (d[t] <= 0)",
+        "            d.Remove(t);",
+        "    }",
+        "    if (d.Count == 0)",
+        "        return \"nessuna\";",
+        "    var voci = d.OrderBy(x => x.Key, StringComparer.Ordinal)",
+        "        .Select(x => $\"{x.Key}={x.Value}\");",
+        "    return string.Join(\", \", voci);",
+        "}"
+      ],
+      "output": [
+        "Dev=3",
+        "Ops=3",
+        "nessuna"
+      ],
+      "esche": [
+        "errore",
+        "QA=0",
+        "!InvalidOperationException"
+      ],
+      "difetti": [
+        {
+          "riga": 11,
+          "tipo": "EccezioneInghiottita",
+          "indizio": "Guarda cosa fa il blocco catch quando int.Parse fallisce.",
+          "spiegazione": "catch (FormatException) { continue; } inghiotte l'errore e salta l'operazione malformata invece di restituire \"errore\".",
+          "correzione": "        catch (FormatException) { return \"errore\"; }",
+          "trappole": [
+            "        catch (FormatException) { break; }",
+            "        catch (FormatException) { delta = 0; }"
+          ]
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "var d = new Dictionary<string, int> { [\"QA\"] = 2 };\nConsole.WriteLine(LicenzeTeam(d, new[] { \"QA:abc\" }));",
+          "atteso": "errore",
+          "effettivo": "QA=2"
+        },
+        {
+          "chiamata": "var d = new Dictionary<string, int>();\nConsole.WriteLine(LicenzeTeam(d, new[] { \"Dev:2\", \"Q:x\" }));",
+          "atteso": "errore",
+          "effettivo": "Dev=2"
+        },
+        {
+          "chiamata": "var d = new Dictionary<string, int> { [\"QA\"] = 2 };\nConsole.WriteLine(LicenzeTeam(d, new[] { \"QA:-2\" }));",
+          "atteso": "nessuna",
+          "effettivo": "nessuna"
+        },
+        {
+          "chiamata": "var d = new Dictionary<string, int> { [\"Dev\"] = 1 };\nConsole.WriteLine(LicenzeTeam(d, new[] { \"Dev\" }));",
+          "atteso": "errore",
+          "effettivo": "errore"
+        }
+      ]
+    }
+  ],
+  "linguaggio": "cs"
+}

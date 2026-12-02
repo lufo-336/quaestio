@@ -1,0 +1,260 @@
+{
+  "id": "rendiconto-interventi",
+  "titolo": "Rendiconto interventi tecnici",
+  "livello": "alta",
+  "requisito": "Analizza un array di interventi nel formato \"tecnico;inizio;fine;tariffaOraria\" (date ISO yyyy-MM-ddTHH:mm, ignorando righe nulle o vuote). Restituisce \"non valido\" se righe è nullo o vuoto oppure soglia <= 0; solleva FormatException se i campi o la tariffa non sono validi e ArgumentException se fine <= inizio o tariffaOraria < 0. Filtra per tecnico (ignorando maiuscole/minuscole, o tutti se vuoto) e restituisce conteggio, minuti totali, interventi di almeno soglia minuti e compenso arrotondato a 2 decimali.",
+  "chiamata": "var a = new[] { \"Luca;2026-05-10T09:00;2026-05-10T10:30;40\" };\nConsole.WriteLine(Rendiconto(a, \"luca\", 60));\nvar b = new[] { \"Anna;2026-05-10T08:00;2026-05-10T08:45;30\" };\nConsole.WriteLine(Rendiconto(b, \"Anna\", 30));\nvar c = new[] { \"Luca;2026-05-10T14:00;2026-05-10T15:00;20\" };\nConsole.WriteLine(Rendiconto(c, null, 60));",
+  "codiceSano": [
+    "string Rendiconto(string?[]? righe, string? tec, int soglia)",
+    "{",
+    "    if (righe == null || righe.Length == 0 || soglia <= 0)",
+    "        return \"non valido\";",
+    "    string filtro = (tec ?? string.Empty).Trim();",
+    "    bool haFiltro = filtro.Length > 0;",
+    "    var modo = StringComparison.OrdinalIgnoreCase;",
+    "    int conteggio = 0;",
+    "    long minutiTotali = 0;",
+    "    double compenso = 0;",
+    "    int oltreSoglia = 0;",
+    "",
+    "    foreach (string? raw in righe)",
+    "    {",
+    "        if (string.IsNullOrWhiteSpace(raw))",
+    "            continue;",
+    "        string[] p = raw.Trim().Split(';');",
+    "        if (p.Length != 4)",
+    "            throw new FormatException(\"Riga non valida\");",
+    "",
+    "        string nome = p[0].Trim();",
+    "        DateTime ini = DateTime.Parse(p[1].Trim());",
+    "        DateTime fine = DateTime.Parse(p[2].Trim());",
+    "        if (!int.TryParse(p[3].Trim(), out int tariffa))",
+    "            throw new FormatException(\"Tariffa errata\");",
+    "",
+    "        if (fine <= ini || tariffa < 0)",
+    "            throw new ArgumentException(\"Dati non validi\");",
+    "",
+    "        if (haFiltro && !string.Equals(nome, filtro, modo))",
+    "            continue;",
+    "",
+    "        int min = (int)(fine - ini).TotalMinutes;",
+    "        conteggio++;",
+    "        minutiTotali += min;",
+    "        compenso += (double)min * tariffa / 60.0;",
+    "        if (min >= soglia)",
+    "            oltreSoglia++;",
+    "    }",
+    "",
+    "    double tot = Math.Round(compenso, 2);",
+    "    return $\"n={conteggio}; min={minutiTotali}; \" +",
+    "           $\"soglia={oltreSoglia}; eur={tot}\";",
+    "}"
+  ],
+  "varianti": [
+    {
+      "id": "v1",
+      "righe": [
+        "string Rendiconto(string?[]? righe, string? tec, int soglia)",
+        "{",
+        "    if (righe == null || righe.Length == 0 || soglia <= 0)",
+        "        return \"non valido\";",
+        "    string filtro = (tec ?? string.Empty).Trim();",
+        "    bool haFiltro = filtro.Length > 0;",
+        "    var modo = StringComparison.OrdinalIgnoreCase;",
+        "    int conteggio = 0;",
+        "    long minutiTotali = 0;",
+        "    double compenso = 0;",
+        "    int oltreSoglia = 0;",
+        "",
+        "    foreach (string? raw in righe)",
+        "    {",
+        "        if (raw == \"\")",
+        "            continue;",
+        "        string[] p = raw.Trim().Split(';');",
+        "        if (p.Length != 4)",
+        "            throw new FormatException(\"Riga non valida\");",
+        "",
+        "        string nome = p[0].Trim();",
+        "        DateTime ini = DateTime.Parse(p[1].Trim());",
+        "        DateTime fine = DateTime.Parse(p[2].Trim());",
+        "        if (!int.TryParse(p[3].Trim(), out int tariffa))",
+        "            throw new FormatException(\"Tariffa errata\");",
+        "",
+        "        if (fine <= ini || tariffa < 0)",
+        "            throw new ArgumentException(\"Dati non validi\");",
+        "",
+        "        if (haFiltro && !string.Equals(nome, filtro, modo))",
+        "            continue;",
+        "",
+        "        int min = (fine - ini).Minutes;",
+        "        conteggio++;",
+        "        minutiTotali += min;",
+        "        compenso += min * tariffa / 60;",
+        "        if (min >= soglia)",
+        "            oltreSoglia++;",
+        "    }",
+        "",
+        "    double tot = Math.Round(compenso, 2);",
+        "    return $\"n={conteggio}; min={minutiTotali}; \" +",
+        "           $\"soglia={oltreSoglia}; eur={tot}\";",
+        "}"
+      ],
+      "output": [
+        "n=1; min=30; soglia=0; eur=20",
+        "n=1; min=45; soglia=1; eur=22",
+        "n=1; min=0; soglia=0; eur=0"
+      ],
+      "esche": [
+        "n=1; min=90; soglia=1; eur=60",
+        "n=1; min=45; soglia=1; eur=22.5",
+        "n=1; min=60; soglia=1; eur=20",
+        "n=1; min=90; soglia=0; eur=60"
+      ],
+      "difetti": [
+        {
+          "riga": 15,
+          "tipo": "NullVuoto",
+          "indizio": "Controlla la guardia all'inizio del ciclo foreach sulle righe.",
+          "spiegazione": "Controllare solo raw == \"\" lascia passare gli elementi null e di soli spazi, causando NullReferenceException su raw.Trim() alla riga seguente."
+        },
+        {
+          "riga": 33,
+          "tipo": "OperandoSbagliato",
+          "indizio": "Osserva quale proprietà di TimeSpan viene letta per la durata in minuti.",
+          "spiegazione": "TimeSpan.Minutes restituisce solo i minuti residui (0..59) escludendo le ore intere, invece di TotalMinutes (es. 1h30m diventa 30 invece di 90)."
+        },
+        {
+          "riga": 36,
+          "tipo": "DivisioneIntera",
+          "indizio": "Guarda i tipi nell'espressione che somma il compenso orario.",
+          "spiegazione": "min, tariffa e 60 sono tutti int, quindi min * tariffa / 60 tronca la parte decimale prima della somma (es. 22.5 diventa 22)."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "var d = new string?[] { null };\nConsole.WriteLine(Rendiconto(d, null, 30));",
+          "atteso": "n=0; min=0; soglia=0; eur=0",
+          "effettivo": "!NullReferenceException"
+        },
+        {
+          "chiamata": "var d = new[] { \"A;2026-05-10T09:00;2026-05-10T11:00;30\" };\nConsole.WriteLine(Rendiconto(d, null, 60));",
+          "atteso": "n=1; min=120; soglia=1; eur=60",
+          "effettivo": "n=1; min=0; soglia=0; eur=0"
+        },
+        {
+          "chiamata": "var d = new[] { \"A;2026-05-10T09:00;2026-05-10T09:45;30\" };\nConsole.WriteLine(Rendiconto(d, null, 30));",
+          "atteso": "n=1; min=45; soglia=1; eur=22.5",
+          "effettivo": "n=1; min=45; soglia=1; eur=22"
+        },
+        {
+          "chiamata": "var d = new[] { \"A;2026-05-10T09:00;2026-05-10T09:30;40\" };\nConsole.WriteLine(Rendiconto(d, \"a\", 30));",
+          "atteso": "n=1; min=30; soglia=1; eur=20",
+          "effettivo": "n=1; min=30; soglia=1; eur=20"
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "righe": [
+        "string Rendiconto(string?[]? righe, string? tec, int soglia)",
+        "{",
+        "    if (righe == null || righe.Length == 0 || soglia <= 0)",
+        "        return \"non valido\";",
+        "    string filtro = (tec ?? string.Empty).Trim();",
+        "    bool haFiltro = filtro.Length > 0;",
+        "    var modo = StringComparison.Ordinal;",
+        "    int conteggio = 0;",
+        "    long minutiTotali = 0;",
+        "    double compenso = 0;",
+        "    int oltreSoglia = 0;",
+        "",
+        "    foreach (string? raw in righe)",
+        "    {",
+        "        if (string.IsNullOrWhiteSpace(raw))",
+        "            continue;",
+        "        string[] p = raw.Trim().Split(';');",
+        "        if (p.Length != 4)",
+        "            throw new FormatException(\"Riga non valida\");",
+        "",
+        "        string nome = p[0].Trim();",
+        "        DateTime ini = DateTime.Parse(p[1].Trim());",
+        "        DateTime fine = DateTime.Parse(p[2].Trim());",
+        "        if (!int.TryParse(p[3].Trim(), out int tariffa))",
+        "            throw new FormatException(\"Tariffa errata\");",
+        "",
+        "        if (fine <= ini && tariffa < 0)",
+        "            throw new ArgumentException(\"Dati non validi\");",
+        "",
+        "        if (haFiltro && !string.Equals(nome, filtro, modo))",
+        "            continue;",
+        "",
+        "        int min = (int)(fine - ini).TotalMinutes;",
+        "        conteggio++;",
+        "        minutiTotali += min;",
+        "        compenso += min * tariffa / 60.0;",
+        "        if (min >= soglia)",
+        "            oltreSoglia++;",
+        "    }",
+        "",
+        "    double tot = Math.Round(compenso, 2);",
+        "    return $\"n={conteggio}; min={minutiTotali}; \" +",
+        "           $\"soglia={oltreSoglia}; eur={tot}\";",
+        "}"
+      ],
+      "output": [
+        "n=0; min=0; soglia=0; eur=0",
+        "n=1; min=45; soglia=1; eur=22.5",
+        "n=1; min=60; soglia=1; eur=20"
+      ],
+      "esche": [
+        "n=1; min=90; soglia=1; eur=60",
+        "n=1; min=45; soglia=1; eur=22",
+        "n=1; min=30; soglia=0; eur=20",
+        "n=1; min=60; soglia=0; eur=20"
+      ],
+      "difetti": [
+        {
+          "riga": 27,
+          "tipo": "CondizioneInvertita",
+          "indizio": "Controlla la condizione che valida intervallo temporale e tariffa.",
+          "spiegazione": "Usare && al posto di || fa sollevare ArgumentException solo quando entrambi i valori sono errati, lasciando passare interventi con tariffa negativa o fine <= inizio."
+        },
+        {
+          "riga": 36,
+          "tipo": "Overflow",
+          "indizio": "Osserva i tipi nel prodotto del compenso prima della divisione.",
+          "spiegazione": "min * tariffa viene moltiplicato in int prima di dividere per 60.0: su intervalli molto lunghi o tariffe alte il prodotto trabocca in negativo."
+        },
+        {
+          "riga": 7,
+          "tipo": "ConfrontoStringhe",
+          "indizio": "Guarda la modalità di confronto impostata per il filtro sul tecnico.",
+          "spiegazione": "StringComparison.Ordinal rende il filtro sul tecnico sensibile alle maiuscole, scartando ad esempio \"Luca\" quando il filtro è \"luca\"."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "var d = new[] { \"A;2026-05-10T09:00;2026-05-10T09:30;-20\" };\nConsole.WriteLine(Rendiconto(d, null, 30));",
+          "atteso": "!ArgumentException",
+          "effettivo": "n=1; min=30; soglia=1; eur=-10"
+        },
+        {
+          "chiamata": "var d = new[] {\"A;2026-01-01T00:00;2026-01-31T00:00;50000\"};\nConsole.WriteLine(Rendiconto(d, null, 60));",
+          "atteso": "n=1; min=43200; soglia=1; eur=36000000",
+          "effettivo": "n=1; min=43200; soglia=1; eur=-35582788.27"
+        },
+        {
+          "chiamata": "var d = new[] {\"Luca;2026-05-10T09:00;2026-05-10T10:00;40\"};\nConsole.WriteLine(Rendiconto(d, \"luca\", 60));",
+          "atteso": "n=1; min=60; soglia=1; eur=40",
+          "effettivo": "n=0; min=0; soglia=0; eur=0"
+        },
+        {
+          "chiamata": "var d = new[] {\"Anna;2026-05-10T09:00;2026-05-10T10:00;40\"};\nConsole.WriteLine(Rendiconto(d, \"Anna\", 60));",
+          "atteso": "n=1; min=60; soglia=1; eur=40",
+          "effettivo": "n=1; min=60; soglia=1; eur=40"
+        }
+      ]
+    }
+  ],
+  "linguaggio": "cs"
+}

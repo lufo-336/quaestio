@@ -1,0 +1,132 @@
+{
+  "id": "costo-ore-progetto",
+  "titolo": "Costo delle ore di progetto",
+  "livello": "base",
+  "requisito": "Riceve un array di ore lavorate espresse come testo e una tariffa oraria intera. Converte ciascuna voce rimuovendo eventuali spazi ai bordi, somma le ore e restituisce il costo totale come long (0 se l'array è vuoto). Ogni voce deve essere un numero intero valido (altrimenti lancia FormatException).",
+  "chiamata": "Console.WriteLine(CostoOre(new[] { \"60000\" }, 40000));",
+  "codiceSano": [
+    "long CostoOre(string[] ore, int tariffa)",
+    "{",
+    "    if (ore.Length == 0)",
+    "        return 0;",
+    "    int somma = 0;",
+    "    foreach (string s in ore)",
+    "    {",
+    "        somma += int.Parse(s.Trim());",
+    "    }",
+    "    return (long)somma * tariffa;",
+    "}"
+  ],
+  "varianti": [
+    {
+      "id": "v1",
+      "righe": [
+        "long CostoOre(string[] ore, int tariffa)",
+        "{",
+        "    if (ore.Length == 0)",
+        "        return 0;",
+        "    int somma = 0;",
+        "    foreach (string s in ore)",
+        "    {",
+        "        try { somma += int.Parse(s.Trim()); }",
+        "        catch (FormatException) { }",
+        "    }",
+        "    return (long)somma * tariffa;",
+        "}"
+      ],
+      "output": [
+        "2400000000"
+      ],
+      "esche": [
+        "-1894967296",
+        "!FormatException",
+        "60000"
+      ],
+      "difetti": [
+        {
+          "riga": 9,
+          "tipo": "EccezioneInghiottita",
+          "indizio": "Guarda come il blocco catch gestisce le voci non numeriche.",
+          "spiegazione": "Il blocco catch (FormatException) vuoto inghiotte l'errore sulle stringhe malformate (come \"n/d\" o \"\") invece di lasciar fallire la conversione."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "Console.WriteLine(CostoOre(new[] { \"8\", \"n/d\" }, 25));",
+          "atteso": "!FormatException",
+          "effettivo": "200"
+        },
+        {
+          "chiamata": "Console.WriteLine(CostoOre(new[] { \"10\", \"\" }, 15));",
+          "atteso": "!FormatException",
+          "effettivo": "150"
+        },
+        {
+          "chiamata": "Console.WriteLine(CostoOre(new[] { \" 4 \", \"6\" }, 20));",
+          "atteso": "200",
+          "effettivo": "200"
+        },
+        {
+          "chiamata": "Console.WriteLine(CostoOre(Array.Empty<string>(), 50));",
+          "atteso": "0",
+          "effettivo": "0"
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "righe": [
+        "long CostoOre(string[] ore, int tariffa)",
+        "{",
+        "    if (ore.Length == 0)",
+        "        return 0;",
+        "    int somma = 0;",
+        "    foreach (string s in ore)",
+        "    {",
+        "        somma += int.Parse(s.Trim());",
+        "    }",
+        "    return somma * tariffa;",
+        "}"
+      ],
+      "output": [
+        "-1894967296"
+      ],
+      "esche": [
+        "2400000000",
+        "!OverflowException",
+        "0"
+      ],
+      "difetti": [
+        {
+          "riga": 10,
+          "tipo": "Overflow",
+          "indizio": "Guarda i tipi coinvolti nella moltiplicazione del return.",
+          "spiegazione": "somma e tariffa sono entrambi int: il prodotto somma * tariffa trabocca silenziosamente in negativo prima di essere promosso a long."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "Console.WriteLine(CostoOre(new[] { \"50000\" }, 50000));",
+          "atteso": "2500000000",
+          "effettivo": "-1794967296"
+        },
+        {
+          "chiamata": "Console.WriteLine(CostoOre(new[] { \"70000\" }, 40000));",
+          "atteso": "2800000000",
+          "effettivo": "-1494967296"
+        },
+        {
+          "chiamata": "Console.WriteLine(CostoOre(new[] { \"10\", \"5\" }, 30));",
+          "atteso": "450",
+          "effettivo": "450"
+        },
+        {
+          "chiamata": "Console.WriteLine(CostoOre(Array.Empty<string>(), 50));",
+          "atteso": "0",
+          "effettivo": "0"
+        }
+      ]
+    }
+  ],
+  "linguaggio": "cs"
+}

@@ -1,0 +1,134 @@
+{
+  "id": "rimuovi-prenotazioni",
+  "titolo": "Rimozione prenotazioni annullate",
+  "livello": "base",
+  "requisito": "Data una lista di codici prenotazione e un prefisso, rimuove in place quelli che iniziano con quel prefisso (ignorando maiuscole/minuscole) e restituisce i codici rimasti separati da \", \", oppure \"nessuna\" se la lista resta vuota.",
+  "chiamata": "var lista = new List<string> { \"OK-1\", \"ANN-2\", \"OK-3\" };\nConsole.WriteLine(Pulisci(lista, \"ann-\"));",
+  "codiceSano": [
+    "string Pulisci(List<string> codici, string pref)",
+    "{",
+    "    var modo = StringComparison.OrdinalIgnoreCase;",
+    "    foreach (string c in codici.ToList())",
+    "    {",
+    "        if (c.StartsWith(pref, modo))",
+    "            codici.Remove(c);",
+    "    }",
+    "    if (codici.Count == 0)",
+    "        return \"nessuna\";",
+    "    return string.Join(\", \", codici);",
+    "}"
+  ],
+  "varianti": [
+    {
+      "id": "v1",
+      "righe": [
+        "string Pulisci(List<string> codici, string pref)",
+        "{",
+        "    var modo = StringComparison.OrdinalIgnoreCase;",
+        "    foreach (string c in codici)",
+        "    {",
+        "        if (c.StartsWith(pref, modo))",
+        "            codici.Remove(c);",
+        "    }",
+        "    if (codici.Count == 0)",
+        "        return \"nessuna\";",
+        "    return string.Join(\", \", codici);",
+        "}"
+      ],
+      "output": [
+        "!InvalidOperationException"
+      ],
+      "esche": [
+        "OK-1, OK-3",
+        "OK-1, ANN-2, OK-3",
+        "nessuna"
+      ],
+      "difetti": [
+        {
+          "riga": 4,
+          "tipo": "MutazioneIterazione",
+          "indizio": "Guarda su quale collezione itera il ciclo foreach.",
+          "spiegazione": "Il ciclo scorre direttamente codici mentre codici.Remove(c) la modifica, provocando InvalidOperationException non appena trova una voce da rimuovere."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "Console.WriteLine(Pulisci(new() { \"ANN1\", \"OK2\" }, \"ANN\"));",
+          "atteso": "OK2",
+          "effettivo": "!InvalidOperationException"
+        },
+        {
+          "chiamata": "Console.WriteLine(Pulisci(new() { \"OK1\", \"ann2\" }, \"ANN\"));",
+          "atteso": "OK1",
+          "effettivo": "!InvalidOperationException"
+        },
+        {
+          "chiamata": "Console.WriteLine(Pulisci(new() { \"OK1\", \"OK2\" }, \"ANN\"));",
+          "atteso": "OK1, OK2",
+          "effettivo": "OK1, OK2"
+        },
+        {
+          "chiamata": "Console.WriteLine(Pulisci(new(), \"ANN\"));",
+          "atteso": "nessuna",
+          "effettivo": "nessuna"
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "righe": [
+        "string Pulisci(List<string> codici, string pref)",
+        "{",
+        "    var modo = StringComparison.Ordinal;",
+        "    foreach (string c in codici.ToList())",
+        "    {",
+        "        if (c.StartsWith(pref, modo))",
+        "            codici.Remove(c);",
+        "    }",
+        "    if (codici.Count == 0)",
+        "        return \"nessuna\";",
+        "    return string.Join(\", \", codici);",
+        "}"
+      ],
+      "output": [
+        "OK-1, ANN-2, OK-3"
+      ],
+      "esche": [
+        "OK-1, OK-3",
+        "nessuna",
+        "!InvalidOperationException"
+      ],
+      "difetti": [
+        {
+          "riga": 3,
+          "tipo": "ConfrontoStringhe",
+          "indizio": "Guarda la modalità di confronto scelta all'inizio del metodo.",
+          "spiegazione": "StringComparison.Ordinal distingue maiuscole e minuscole, quindi \"ANN-2\" non viene riconosciuto dal prefisso \"ann-\"."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "Console.WriteLine(Pulisci(new() { \"OK1\", \"ANN2\" }, \"ann\"));",
+          "atteso": "OK1",
+          "effettivo": "OK1, ANN2"
+        },
+        {
+          "chiamata": "Console.WriteLine(Pulisci(new() { \"ann1\", \"OK2\" }, \"ANN\"));",
+          "atteso": "OK2",
+          "effettivo": "ann1, OK2"
+        },
+        {
+          "chiamata": "Console.WriteLine(Pulisci(new() { \"ANN1\", \"OK2\" }, \"ANN\"));",
+          "atteso": "OK2",
+          "effettivo": "OK2"
+        },
+        {
+          "chiamata": "Console.WriteLine(Pulisci(new() { \"OK1\", \"OK2\" }, \"ANN\"));",
+          "atteso": "OK1, OK2",
+          "effettivo": "OK1, OK2"
+        }
+      ]
+    }
+  ],
+  "linguaggio": "cs"
+}

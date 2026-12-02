@@ -1,0 +1,34 @@
+{
+  "titolo": "Bank account transactions processing",
+  "requisito": "Processes a sequence of operations \"CONTO:AZIONE:IMPORTO\" on a map of initial balances (valid actions: VERSA, PRELEVA, CHIUDI case-insensitive; ignores null or empty lines). Throws FormatException if the format or amount is invalid; PRELEVA requires a positive amount and final balance >= -fido (otherwise ignored), while CHIUDI removes the account. Afterward removes accounts left at balance 0, computes the sum of balances and the percentage of overdrawn accounts rounded to one decimal place.",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Check the type of the accumulator summing all balances.",
+          "spiegazione": "Using int totale instead of long causes silent negative overflow when total balances exceed int.MaxValue."
+        },
+        {
+          "indizio": "Look at how the percentage of overdrawn accounts is calculated.",
+          "spiegazione": "inRosso, 100, and saldi.Count are all int: integer division truncates decimals (e.g. 12.5 becomes 12)."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Look at how the current balance is read during the VERSA operation.",
+          "spiegazione": "Indexing with saldi[id] instead of TryGetValue throws KeyNotFoundException when depositing into an account not yet present in the map."
+        },
+        {
+          "indizio": "Check the limit compared against the new balance in the PRELEVA operation.",
+          "spiegazione": "Comparing against fido instead of -fido blocks withdrawals whenever the resulting balance is below +fido, rejecting valid withdrawals within the overdraft limit."
+        },
+        {
+          "indizio": "Look at how the action extracted from the line is normalized.",
+          "spiegazione": ".ToUpperInvariant() is missing on az, so comparisons with \"VERSA\" / \"PRELEVA\" / \"CHIUDI\" ignore lowercase or mixed-case actions."
+        }
+      ]
+    }
+  }
+}

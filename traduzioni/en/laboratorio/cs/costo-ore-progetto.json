@@ -1,0 +1,22 @@
+{
+  "titolo": "Project hours cost",
+  "requisito": "Receives an array of worked hours as text and an integer hourly rate. Trims and parses each entry as an integer, sums the hours, and returns the total cost as a long (0 if the array is empty). Every entry must be a valid integer (otherwise throws FormatException).",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Look at how the catch block handles non-numeric entries.",
+          "spiegazione": "The empty catch (FormatException) block swallows errors on malformed strings (such as \"n/d\" or \"\") instead of letting parsing fail."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Look at the types involved in the return multiplication.",
+          "spiegazione": "somma and tariffa are both int: the product somma * tariffa silently overflows into negative territory before being promoted to long."
+        }
+      ]
+    }
+  }
+}

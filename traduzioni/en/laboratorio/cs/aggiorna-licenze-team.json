@@ -1,0 +1,22 @@
+{
+  "titolo": "Team license allocation",
+  "requisito": "Applies a sequence of operations in the format \"TEAM:DELTA\" (e.g. \"Dev:+2\" or \"QA:-1\") to a map of active licenses, never dropping below zero. If an entry does not have two fields or delta is not a valid integer, returns \"errore\". Afterward removes teams left with 0 licenses and returns an alphabetically sorted summary (\"Team=N\" separated by \", \") or \"nessuna\".",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Look at how the new number of licences is clamped at zero.",
+          "spiegazione": "Math.Min(0, attuali + delta) always returns 0 or a negative value: every team ends at zero or below and the final cleanup removes it. To avoid going below zero you need Math.Max(0, ...)."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Look at what the catch block does when int.Parse fails.",
+          "spiegazione": "catch (FormatException) { continue; } swallows the error and skips the malformed entry instead of returning \"errore\"."
+        }
+      ]
+    }
+  }
+}
