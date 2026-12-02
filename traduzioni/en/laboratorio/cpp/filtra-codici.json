@@ -1,0 +1,22 @@
+{
+  "titolo": "Filtering and summarizing item codes",
+  "requisito": "Given a list of item codes and an exclusion character, removes codes shorter than 3 characters, those containing spaces, and those starting with the exclusion character. Returns '<first>:<total>' of the remaining codes, or 'nessuno:0' if none remain.",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Look at what happens to the loop index when you remove an element.",
+          "spiegazione": "erase shifts subsequent elements to the left, yet i is still incremented by the for loop: with two consecutive invalid codes like {\"X10\", \"X20\", \"A12\"}, \"X20\" shifts to index 0 while i advances to 1 and skips it."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Look at the condition that handles an empty remaining list.",
+          "spiegazione": "codici.at(0).empty() accesses index 0 before checking whether the vector contains any elements: when the list is empty or all codes are filtered out, it throws out_of_range."
+        }
+      ]
+    }
+  }
+}

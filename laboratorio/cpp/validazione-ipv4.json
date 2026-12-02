@@ -1,0 +1,178 @@
+{
+  "id": "validazione-ipv4",
+  "titolo": "Validazione e somma di un indirizzo IPv4",
+  "livello": "media",
+  "requisito": "Verifica che una stringa rappresenti un indirizzo IPv4 valido: quattro numeri decimali tra 0 e 255 separati da '.', senza zeri iniziali superflui (es. '01') o altri caratteri. Restituisce la somma dei quattro ottetti se valido, altrimenti -1.",
+  "chiamata": "printf(\"%d\\n\", somma_ottetti_ipv4(\"255.255.255.0\"));\nprintf(\"%d\\n\", somma_ottetti_ipv4(\"10.0.0.1\"));\nprintf(\"%d\\n\", somma_ottetti_ipv4(\"192.168.01.1\"));",
+  "codiceSano": [
+    "int somma_ottetti_ipv4(const char* ip) {",
+    "    if (!ip || ip[0] == '\\0') return -1;",
+    "    int ottetti = 0, somma = 0, i = 0;",
+    "    while (ip[i] != '\\0') {",
+    "        int cifre = 0, val = 0;",
+    "        while (ip[i] >= '0' && ip[i] <= '9') {",
+    "            if (cifre == 1 && val == 0) return -1;",
+    "            val = val * 10 + (ip[i] - '0');",
+    "            if (val > 255) return -1;",
+    "            cifre++;",
+    "            i++;",
+    "        }",
+    "        if (cifre == 0) return -1;",
+    "        somma += val;",
+    "        ottetti++;",
+    "        if (ip[i] == '\\0') break;",
+    "        if (ip[i] != '.' || ottetti == 4 || !ip[i + 1])",
+    "            return -1;",
+    "        i++;",
+    "    }",
+    "    return ottetti == 4 ? somma : -1;",
+    "}"
+  ],
+  "varianti": [
+    {
+      "id": "v1",
+      "righe": [
+        "int somma_ottetti_ipv4(const char* ip) {",
+        "    if (!ip || ip[0] == '\\0') return -1;",
+        "    int ottetti = 0, somma = 0, i = 0;",
+        "    while (ip[i] != '\\0') {",
+        "        int cifre = 0, val = 0;",
+        "        while (ip[i] >= '0' && ip[i] <= '9') {",
+        "            if (cifre == 1 && val == 0) return -1;",
+        "            val = val * 10 + (ip[i] - '0');",
+        "            if (val >= 255) return -1;",
+        "            cifre++;",
+        "            i++;",
+        "        }",
+        "        if (cifre == 0) return -1;",
+        "        somma += val;",
+        "        ottetti++;",
+        "        if (ip[i] == '\\0') break;",
+        "        if (ip[i] != '.' || ottetti == 4 || !ip[i + 1])",
+        "            return -1;",
+        "        i++;",
+        "    }",
+        "    return ottetti == 4 ? somma : -1;",
+        "}"
+      ],
+      "output": [
+        "-1",
+        "11",
+        "-1"
+      ],
+      "esche": [
+        "765",
+        "0",
+        "36"
+      ],
+      "difetti": [
+        {
+          "riga": 9,
+          "tipo": "Confine",
+          "indizio": "Guarda il controllo sul valore massimo di ogni ottetto.",
+          "spiegazione": "La condizione usa val >= 255 invece di val > 255, rifiutando l'ottetto 255 che in IPv4 è valido (ad esempio 255.255.255.0 restituisce -1 invece di 765).",
+          "correzione": "            if (val > 255) return -1;",
+          "trappole": [
+            "            if (val > 256) return -1;",
+            "            if (val > 254) return -1;"
+          ]
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "printf(\"%d\\n\", somma_ottetti_ipv4(\"255.255.255.0\"));",
+          "atteso": "765",
+          "effettivo": "-1"
+        },
+        {
+          "chiamata": "printf(\"%d\\n\", somma_ottetti_ipv4(\"192.168.256.1\"));",
+          "atteso": "-1",
+          "effettivo": "-1"
+        },
+        {
+          "chiamata": "printf(\"%d\\n\", somma_ottetti_ipv4(\"192.168.1.1\"));",
+          "atteso": "362",
+          "effettivo": "362"
+        },
+        {
+          "chiamata": "printf(\"%d\\n\", somma_ottetti_ipv4(\"192.168.01.1\"));",
+          "atteso": "-1",
+          "effettivo": "-1"
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "righe": [
+        "int somma_ottetti_ipv4(const char* ip) {",
+        "    if (!ip || ip[0] == '\\0') return -1;",
+        "    int ottetti = 0, somma = 0, i = 0;",
+        "    while (ip[i] != '\\0') {",
+        "        int cifre = 0, val = 0;",
+        "        while (ip[i] >= '0' && ip[i] <= '9') {",
+        "            if (cifre == 1 && val == 0) return -1;",
+        "            val = val + (ip[i] - '0');",
+        "            if (val > 255) return -1;",
+        "            cifre++;",
+        "            i++;",
+        "        }",
+        "        if (cifre == 0) return -1;",
+        "        somma += val;",
+        "        ottetti++;",
+        "        if (ip[i] == '\\0') break;",
+        "        if (ip[i] != '.' || ottetti == 4 || !ip[i + 1])",
+        "            return -1;",
+        "        i++;",
+        "    }",
+        "    return ottetti == 4 ? somma : -1;",
+        "}"
+      ],
+      "output": [
+        "36",
+        "2",
+        "-1"
+      ],
+      "esche": [
+        "765",
+        "11",
+        "0"
+      ],
+      "difetti": [
+        {
+          "riga": 8,
+          "tipo": "OperandoSbagliato",
+          "indizio": "Guarda come viene aggiornato val per ogni cifra.",
+          "spiegazione": "Manca la moltiplicazione per 10 prima di sommare la nuova cifra: val somma le singole cifre invece di comporre il numero decimale, così '300.1.1.1' vale 3 e risulta valido (somma 6) anziché -1.",
+          "correzione": "            val = val * 10 + (ip[i] - '0');",
+          "trappole": [
+            "            val = val * 10 + ip[i];",
+            "            val += (ip[i] - '0') * 10;"
+          ]
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "printf(\"%d\\n\", somma_ottetti_ipv4(\"192.168.1.1\"));",
+          "atteso": "362",
+          "effettivo": "29"
+        },
+        {
+          "chiamata": "printf(\"%d\\n\", somma_ottetti_ipv4(\"300.1.1.1\"));",
+          "atteso": "-1",
+          "effettivo": "6"
+        },
+        {
+          "chiamata": "printf(\"%d\\n\", somma_ottetti_ipv4(\"1.2.3.4\"));",
+          "atteso": "10",
+          "effettivo": "10"
+        },
+        {
+          "chiamata": "printf(\"%d\\n\", somma_ottetti_ipv4(\"0.0.0.0\"));",
+          "atteso": "0",
+          "effettivo": "0"
+        }
+      ]
+    }
+  ],
+  "linguaggio": "cpp"
+}

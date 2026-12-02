@@ -1,0 +1,163 @@
+{
+  "id": "filtra-codici",
+  "titolo": "Filtro e riepilogo di codici articolo",
+  "livello": "media",
+  "requisito": "Data una lista di codici articolo e un carattere di scarto, rimuove i codici più corti di 3 caratteri, quelli con spazi e quelli che iniziano con il carattere di scarto. Restituisce '<primo>:<totale>' dei rimasti, oppure 'nessuno:0' se non ne resta alcuno.",
+  "chiamata": "cout << riepilogo_codici({\"X10\", \"X20\", \"A12\"}, 'X') << endl;\ncout << riepilogo_codici({\"B1\", \"B20\", \"C 3\", \"D40\"}, 'X') << endl;\ncout << riepilogo_codici({\"X10\"}, 'X') << endl;",
+  "codiceSano": [
+    "string riepilogo_codici(vector<string> codici,",
+    "                        char scarto) {",
+    "    for (int i = 0; i < (int)codici.size(); i++) {",
+    "        string c = codici[i];",
+    "        bool valido = c.size() >= 3 && c[0] != scarto;",
+    "        if (valido) {",
+    "            for (char ch : c) {",
+    "                if (ch == ' ')",
+    "                    valido = false;",
+    "            }",
+    "        }",
+    "        if (!valido)",
+    "            codici.erase(codici.begin() + i--);",
+    "    }",
+    "    if (codici.empty()) return \"nessuno:0\";",
+    "    return codici.at(0) + \":\" + to_string(codici.size());",
+    "}"
+  ],
+  "varianti": [
+    {
+      "id": "v1",
+      "righe": [
+        "string riepilogo_codici(vector<string> codici,",
+        "                        char scarto) {",
+        "    for (int i = 0; i < (int)codici.size(); i++) {",
+        "        string c = codici[i];",
+        "        bool valido = c.size() >= 3 && c[0] != scarto;",
+        "        if (valido) {",
+        "            for (char ch : c) {",
+        "                if (ch == ' ')",
+        "                    valido = false;",
+        "            }",
+        "        }",
+        "        if (!valido)",
+        "            codici.erase(codici.begin() + i);",
+        "    }",
+        "    if (codici.empty()) return \"nessuno:0\";",
+        "    return codici.at(0) + \":\" + to_string(codici.size());",
+        "}"
+      ],
+      "output": [
+        "X20:2",
+        "B20:2",
+        "nessuno:0"
+      ],
+      "esche": [
+        "A12:1",
+        "A12:2",
+        "X20:1"
+      ],
+      "difetti": [
+        {
+          "riga": 13,
+          "tipo": "MutazioneIterazione",
+          "indizio": "Guarda cosa succede all'indice del ciclo quando rimuovi un elemento.",
+          "spiegazione": "erase sposta a sinistra gli elementi successivi ma i viene comunque incrementato dal for: con due codici invalidi consecutivi come {\"X10\", \"X20\", \"A12\"}, \"X20\" slitta in posizione 0 ma i passa a 1 e lo salta.",
+          "correzione": "            codici.erase(codici.begin() + i--);",
+          "trappole": [
+            "            codici[i].clear();",
+            "            codici.erase(codici.begin());"
+          ]
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "cout << riepilogo_codici({\"X10\", \"X20\", \"A12\"}, 'X') << endl;",
+          "atteso": "A12:1",
+          "effettivo": "X20:2"
+        },
+        {
+          "chiamata": "cout << riepilogo_codici({\"A1\", \"B2\", \"C30\"}, 'X') << endl;",
+          "atteso": "C30:1",
+          "effettivo": "B2:2"
+        },
+        {
+          "chiamata": "cout << riepilogo_codici({\"X10\", \"A12\", \"X20\", \"B30\"}, 'X') << endl;",
+          "atteso": "A12:2",
+          "effettivo": "A12:2"
+        },
+        {
+          "chiamata": "cout << riepilogo_codici({}, 'X') << endl;",
+          "atteso": "nessuno:0",
+          "effettivo": "nessuno:0"
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "righe": [
+        "string riepilogo_codici(vector<string> codici,",
+        "                        char scarto) {",
+        "    for (int i = 0; i < (int)codici.size(); i++) {",
+        "        string c = codici[i];",
+        "        bool valido = c.size() >= 3 && c[0] != scarto;",
+        "        if (valido) {",
+        "            for (char ch : c) {",
+        "                if (ch == ' ')",
+        "                    valido = false;",
+        "            }",
+        "        }",
+        "        if (!valido)",
+        "            codici.erase(codici.begin() + i--);",
+        "    }",
+        "    if (codici.at(0).empty()) return \"nessuno:0\";",
+        "    return codici.at(0) + \":\" + to_string(codici.size());",
+        "}"
+      ],
+      "output": [
+        "A12:1",
+        "B20:2",
+        "!out_of_range"
+      ],
+      "esche": [
+        "nessuno:0",
+        "X10:1",
+        ":0"
+      ],
+      "difetti": [
+        {
+          "riga": 15,
+          "tipo": "NullVuoto",
+          "indizio": "Guarda la condizione che gestisce la lista rimasta vuota.",
+          "spiegazione": "codici.at(0).empty() accede all'indice 0 prima di sapere se il vettore contiene elementi: quando la lista è vuota o tutti i codici vengono scartati lancia out_of_range.",
+          "correzione": "    if (codici.empty()) return \"nessuno:0\";",
+          "trappole": [
+            "    if (codici.size() < 0) return \"nessuno:0\";",
+            "    if (codici.size() == 1) return \"nessuno:0\";"
+          ]
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "cout << riepilogo_codici({\"X10\", \"X20\"}, 'X') << endl;",
+          "atteso": "nessuno:0",
+          "effettivo": "!out_of_range"
+        },
+        {
+          "chiamata": "cout << riepilogo_codici({}, 'X') << endl;",
+          "atteso": "nessuno:0",
+          "effettivo": "!out_of_range"
+        },
+        {
+          "chiamata": "cout << riepilogo_codici({\"A12\", \"X10\", \"B30\"}, 'X') << endl;",
+          "atteso": "A12:2",
+          "effettivo": "A12:2"
+        },
+        {
+          "chiamata": "cout << riepilogo_codici({\"\", \"C40\"}, 'X') << endl;",
+          "atteso": "C40:1",
+          "effettivo": "C40:1"
+        }
+      ]
+    }
+  ],
+  "linguaggio": "cpp"
+}
