@@ -276,7 +276,33 @@ public class SchemaArchitettura : ContentControl
         };
         stack.Children.Add(nomeText);
         if (dettaglioText != null) stack.Children.Add(dettaglioText);
-        if (istanzeBadge != null) stack.Children.Add(istanzeBadge);
+        // Riga in basso: indicatore istanze e, se il componente e' raggiungibile da internet,
+        // l'etichetta "pubblico" (serve a giudicare il difetto InternoEsposto).
+        var rigaBadge = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Spacing = 4
+        };
+        if (istanzeBadge != null) rigaBadge.Children.Add(istanzeBadge);
+        if (comp.Esposto)
+        {
+            rigaBadge.Children.Add(new Border
+            {
+                Padding = new Thickness(5, 1),
+                Margin = new Thickness(0, 4, 0, 0),
+                CornerRadius = new CornerRadius(0),
+                BorderThickness = new Thickness(1),
+                BorderBrush = _brushTestoAttenuato,
+                Child = new TextBlock
+                {
+                    Text = Strings.Lab_Arch_Pubblico,
+                    FontSize = touch ? 9.0 : 10.0,
+                    FontWeight = FontWeight.Bold
+                }
+            });
+        }
+        stack.Children.Add(rigaBadge);
 
         var numeroText = new TextBlock
         {
@@ -286,17 +312,17 @@ public class SchemaArchitettura : ContentControl
         var numeroBadge = new Border
         {
             Padding = new Thickness(4, 1),
+            Margin = new Thickness(0, 4, 0, 0),
             CornerRadius = new CornerRadius(0),
-            HorizontalAlignment = HorizontalAlignment.Right,
-            VerticalAlignment = VerticalAlignment.Top,
             IsHitTestVisible = false,
             IsVisible = false,
             Child = numeroText
         };
 
         var griglia = new Grid();
+        // Il numero d'ordine sta nella riga dei badge (prima dell'indicatore istanze): sopra il riquadro coprirebbe il nome.
+        rigaBadge.Children.Insert(0, numeroBadge);
         griglia.Children.Add(stack);
-        griglia.Children.Add(numeroBadge);
 
         var root = new Border
         {

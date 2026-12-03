@@ -44,7 +44,7 @@
         },
         "coda-ev": {
           "nome": "Alarms Queue",
-          "dettaglio": "Kafka · on internet"
+          "dettaglio": "Kafka · alarms"
         }
       },
       "collegamenti": {

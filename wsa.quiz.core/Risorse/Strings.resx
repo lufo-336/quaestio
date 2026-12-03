@@ -465,6 +465,7 @@
   <data name="GestioneLab_IaTitolo" xml:space="preserve"><value>Genera con l'IA</value></data>
   <data name="GestioneLab_IaDescrizione" xml:space="preserve"><value>Il motore 'motore-laboratorio.cs' esegue il codice delle schede e ne verifica i vincoli (richiede l'SDK .NET 10, Python 3 per le schede Python e g++ per quelle C/C++). La guida spiega come usarlo insieme a un'IA; i file JSON prodotti si importano qui sopra.</value></data>
   <data name="Lab_Arch_UnNodo" xml:space="preserve"><value>1 nodo</value></data>
+  <data name="Lab_Arch_Pubblico" xml:space="preserve"><value>pubblico</value></data>
   <data name="Lab_Arch_Scenario" xml:space="preserve"><value>Scenario</value></data>
   <data name="Lab_Arch_Operazione" xml:space="preserve"><value>Operazione</value></data>
   <data name="Lab_Arch_PassoPrevedi" xml:space="preserve"><value>Prevedi</value></data>

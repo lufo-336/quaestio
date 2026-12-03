@@ -110,7 +110,7 @@
         {
           "id": "coda-ev",
           "nome": "Coda Allarmi",
-          "dettaglio": "Kafka · su internet",
+          "dettaglio": "Kafka · allarmi",
           "ruolo": "coda",
           "riga": 3,
           "colonna": 1,
