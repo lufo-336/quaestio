@@ -155,6 +155,8 @@ Regole (spec §6.2 punti 1 e 2), tutte in `Verifica`:
 
 ### Task 4: Etichette in archivio (Statistiche, Cronologia, Sospesi)
 
+- [x] Fatto 2026-12-03 (agy): file `wsa.quiz.core/Services/EtichetteContenuti.cs`, `wsa.quiz.app/State/SessioneSospesaItem.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `wsa.quiz.core/Risorse/Strings.en.resx`, `wsa.quiz.core.tests/EtichetteArchTests.cs` — verifica: non eseguita (sessione headless senza shell: `dotnet build Wsa.Quiz.sln` e `dotnet test wsa.quiz.core.tests` demandati al processo chiamante); file riletti
+
 **Files:**
 - Modify: `wsa.quiz.core/Services/EtichetteContenuti.cs` (`Materia`, `Categoria`)
 - Modify: `wsa.quiz.app/State/SessioneSospesaItem.cs:100`

@@ -331,6 +331,7 @@
   <data name="Lab_DifettoArch_NessunLimiteTraffico" xml:space="preserve"><value>Nessun limite di traffico / contropressione</value></data>
   <data name="Lab_ModoQuiz" xml:space="preserve"><value>Quiz</value></data>
   <data name="Lab_ModoLaboratorio" xml:space="preserve"><value>Laboratorio</value></data>
+  <data name="Lab_Arch_Nome" xml:space="preserve"><value>Architettura</value></data>
   <data name="Lab_Linguaggio" xml:space="preserve"><value>Linguaggio</value></data>
   <data name="Lab_Livello" xml:space="preserve"><value>Livello</value></data>
   <data name="Lab_Livello_Base" xml:space="preserve"><value>Base</value></data>

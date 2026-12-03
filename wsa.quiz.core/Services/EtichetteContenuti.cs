@@ -1,4 +1,6 @@
 using Wsa.Quiz.Core.Models;
+using Wsa.Quiz.Core.Models.Laboratorio;
+using Wsa.Quiz.Core.Models.Laboratorio.Architettura;
 using Wsa.Quiz.Core.Risorse;
 
 namespace Wsa.Quiz.Core.Services;
@@ -33,20 +35,34 @@ public sealed class EtichetteContenuti
     {
         if (string.Equals(nomeCanonico, FiltroCronologia.EtichettaQuizzone, StringComparison.OrdinalIgnoreCase))
             return Strings.Materia_Quizzone;
-        // "C# · Laboratorio": il suffisso canonico e' italiano, si traduce solo qui.
+        // "C# · Laboratorio" / "Architettura · Laboratorio": il suffisso canonico e' italiano, si traduce solo qui.
         if (nomeCanonico.EndsWith(LaboratorioService.SuffissoMateria, StringComparison.Ordinal))
-            return nomeCanonico[..^LaboratorioService.SuffissoMateria.Length] + " · " + Strings.Lab_ModoLaboratorio;
+        {
+            string prefisso = nomeCanonico[..^LaboratorioService.SuffissoMateria.Length];
+            if (string.Equals(prefisso, ArchitetturaService.NomeCanonico, StringComparison.Ordinal))
+                prefisso = Strings.Lab_Arch_Nome;
+            return prefisso + " · " + Strings.Lab_ModoLaboratorio;
+        }
         return _materie.TryGetValue(nomeCanonico, out var n) ? n : nomeCanonico;
     }
 
     public string Categoria(string nomeMateriaCanonico, string categoria)
     {
-        // Nel Laboratorio la categoria e' l'etichetta italiana del tipo di difetto (TipiDifetto.EtichettaCanonica).
+        // Nel Laboratorio la categoria e' l'etichetta italiana del tipo di difetto (TipiDifetto / TipiDifettoArch).
         if (nomeMateriaCanonico.EndsWith(LaboratorioService.SuffissoMateria, StringComparison.Ordinal))
         {
-            string? id = Models.Laboratorio.TipiDifetto.Tutti
-                .FirstOrDefault(t => Models.Laboratorio.TipiDifetto.EtichettaCanonica(t) == categoria);
-            return id != null ? Models.Laboratorio.TipiDifetto.Etichetta(id) : categoria;
+            string prefisso = nomeMateriaCanonico[..^LaboratorioService.SuffissoMateria.Length];
+            if (string.Equals(prefisso, ArchitetturaService.NomeCanonico, StringComparison.Ordinal))
+            {
+                string? idArch = TipiDifettoArch.Tutti
+                    .FirstOrDefault(t => TipiDifettoArch.EtichettaCanonica(t) == categoria);
+                if (idArch != null)
+                    return TipiDifettoArch.Etichetta(idArch);
+            }
+
+            string? id = TipiDifetto.Tutti
+                .FirstOrDefault(t => TipiDifetto.EtichettaCanonica(t) == categoria);
+            return id != null ? TipiDifetto.Etichetta(id) : categoria;
         }
         return _categorie.TryGetValue((nomeMateriaCanonico, categoria), out var n) ? n : categoria;
     }

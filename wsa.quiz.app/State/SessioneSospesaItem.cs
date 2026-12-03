@@ -97,10 +97,12 @@ public class SessioneSospesaItem : ObservableObject, IConfermaEliminazione
 
         DataFormattata = p.DataOraPausa.ToString("dd MMM yyyy · HH:mm", Lingue.Cultura);
 
-        string nomeLing = LaboratorioService.Linguaggi
-            .FirstOrDefault(l => string.Equals(l.Id, p.Linguaggio, StringComparison.OrdinalIgnoreCase)
-                              || string.Equals(l.Nome, p.Linguaggio, StringComparison.OrdinalIgnoreCase))
-            .Nome ?? (string.IsNullOrWhiteSpace(p.Linguaggio) ? "—" : p.Linguaggio);
+        string nomeLing = string.Equals(p.Linguaggio, ArchitetturaService.IdTema, StringComparison.OrdinalIgnoreCase)
+            ? Strings.Lab_Arch_Nome
+            : LaboratorioService.Linguaggi
+                .FirstOrDefault(l => string.Equals(l.Id, p.Linguaggio, StringComparison.OrdinalIgnoreCase)
+                                  || string.Equals(l.Nome, p.Linguaggio, StringComparison.OrdinalIgnoreCase))
+                .Nome ?? (string.IsNullOrWhiteSpace(p.Linguaggio) ? "—" : p.Linguaggio);
 
         string livelloEtichetta = p.Livello.ToLowerInvariant() switch
         {
@@ -110,7 +112,7 @@ public class SessioneSospesaItem : ObservableObject, IConfermaEliminazione
             _ => p.Livello
         };
 
-        Modalita = $"{nomeLing}{LaboratorioService.SuffissoMateria}";
+        Modalita = $"{nomeLing} · {Strings.Lab_ModoLaboratorio}";
         MateriaEtichetta = string.IsNullOrWhiteSpace(livelloEtichetta) ? "—" : livelloEtichetta;
 
         int totale = p.Coppie?.Count ?? 0;
