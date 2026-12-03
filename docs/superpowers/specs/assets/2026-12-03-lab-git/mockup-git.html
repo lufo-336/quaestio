@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab Git · Mockup UI (Quaestio)</title>
+<style>
+  :root {
+    --bg-page: #cfcec9;
+    --bg-phone: #e8e7e3;
+    --bg-panel: #f1f0ec;
+    --bg-card: #ffffff;
+    --ink: #141413;
+    --ink-soft: #3d3c37;
+    --ink-mut: #57564f;
+    --line: #d6d5d0;
+    --line-strong: #8c8a80;
+    --accent: #b8693a;
+    --accent-soft: #fdf6f1;
+    --accent-text: #8f471d;
+    --ok: #40a79b;
+    --ok-soft: #edf7f6;
+    --ok-text: #1f6c63;
+    --warn: #b53d2e;
+    --warn-soft: #fdf1ef;
+  }
+
+  * { box-sizing: border-box; border-radius: 0; }
+
+  body {
+    margin: 0;
+    padding: 22px;
+    background: var(--bg-page);
+    font-family: Archivo, system-ui, sans-serif;
+    color: var(--ink);
+  }
+
+  .page-head {
+    max-width: 1140px;
+    margin: 0 0 24px;
+    border-left: 5px solid var(--accent);
+    padding-left: 12px;
+  }
+  .page-head h1 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    letter-spacing: -0.02em;
+  }
+  .page-head p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+
+  section.sec {
+    margin: 0 0 36px;
+  }
+  section.sec h2 {
+    margin: 0 0 4px;
+    font-size: 18px;
+  }
+  section.sec .sub {
+    margin: 0 0 16px;
+    color: var(--ink-soft);
+    max-width: 1020px;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+
+  .cards {
+    display: flex;
+    gap: 22px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .card {
+    width: 360px;
+  }
+  .card h3 {
+    margin: 10px 0 5px;
+    font-size: 15px;
+  }
+  .card p.note {
+    margin: 2px 0;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    line-height: 1.38;
+  }
+  .card p.note.pro b { color: var(--ok-text); }
+  .card p.note.con b { color: var(--accent-text); }
+
+  /* Cornice telefono 360 px */
+  .ph {
+    width: 360px;
+    height: 680px;
+    background: var(--bg-phone);
+    border: 1px solid #444;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .hdr {
+    height: 46px;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    border-bottom: 3px solid var(--accent);
+    background: var(--bg-phone);
+  }
+  .brand {
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+  }
+  .mut {
+    color: var(--ink-mut);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .body {
+    flex: 1 1 auto;
+    padding: 10px 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Selettore famiglia Laboratorio */
+  .lab-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border: 1.5px solid var(--ink);
+    background: var(--bg-panel);
+    flex: 0 0 auto;
+  }
+  .lab-tab {
+    padding: 6px 4px;
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    border-right: 1px solid var(--line-strong);
+  }
+  .lab-tab:last-child { border-right: 0; }
+  .lab-tab.on {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .tt {
+    font-weight: 700;
+    font-size: 14px;
+    border-left: 4px solid var(--accent);
+    padding-left: 7px;
+    line-height: 1.2;
+  }
+  .tt-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .tt-sub {
+    font-size: 10.5px;
+    color: var(--ink-mut);
+    margin-top: 2px;
+    padding-left: 11px;
+  }
+
+  /* =========================================================
+     SEZIONE 1A · Stage espandibili con caselle numerate
+     ========================================================= */
+  .prog-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--ink-mut);
+  }
+  .prog-bar {
+    height: 4px;
+    background: var(--line);
+    display: flex;
+  }
+  .prog-bar span {
+    background: var(--ok);
+    height: 100%;
+  }
+
+  .stage-box {
+    background: var(--bg-card);
+    border: 1.5px solid var(--ink);
+    padding: 8px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .stage-box.done {
+    border-color: var(--line-strong);
+    background: var(--bg-panel);
+  }
+  .stage-box.locked {
+    border-color: var(--line);
+    background: var(--bg-panel);
+    color: var(--ink-mut);
+  }
+  .stage-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .stage-title {
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .stage-meta {
+    font-size: 10.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .badge-ok {
+    background: var(--ok-soft);
+    border: 1px solid var(--ok);
+    color: var(--ok-text);
+    padding: 1px 5px;
+    font-size: 10px;
+  }
+  .badge-cur {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    color: var(--accent-text);
+    padding: 1px 5px;
+    font-size: 10px;
+  }
+  .badge-lock {
+    background: var(--bg-phone);
+    border: 1px solid var(--line-strong);
+    color: var(--ink-mut);
+    padding: 1px 5px;
+    font-size: 10px;
+  }
+
+  .lvl-grid {
+    display: flex;
+    gap: 6px;
+  }
+  .lvl-cell {
+    flex: 1;
+    height: 32px;
+    border: 1.5px solid var(--ink);
+    background: var(--bg-card);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .lvl-cell.ok {
+    border-color: var(--ok);
+    background: var(--ok-soft);
+    color: var(--ok-text);
+  }
+  .lvl-cell.cur {
+    border: 2px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+  }
+  .lvl-cell.lock {
+    border-color: var(--line-strong);
+    background: var(--bg-phone);
+    color: var(--ink-mut);
+    font-weight: 600;
+  }
+
+  .cur-detail {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 6px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .cur-detail strong {
+    display: block;
+    font-size: 11.5px;
+    color: var(--ink);
+  }
+  .cur-detail span {
+    display: block;
+    font-size: 10px;
+    color: var(--ink-soft);
+  }
+  .btn-sm {
+    flex: 0 0 auto;
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 9px;
+    border: 1px solid var(--accent);
+  }
+  .btn-quiz {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid var(--ink);
+    background: var(--bg-card);
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .btn-quiz span.qtag {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-mut);
+  }
+  .stage-box.locked .btn-quiz {
+    border-color: var(--line-strong);
+    color: var(--ink-mut);
+    background: var(--bg-phone);
+  }
+
+  /* =========================================================
+     SEZIONE 1B · Sentiero verticale unico
+     ========================================================= */
+  .trail {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .st-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--ink);
+    color: #fff;
+    padding: 4px 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    margin-top: 4px;
+  }
+  .st-hdr:first-child { margin-top: 0; }
+  .st-hdr.lock {
+    background: var(--ink-mut);
+  }
+  .st-qbtn {
+    background: var(--bg-card);
+    color: var(--ink);
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    letter-spacing: 0;
+  }
+
+  .step {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    padding: 0 4px;
+  }
+  .step-rail {
+    width: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 0 0 auto;
+  }
+  .step-line-top, .step-line-bot {
+    width: 2px;
+    flex: 1;
+    background: var(--line-strong);
+  }
+  .step-rail.ok .step-line-top,
+  .step-rail.ok .step-line-bot { background: var(--ok); }
+  .step-rail.cur .step-line-top { background: var(--ok); }
+  .step-node {
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid var(--line-strong);
+    background: var(--bg-phone);
+    flex: 0 0 auto;
+  }
+  .step-rail.ok .step-node {
+    background: var(--ok);
+    border-color: var(--ok);
+  }
+  .step-rail.cur .step-node {
+    width: 12px;
+    height: 12px;
+    background: var(--accent);
+    border: 2px solid var(--ink);
+  }
+
+  .step-card {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 7px;
+    margin: 2px 0;
+    font-size: 11px;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+  }
+  .step-card.ok {
+    background: var(--bg-panel);
+    color: var(--ink-soft);
+  }
+  .step-card.cur {
+    border: 2px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 6px 8px;
+    margin: 3px 0;
+  }
+  .step-card.cur strong {
+    display: block;
+    font-size: 11.5px;
+    color: var(--ink);
+  }
+  .step-card.cur small {
+    display: block;
+    font-size: 9.5px;
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+  .step-card.lock {
+    background: var(--bg-phone);
+    border-color: var(--line);
+    color: var(--ink-mut);
+  }
+  .step-st {
+    font-size: 10px;
+    font-weight: 700;
+    margin-left: 6px;
+    flex: 0 0 auto;
+  }
+  .step-st.ok { color: var(--ok-text); }
+
+  /* =========================================================
+     SEZIONE 2 · Schermata livello (grafo + condizioni + CLI)
+     ========================================================= */
+  .graph-box {
+    background: var(--bg-card);
+    border: 1px solid var(--line-strong);
+    padding: 6px 4px 4px;
+    flex: 0 0 auto;
+  }
+  .graph-box svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .graph-legend {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9.5px;
+    color: var(--ink-mut);
+    padding: 4px 6px 2px;
+    border-top: 1px solid var(--line);
+    margin-top: 4px;
+  }
+
+  /* Condizioni 2A */
+  .cond-panel {
+    background: var(--bg-card);
+    border: 1.5px solid var(--ink);
+    flex: 0 0 auto;
+  }
+  .cond-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--line);
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .link-es {
+    color: var(--accent-text);
+    text-decoration: underline;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .cond-list {
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 11.5px;
+  }
+  .cond-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    line-height: 1.25;
+  }
+  .chk {
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 800;
+    flex: 0 0 auto;
+    margin-top: 1px;
+  }
+  .chk.ok {
+    background: var(--ok);
+    border-color: var(--ok);
+    color: #fff;
+  }
+
+  /* Linguette 2B */
+  .tabs-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border: 1.5px solid var(--ink);
+    background: var(--bg-panel);
+    flex: 0 0 auto;
+  }
+  .tab-3 {
+    padding: 7px 4px;
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    border-right: 1px solid var(--line-strong);
+  }
+  .tab-3:last-child { border-right: 0; }
+  .tab-3.on {
+    background: var(--ink);
+    color: #fff;
+  }
+  .tab-area {
+    flex: 1 1 auto;
+    background: var(--bg-card);
+    border: 1.5px solid var(--ink);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .tab-note {
+    background: var(--bg-panel);
+    border-left: 3px solid var(--ok);
+    padding: 6px 8px;
+    font-size: 11px;
+    color: var(--ink-soft);
+    line-height: 1.35;
+  }
+
+  /* Striscia compatta condizioni + 3 zone (2C) */
+  .cond-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    background: var(--bg-card);
+    border: 1px solid var(--line-strong);
+    padding: 5px 7px;
+    flex: 0 0 auto;
+  }
+  .dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+  .dot-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg-panel);
+  }
+  .dot-pill.ok {
+    border-color: var(--ok);
+    background: var(--ok-soft);
+    color: var(--ok-text);
+  }
+
+  .zones-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    flex: 0 0 auto;
+  }
+  .zone-cell {
+    background: var(--bg-card);
+    border: 1px solid var(--line-strong);
+    padding: 5px 6px;
+  }
+  .zone-cell.on {
+    border: 1.5px solid var(--accent);
+    background: var(--accent-soft);
+  }
+  .zone-name {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-mut);
+  }
+  .zone-val {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-top: 2px;
+  }
+
+  /* Dock inferiore: storico + riga di comando + chip + tastiera */
+  .spacer { flex: 1 1 auto; }
+  .cli-dock {
+    flex: 0 0 auto;
+    margin-top: auto;
+    background: var(--bg-panel);
+    border-top: 2px solid var(--ink);
+    display: flex;
+    flex-direction: column;
+  }
+  .hist {
+    padding: 5px 10px;
+    background: #dcdbd5;
+    border-bottom: 1px solid var(--line-strong);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 10.5px;
+    line-height: 1.4;
+  }
+  .hist .cmd { color: var(--ink); font-weight: 700; }
+  .hist .res { color: var(--ok-text); font-weight: 600; }
+  .hist .res.err { color: var(--warn); font-weight: 700; }
+
+  .prompt-row {
+    display: flex;
+    align-items: center;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--line-strong);
+    padding: 6px 10px;
+    gap: 6px;
+  }
+  .prompt-sig {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--accent);
+  }
+  .prompt-text {
+    flex: 1;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .cursor {
+    display: inline-block;
+    width: 7px;
+    height: 13px;
+    background: var(--accent);
+    vertical-align: -2px;
+    margin-left: 1px;
+  }
+  .prompt-go {
+    background: var(--ink);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+  }
+
+  .chips-bar {
+    display: flex;
+    gap: 6px;
+    padding: 6px 10px;
+    background: var(--bg-phone);
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .cmd-chip {
+    border: 1.5px solid var(--ink);
+    background: var(--bg-card);
+    padding: 4px 9px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .cmd-chip.match {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+
+  /* Tastierina schematica */
+  .kbd {
+    background: #c8c7c1;
+    padding: 6px 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .kbd-row {
+    display: flex;
+    gap: 3px;
+    justify-content: center;
+  }
+  .key {
+    flex: 1;
+    height: 22px;
+    background: #f5f4f0;
+    border-bottom: 1.5px solid #8c8a80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .key.fn {
+    flex: 1.4;
+    background: #dcdbd5;
+    font-size: 9.5px;
+  }
+  .key.sp {
+    flex: 4.5;
+    font-size: 9.5px;
+    color: var(--ink-mut);
+  }
+  .key.ret {
+    flex: 1.8;
+    background: var(--accent);
+    color: #fff;
+    border-bottom-color: #7d411f;
+    font-size: 9.5px;
+    font-weight: 700;
+  }
+
+  /* =========================================================
+     SEZIONE 3 · Conflitto di merge
+     ========================================================= */
+  .conflict-banner {
+    background: var(--warn-soft);
+    border: 1.5px solid var(--warn);
+    border-left: 5px solid var(--warn);
+    padding: 6px 8px;
+    font-size: 11px;
+    color: var(--warn);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .conflict-box {
+    background: var(--bg-card);
+    border: 1.5px solid var(--ink);
+    display: flex;
+    flex-direction: column;
+  }
+  .file-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px;
+    background: var(--ink);
+    color: #fff;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .file-hdr span.ctag {
+    background: var(--warn);
+    color: #fff;
+    font-family: Archivo, system-ui, sans-serif;
+    font-size: 10px;
+    padding: 2px 6px;
+  }
+
+  .code-ctx {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 10px;
+    color: var(--ink-mut);
+    background: var(--bg-panel);
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .code-ctx.bot {
+    border-bottom: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .diff-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+  .diff-col {
+    display: flex;
+    flex-direction: column;
+  }
+  .diff-col:first-child {
+    border-right: 1.5px solid var(--ink);
+  }
+  .diff-col-hdr {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 7px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    border-bottom: 1px solid var(--line);
+  }
+  .diff-col.theirs .diff-col-hdr {
+    background: var(--ok-soft);
+    color: var(--ok-text);
+  }
+  .diff-lines {
+    padding: 5px 6px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 9.8px;
+    line-height: 1.5;
+    background: #fff;
+  }
+  .diff-lines .chg-mine {
+    background: #fbe8dc;
+    display: block;
+    padding: 1px 3px;
+    margin: 1px -3px;
+    border-left: 2px solid var(--accent);
+  }
+  .diff-lines .chg-theirs {
+    background: #dff2f0;
+    display: block;
+    padding: 1px 3px;
+    margin: 1px -3px;
+    border-left: 2px solid var(--ok);
+  }
+  .diff-lines .same {
+    color: var(--ink-mut);
+    display: block;
+  }
+
+  .resolve-btns {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    padding: 7px;
+    background: var(--bg-panel);
+    border-top: 1.5px solid var(--ink);
+  }
+  .res-btn {
+    border: 1.5px solid var(--ink);
+    background: var(--bg-card);
+    padding: 7px 4px;
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .res-btn.pri {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .next-steps {
+    background: var(--bg-card);
+    border: 1px solid var(--line-strong);
+    border-left: 4px solid var(--accent);
+    padding: 7px 9px;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  .next-steps code {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    background: var(--bg-panel);
+    padding: 1px 4px;
+    font-weight: 700;
+    font-size: 10.5px;
+  }
+
+  /* Icona lucchetto inline */
+  .ico-lock {
+    width: 11px;
+    height: 11px;
+    display: inline-block;
+    vertical-align: -1px;
+  }
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <h1>Lab Git · Mockup di esplorazione (Quaestio, telefono 360 px)</h1>
+  <p>Tre schermate chiave del nuovo Laboratorio di git: percorso degli stage, esecuzione di un livello con simulatore e riga di comando guidata da chip, risoluzione visiva di un conflitto di merge. Tavolozza e header ripresi dal Laboratorio di architettura; angoli vivi ovunque.</p>
+</div>
+
+<!-- =====================================================================
+     SEZIONE 1 · PERCORSO DEGLI STAGE
+     ===================================================================== -->
+<section class="sec">
+  <h2>1 · Percorso degli stage</h2>
+  <p class="sub">Schermata del Laboratorio con <b>Git</b> selezionato. Quattro stage (1 Zone e commit, 2 Branch e merge, 3 Annullare, 4 Rebase e storia), 4–5 livelli per stage (fatti con spunta, corrente evidenziato, bloccati con lucchetto) e bottone «Domande dello stage» collegato alle categorie di quiz.</p>
+
+  <div class="cards">
+
+    <!-- VARIANTE 1A -->
+    <div class="card">
+      <div class="ph">
+        <div class="hdr">
+          <span class="brand">quaestio</span>
+          <span class="mut">Laboratorio · Git</span>
+        </div>
+        <div class="body">
+          <div class="lab-tabs">
+            <div class="lab-tab">Codice</div>
+            <div class="lab-tab">Architettura</div>
+            <div class="lab-tab on">Git</div>
+          </div>
+
+          <div class="prog-row">
+            <span>Progresso Git · 4 stage</span>
+            <b>6 / 17 livelli</b>
+          </div>
+          <div class="prog-bar"><span style="width:35%"></span></div>
+
+          <!-- Stage 1 -->
+          <div class="stage-box done">
+            <div class="stage-head">
+              <span class="stage-title">1 · Zone e commit</span>
+              <span class="stage-meta"><span class="badge-ok">4/4 ✓</span> ▾</span>
+            </div>
+            <div class="lvl-grid">
+              <div class="lvl-cell ok">1 ✓</div>
+              <div class="lvl-cell ok">2 ✓</div>
+              <div class="lvl-cell ok">3 ✓</div>
+              <div class="lvl-cell ok">4 ✓</div>
+            </div>
+            <div class="btn-quiz">
+              <span>Domande dello stage</span>
+              <span class="qtag">18 quiz · Zone &amp; commit →</span>
+            </div>
+          </div>
+
+          <!-- Stage 2 (corrente) -->
+          <div class="stage-box">
+            <div class="stage-head">
+              <span class="stage-title">2 · Branch e merge</span>
+              <span class="stage-meta"><span class="badge-cur">2/5</span> ▾</span>
+            </div>
+            <div class="lvl-grid">
+              <div class="lvl-cell ok">1 ✓</div>
+              <div class="lvl-cell ok">2 ✓</div>
+              <div class="lvl-cell cur">3</div>
+              <div class="lvl-cell lock">4 <svg class="ico-lock" viewBox="0 0 12 12"><rect x="2" y="5" width="8" height="6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M4 5V3.5a2 2 0 0 1 4 0V5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></div>
+              <div class="lvl-cell lock">5 <svg class="ico-lock" viewBox="0 0 12 12"><rect x="2" y="5" width="8" height="6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M4 5V3.5a2 2 0 0 1 4 0V5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></div>
+            </div>
+            <div class="cur-detail">
+              <div>
+                <strong>Livello 3 · Unisci feature in main</strong>
+                <span>Merge a 3 vie · prosegue verso conflitti</span>
+              </div>
+              <div class="btn-sm">Apri</div>
+            </div>
+            <div class="btn-quiz">
+              <span>Domande dello stage</span>
+              <span class="qtag">24 quiz · Branch &amp; merge →</span>
+            </div>
+          </div>
+
+          <!-- Stage 3 -->
+          <div class="stage-box locked">
+            <div class="stage-head">
+              <span class="stage-title">3 · Annullare</span>
+              <span class="stage-meta"><span class="badge-lock">0/4 🔒</span> ▸</span>
+            </div>
+            <div class="lvl-grid">
+              <div class="lvl-cell lock">1</div>
+              <div class="lvl-cell lock">2</div>
+              <div class="lvl-cell lock">3</div>
+              <div class="lvl-cell lock">4</div>
+            </div>
+            <div class="btn-quiz">
+              <span>Domande dello stage</span>
+              <span class="qtag">16 quiz · Restore &amp; reset →</span>
+            </div>
+          </div>
+
+          <!-- Stage 4 -->
+          <div class="stage-box locked">
+            <div class="stage-head">
+              <span class="stage-title">4 · Rebase e storia</span>
+              <span class="stage-meta"><span class="badge-lock">0/4 🔒</span> ▸</span>
+            </div>
+            <div class="lvl-grid">
+              <div class="lvl-cell lock">1</div>
+              <div class="lvl-cell lock">2</div>
+              <div class="lvl-cell lock">3</div>
+              <div class="lvl-cell lock">4</div>
+            </div>
+            <div class="btn-quiz">
+              <span>Domande dello stage</span>
+              <span class="qtag">14 quiz · Rebase &amp; storia →</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <h3>1A · Stage espandibili con caselle numerate</h3>
+      <p class="note">Ogni stage è un blocco compatto espandibile; i livelli stanno su una sola riga come caselle toccabili, col livello attivo evidenziato sotto.</p>
+    </div>
+
+    <!-- VARIANTE 1B -->
+    <div class="card">
+      <div class="ph">
+        <div class="hdr">
+          <span class="brand">quaestio</span>
+          <span class="mut">Laboratorio · Git</span>
+        </div>
+        <div class="body" style="gap:6px">
+          <div class="lab-tabs">
+            <div class="lab-tab">Codice</div>
+            <div class="lab-tab">Architettura</div>
+            <div class="lab-tab on">Git</div>
+          </div>
+
+          <div class="trail">
+            <!-- Stage 1 -->
+            <div class="st-hdr">
+              <span>1 · ZONE E COMMIT (4/4)</span>
+              <span class="st-qbtn">Domande dello stage</span>
+            </div>
+            <div class="step"><div class="step-rail ok"><div class="step-line-top"></div><div class="step-node"></div><div class="step-line-bot"></div></div><div class="step-card ok"><span>1. Working dir e staging</span><span class="step-st ok">✓</span></div></div>
+            <div class="step"><div class="step-rail ok"><div class="step-line-top"></div><div class="step-node"></div><div class="step-line-bot"></div></div><div class="step-card ok"><span>2. Il primo commit</span><span class="step-st ok">✓</span></div></div>
+            <div class="step"><div class="step-rail ok"><div class="step-line-top"></div><div class="step-node"></div><div class="step-line-bot"></div></div><div class="step-card ok"><span>3. Modificare e rimuovere</span><span class="step-st ok">✓</span></div></div>
+            <div class="step"><div class="step-rail ok"><div class="step-line-top"></div><div class="step-node"></div><div class="step-line-bot"></div></div><div class="step-card ok"><span>4. Leggere stato e storia</span><span class="step-st ok">✓</span></div></div>
+
+            <!-- Stage 2 -->
+            <div class="st-hdr">
+              <span>2 · BRANCH E MERGE (2/5)</span>
+              <span class="st-qbtn">Domande dello stage</span>
+            </div>
+            <div class="step"><div class="step-rail ok"><div class="step-line-top"></div><div class="step-node"></div><div class="step-line-bot"></div></div><div class="step-card ok"><span>1. Crea e cambia branch</span><span class="step-st ok">✓</span></div></div>
+            <div class="step"><div class="step-rail ok"><div class="step-line-top"></div><div class="step-node"></div><div class="step-line-bot"></div></div><div class="step-card ok"><span>2. Fast-forward</span><span class="step-st ok">✓</span></div></div>
+            <div class="step"><div class="step-rail cur"><div class="step-line-top"></div><div class="step-node"></div><div class="step-line-bot"></div></div>
+              <div class="step-card cur">
+                <div><strong>3. Unisci feature in main</strong><small>In corso · tocca per riprendere</small></div>
+                <span class="btn-sm" style="padding:4px 8px">Apri</span>
+              </div>
+            </div>
+            <div class="step"><div class="step-rail"><div class="step-line-top"></div><div class="step-node"></div><div class="step-line-bot"></div></div><div class="step-card lock"><span>4. Risolvi conflitto di merge</span><span class="step-st">🔒</span></div></div>
+            <div class="step"><div class="step-rail"><div class="step-line-top"></div><div class="step-node"></div><div class="step-line-bot"></div></div><div class="step-card lock"><span>5. Branch multipli e pulizia</span><span class="step-st">🔒</span></div></div>
+
+            <!-- Stage 3 -->
+            <div class="st-hdr lock">
+              <span>3 · ANNULLARE (0/4)</span>
+              <span class="st-qbtn">Domande dello stage</span>
+            </div>
+            <div class="step"><div class="step-rail"><div class="step-line-top"></div><div class="step-node"></div><div class="step-line-bot"></div></div><div class="step-card lock"><span>1. Scarta modifiche (restore)</span><span class="step-st">🔒</span></div></div>
+            <div class="step"><div class="step-rail"><div class="step-line-top"></div><div class="step-node"></div><div class="step-line-bot"></div></div><div class="step-card lock"><span>2. Togli dallo staging</span><span class="step-st">🔒</span></div></div>
+            <div class="step"><div class="step-rail"><div class="step-line-top"></div><div class="step-node"></div><div class="step-line-bot"></div></div><div class="step-card lock"><span>3. Annulla commit (revert)</span><span class="step-st">🔒</span></div></div>
+            <div class="step"><div class="step-rail"><div class="step-line-top"></div><div class="step-node"></div><div class="step-line-bot"></div></div><div class="step-card lock"><span>4. Sposta puntatore (reset)</span><span class="step-st">🔒</span></div></div>
+
+            <!-- Stage 4 -->
+            <div class="st-hdr lock">
+              <span>4 · REBASE E STORIA (0/4)</span>
+              <span class="st-qbtn">Domande dello stage</span>
+            </div>
+            <div class="step"><div class="step-rail"><div class="step-line-top"></div><div class="step-node"></div><div class="step-line-bot"></div></div><div class="step-card lock"><span>1. Rebase lineare</span><span class="step-st">🔒</span></div></div>
+            <div class="step"><div class="step-rail"><div class="step-line-top"></div><div class="step-node"></div><div class="step-line-bot"></div></div><div class="step-card lock"><span>2. Conflitto durante rebase</span><span class="step-st">🔒</span></div></div>
+            <div class="step"><div class="step-rail"><div class="step-line-top"></div><div class="step-node"></div><div class="step-line-bot"></div></div><div class="step-card lock"><span>3. Squash dei commit</span><span class="step-st">🔒</span></div></div>
+            <div class="step"><div class="step-rail"><div class="step-line-top"></div><div class="step-node"></div><div class="step-line-bot" style="background:transparent"></div></div><div class="step-card lock"><span>4. Reflog e recupero</span><span class="step-st">🔒</span></div></div>
+          </div>
+
+        </div>
+      </div>
+      <h3>1B · Sentiero verticale unico</h3>
+      <p class="note">Ogni livello ha il proprio titolo visibile lungo un unico percorso continuo dall'alto in basso, intervallato dalle intestazioni degli stage.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- =====================================================================
+     SEZIONE 2 · SCHERMATA DI UN LIVELLO
+     ===================================================================== -->
+<section class="sec">
+  <h2>2 · Schermata di un livello</h2>
+  <p class="sub">Stesso livello dello stage 2: <b>«Unisci feature in main»</b>. Stato di partenza: <code>C1–C2</code> su <code>main</code>, <code>C3–C4</code> su <code>feature</code> (da <code>C2</code>), <code>HEAD</code> su <code>feature</code>. L'utente ha già eseguito <code>git switch main</code> (risposta del simulatore «Ora sei su main», prima condizione spuntata e <code>HEAD</code> ora su <code>main</code>) e sta scrivendo <code>git mer</code> con chip suggeriti <code>merge</code>, <code>feature</code>, <code>main</code>.</p>
+
+  <div class="cards">
+
+    <!-- VARIANTE 2A -->
+    <div class="card">
+      <div class="ph">
+        <div class="hdr">
+          <span class="brand">quaestio</span>
+          <span class="mut">Git · Stage 2 · 3/5</span>
+        </div>
+        <div class="body" style="padding-bottom:0">
+          <div>
+            <div class="tt">Unisci feature in main</div>
+            <div class="tt-sub">Partenza: HEAD era su feature</div>
+          </div>
+
+          <div class="graph-box">
+            <svg viewBox="0 0 334 118" width="334" height="118">
+              <!-- Linee genitori -->
+              <g stroke="#141413" stroke-width="2" fill="none">
+                <line x1="56" y1="42" x2="118" y2="42"/>
+                <path d="M132,56 L132,96 L192,96"/>
+                <line x1="220" y1="96" x2="272" y2="96"/>
+              </g>
+              <!-- Etichetta main + HEAD -->
+              <rect x="108" y="4" width="48" height="17" fill="#141413"/>
+              <text x="132" y="16" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="JetBrains Mono,monospace">main</text>
+              <line x1="156" y1="12" x2="164" y2="12" stroke="#b8693a" stroke-width="2"/>
+              <rect x="164" y="4" width="46" height="17" fill="#b8693a"/>
+              <text x="187" y="16" text-anchor="middle" fill="#fff" font-size="10" font-weight="800" font-family="JetBrains Mono,monospace">HEAD</text>
+              <line x1="132" y1="21" x2="132" y2="28" stroke="#141413" stroke-width="1.5"/>
+
+              <!-- Etichetta feature -->
+              <rect x="256" y="58" width="60" height="17" fill="#f1f0ec" stroke="#141413" stroke-width="1.5"/>
+              <text x="286" y="70" text-anchor="middle" fill="#141413" font-size="10" font-weight="700" font-family="JetBrains Mono,monospace">feature</text>
+              <line x1="286" y1="75" x2="286" y2="82" stroke="#141413" stroke-width="1.5"/>
+
+              <!-- Commit C1..C4 -->
+              <rect x="28" y="28" width="28" height="28" fill="#fff" stroke="#141413" stroke-width="2"/>
+              <text x="42" y="46" text-anchor="middle" fill="#141413" font-size="11" font-weight="800">C1</text>
+
+              <rect x="118" y="28" width="28" height="28" fill="#fdf6f1" stroke="#b8693a" stroke-width="2.5"/>
+              <text x="132" y="46" text-anchor="middle" fill="#141413" font-size="11" font-weight="800">C2</text>
+
+              <rect x="192" y="82" width="28" height="28" fill="#fff" stroke="#141413" stroke-width="2"/>
+              <text x="206" y="100" text-anchor="middle" fill="#141413" font-size="11" font-weight="800">C3</text>
+
+              <rect x="272" y="82" width="28" height="28" fill="#fff" stroke="#141413" stroke-width="2"/>
+              <text x="286" y="100" text-anchor="middle" fill="#141413" font-size="11" font-weight="800">C4</text>
+            </svg>
+          </div>
+
+          <div class="cond-panel">
+            <div class="cond-hdr">
+              <span>Condizioni (2/3) ▾</span>
+              <span class="link-es">Vedi esempio</span>
+            </div>
+            <div class="cond-list">
+              <div class="cond-item"><span class="chk ok">✓</span><span>Sei su <b>main</b></span></div>
+              <div class="cond-item"><span class="chk ok">✓</span><span>Nessuna modifica in sospeso</span></div>
+              <div class="cond-item"><span class="chk"></span><span><b>main</b> contiene le modifiche di <b>C3</b> e <b>C4</b></span></div>
+            </div>
+          </div>
+
+          <div class="spacer"></div>
+        </div>
+
+        <div class="cli-dock">
+          <div class="hist">
+            <div class="cmd">$ git switch main</div>
+            <div class="res">→ Ora sei su main (HEAD: feature → main)</div>
+          </div>
+          <div class="prompt-row">
+            <span class="prompt-sig">$</span>
+            <span class="prompt-text">git mer<span class="cursor"></span></span>
+            <span class="prompt-go">Invio</span>
+          </div>
+          <div class="chips-bar">
+            <span class="cmd-chip match">merge</span>
+            <span class="cmd-chip">feature</span>
+            <span class="cmd-chip">main</span>
+          </div>
+          <div class="kbd">
+            <div class="kbd-row"><span class="key">q</span><span class="key">w</span><span class="key">e</span><span class="key">r</span><span class="key">t</span><span class="key">y</span><span class="key">u</span><span class="key">i</span><span class="key">o</span><span class="key">p</span></div>
+            <div class="kbd-row"><span class="key">a</span><span class="key">s</span><span class="key">d</span><span class="key">f</span><span class="key">g</span><span class="key">h</span><span class="key">j</span><span class="key">k</span><span class="key">l</span></div>
+            <div class="kbd-row"><span class="key fn">123</span><span class="key sp">spazio</span><span class="key fn">⌫</span><span class="key ret">invio</span></div>
+          </div>
+        </div>
+      </div>
+      <h3>2A · Grafo + condizioni ripiegabili + dock fisso</h3>
+      <p class="note pro"><b>Pro:</b> grafo e checklist delle condizioni si vedono insieme senza cambiare scheda.</p>
+      <p class="note pro"><b>Pro:</b> lo storico di 2 righe sopra il prompt conferma subito l'effetto del comando.</p>
+      <p class="note con"><b>Contro:</b> con grafi più alti (4–5 branch) le condizioni vanno ripiegate a mano.</p>
+      <p class="note con"><b>Contro:</b> l'esempio atteso richiede un salto su un foglio separato («Vedi esempio»).</p>
+    </div>
+
+    <!-- VARIANTE 2B -->
+    <div class="card">
+      <div class="ph">
+        <div class="hdr">
+          <span class="brand">quaestio</span>
+          <span class="mut">Git · Stage 2 · 3/5</span>
+        </div>
+        <div class="body" style="padding-bottom:0">
+          <div class="tt">Unisci feature in main</div>
+
+          <div class="tabs-3">
+            <div class="tab-3 on">Grafo</div>
+            <div class="tab-3">Condizioni (2/3)</div>
+            <div class="tab-3">Esempio</div>
+          </div>
+
+          <div class="tab-area">
+            <svg viewBox="0 0 318 164" width="318" height="164">
+              <!-- Linee genitori -->
+              <g stroke="#141413" stroke-width="2" fill="none">
+                <line x1="52" y1="54" x2="114" y2="54"/>
+                <path d="M128,68 L128,118 L184,118"/>
+                <line x1="212" y1="118" x2="262" y2="118"/>
+              </g>
+              <!-- main + HEAD -->
+              <rect x="104" y="10" width="48" height="18" fill="#141413"/>
+              <text x="128" y="23" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700" font-family="JetBrains Mono,monospace">main</text>
+              <line x1="152" y1="19" x2="160" y2="19" stroke="#b8693a" stroke-width="2"/>
+              <rect x="160" y="10" width="48" height="18" fill="#b8693a"/>
+              <text x="184" y="23" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800" font-family="JetBrains Mono,monospace">HEAD</text>
+              <line x1="128" y1="28" x2="128" y2="40" stroke="#141413" stroke-width="1.5"/>
+
+              <!-- feature -->
+              <rect x="246" y="74" width="60" height="18" fill="#f1f0ec" stroke="#141413" stroke-width="1.5"/>
+              <text x="276" y="87" text-anchor="middle" fill="#141413" font-size="10.5" font-weight="700" font-family="JetBrains Mono,monospace">feature</text>
+              <line x1="276" y1="92" x2="276" y2="104" stroke="#141413" stroke-width="1.5"/>
+
+              <!-- Commit -->
+              <rect x="24" y="40" width="28" height="28" fill="#fff" stroke="#141413" stroke-width="2"/>
+              <text x="38" y="58" text-anchor="middle" fill="#141413" font-size="11" font-weight="800">C1</text>
+              <text x="38" y="81" text-anchor="middle" fill="#57564f" font-size="9">init</text>
+
+              <rect x="114" y="40" width="28" height="28" fill="#fdf6f1" stroke="#b8693a" stroke-width="2.5"/>
+              <text x="128" y="58" text-anchor="middle" fill="#141413" font-size="11" font-weight="800">C2</text>
+              <text x="104" y="81" text-anchor="middle" fill="#57564f" font-size="9">menu base</text>
+
+              <rect x="184" y="104" width="28" height="28" fill="#fff" stroke="#141413" stroke-width="2"/>
+              <text x="198" y="122" text-anchor="middle" fill="#141413" font-size="11" font-weight="800">C3</text>
+              <text x="198" y="146" text-anchor="middle" fill="#57564f" font-size="9">dolci</text>
+
+              <rect x="262" y="104" width="28" height="28" fill="#fff" stroke="#141413" stroke-width="2"/>
+              <text x="276" y="122" text-anchor="middle" fill="#141413" font-size="11" font-weight="800">C4</text>
+              <text x="276" y="146" text-anchor="middle" fill="#57564f" font-size="9">prezzi</text>
+            </svg>
+
+            <div class="tab-note">
+              <b>Stato attuale:</b> sei su <b>main</b> (partenza era <i>feature</i>). Unisci ora i commit <b>C3–C4</b> in <b>main</b>.
+            </div>
+            <div class="graph-legend">
+              <span>□ Commit</span>
+              <span>■ Branch</span>
+              <span style="color:var(--accent-text);font-weight:700">■ HEAD</span>
+              <span>└ Genitore</span>
+            </div>
+          </div>
+
+          <div class="spacer"></div>
+        </div>
+
+        <div class="cli-dock">
+          <div class="hist">
+            <div class="cmd">$ git switch main</div>
+            <div class="res">→ Ora sei su main</div>
+          </div>
+          <div class="prompt-row">
+            <span class="prompt-sig">$</span>
+            <span class="prompt-text">git mer<span class="cursor"></span></span>
+            <span class="prompt-go">Invio</span>
+          </div>
+          <div class="chips-bar">
+            <span class="cmd-chip match">merge</span>
+            <span class="cmd-chip">feature</span>
+            <span class="cmd-chip">main</span>
+          </div>
+          <div class="kbd">
+            <div class="kbd-row"><span class="key">q</span><span class="key">w</span><span class="key">e</span><span class="key">r</span><span class="key">t</span><span class="key">y</span><span class="key">u</span><span class="key">i</span><span class="key">o</span><span class="key">p</span></div>
+            <div class="kbd-row"><span class="key">a</span><span class="key">s</span><span class="key">d</span><span class="key">f</span><span class="key">g</span><span class="key">h</span><span class="key">j</span><span class="key">k</span><span class="key">l</span></div>
+            <div class="kbd-row"><span class="key fn">123</span><span class="key sp">spazio</span><span class="key fn">⌫</span><span class="key ret">invio</span></div>
+          </div>
+        </div>
+      </div>
+      <h3>2B · Tre linguette (Grafo | Condizioni | Esempio)</h3>
+      <p class="note pro"><b>Pro:</b> area unica molto ampia per il grafo (con messaggi dei commit) e spazio pulito per l'esempio.</p>
+      <p class="note pro"><b>Pro:</b> interfaccia uniforme fra livelli semplici e livelli con molte condizioni o grafi complessi.</p>
+      <p class="note con"><b>Contro:</b> il testo esatto della condizione mancante è nascosto finché non tocchi «Condizioni».</p>
+      <p class="note con"><b>Contro:</b> dopo un comando devi cambiare linguetta per verificare quali spunte si sono accese.</p>
+    </div>
+
+    <!-- VARIANTE 2C -->
+    <div class="card">
+      <div class="ph">
+        <div class="hdr">
+          <span class="brand">quaestio</span>
+          <span class="mut">Git · Stage 2 · 3/5</span>
+        </div>
+        <div class="body" style="padding-bottom:0">
+          <div class="tt-row">
+            <div class="tt">Unisci feature in main</div>
+            <span class="link-es">Esempio</span>
+          </div>
+
+          <div class="cond-strip">
+            <div class="dots">
+              <span class="dot-pill ok">✓ su main</span>
+              <span class="dot-pill ok">✓ pulito</span>
+              <span class="dot-pill">○ C3–C4 in main</span>
+            </div>
+          </div>
+
+          <div class="graph-box">
+            <svg viewBox="0 0 334 118" width="334" height="118">
+              <g stroke="#141413" stroke-width="2" fill="none">
+                <line x1="56" y1="42" x2="118" y2="42"/>
+                <path d="M132,56 L132,96 L192,96"/>
+                <line x1="220" y1="96" x2="272" y2="96"/>
+              </g>
+              <rect x="108" y="4" width="48" height="17" fill="#141413"/>
+              <text x="132" y="16" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="JetBrains Mono,monospace">main</text>
+              <line x1="156" y1="12" x2="164" y2="12" stroke="#b8693a" stroke-width="2"/>
+              <rect x="164" y="4" width="46" height="17" fill="#b8693a"/>
+              <text x="187" y="16" text-anchor="middle" fill="#fff" font-size="10" font-weight="800" font-family="JetBrains Mono,monospace">HEAD</text>
+              <line x1="132" y1="21" x2="132" y2="28" stroke="#141413" stroke-width="1.5"/>
+
+              <rect x="256" y="58" width="60" height="17" fill="#f1f0ec" stroke="#141413" stroke-width="1.5"/>
+              <text x="286" y="70" text-anchor="middle" fill="#141413" font-size="10" font-weight="700" font-family="JetBrains Mono,monospace">feature</text>
+              <line x1="286" y1="75" x2="286" y2="82" stroke="#141413" stroke-width="1.5"/>
+
+              <rect x="28" y="28" width="28" height="28" fill="#fff" stroke="#141413" stroke-width="2"/>
+              <text x="42" y="46" text-anchor="middle" fill="#141413" font-size="11" font-weight="800">C1</text>
+
+              <rect x="118" y="28" width="28" height="28" fill="#fdf6f1" stroke="#b8693a" stroke-width="2.5"/>
+              <text x="132" y="46" text-anchor="middle" fill="#141413" font-size="11" font-weight="800">C2</text>
+
+              <rect x="192" y="82" width="28" height="28" fill="#fff" stroke="#141413" stroke-width="2"/>
+              <text x="206" y="100" text-anchor="middle" fill="#141413" font-size="11" font-weight="800">C3</text>
+
+              <rect x="272" y="82" width="28" height="28" fill="#fff" stroke="#141413" stroke-width="2"/>
+              <text x="286" y="100" text-anchor="middle" fill="#141413" font-size="11" font-weight="800">C4</text>
+            </svg>
+          </div>
+
+          <div class="zones-bar">
+            <div class="zone-cell">
+              <div class="zone-name">Working dir</div>
+              <div class="zone-val">pulita (0)</div>
+            </div>
+            <div class="zone-cell">
+              <div class="zone-name">Staging</div>
+              <div class="zone-val">vuoto (0)</div>
+            </div>
+            <div class="zone-cell on">
+              <div class="zone-name">Repository</div>
+              <div class="zone-val">main · C2</div>
+            </div>
+          </div>
+
+          <div class="spacer"></div>
+        </div>
+
+        <div class="cli-dock">
+          <div class="hist">
+            <div class="cmd">$ git switch main</div>
+            <div class="res">→ Ora sei su main (era su feature)</div>
+          </div>
+          <div class="prompt-row">
+            <span class="prompt-sig">$</span>
+            <span class="prompt-text">git mer<span class="cursor"></span></span>
+            <span class="prompt-go">Invio</span>
+          </div>
+          <div class="chips-bar">
+            <span class="cmd-chip match">merge</span>
+            <span class="cmd-chip">feature</span>
+            <span class="cmd-chip">main</span>
+          </div>
+          <div class="kbd">
+            <div class="kbd-row"><span class="key">q</span><span class="key">w</span><span class="key">e</span><span class="key">r</span><span class="key">t</span><span class="key">y</span><span class="key">u</span><span class="key">i</span><span class="key">o</span><span class="key">p</span></div>
+            <div class="kbd-row"><span class="key">a</span><span class="key">s</span><span class="key">d</span><span class="key">f</span><span class="key">g</span><span class="key">h</span><span class="key">j</span><span class="key">k</span><span class="key">l</span></div>
+            <div class="kbd-row"><span class="key fn">123</span><span class="key sp">spazio</span><span class="key fn">⌫</span><span class="key ret">invio</span></div>
+          </div>
+        </div>
+      </div>
+      <h3>2C · Striscia condizioni + barra delle tre zone</h3>
+      <p class="note pro"><b>Pro:</b> mostra sempre anche working directory, staging e repository (ottimo per Stage 1 e conflitti).</p>
+      <p class="note pro"><b>Pro:</b> tutte le spunte di progresso restano visibili in una riga sola senza toccare nulla.</p>
+      <p class="note con"><b>Contro:</b> etichette di condizione molto sintetiche, meno adatte a requisiti articolati.</p>
+      <p class="note con"><b>Contro:</b> densità visiva alta nello schermo superiore: molte informazioni insieme prima della tastiera.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- =====================================================================
+     SEZIONE 3 · CONFLITTO DI MERGE
+     ===================================================================== -->
+<section class="sec">
+  <h2>3 · Conflitto di merge</h2>
+  <p class="sub">Dopo <code>git merge feature</code> con conflitto su <code>menu.txt</code>: pannello con le due versioni affiancate (<i>la tua</i> su <code>main</code> e <i>quella di feature</i>), i tre bottoni di risoluzione e il promemoria dei comandi successivi.</p>
+
+  <div class="cards">
+    <div class="card">
+      <div class="ph">
+        <div class="hdr">
+          <span class="brand">quaestio</span>
+          <span class="mut">Git · Stage 2 · 4/5</span>
+        </div>
+        <div class="body" style="padding-bottom:0">
+          <div class="tt">Risolvi il conflitto di merge</div>
+
+          <!-- Mini grafo merge in sospeso -->
+          <div class="graph-box" style="padding:4px">
+            <svg viewBox="0 0 334 58" width="334" height="58">
+              <g stroke="#141413" stroke-width="1.8" fill="none">
+                <line x1="36" y1="22" x2="78" y2="22"/>
+                <path d="M90,32 L90,46 L136,46"/>
+                <line x1="158" y1="46" x2="196" y2="46"/>
+              </g>
+              <g stroke="#b53d2e" stroke-width="1.8" stroke-dasharray="3 2" fill="none">
+                <line x1="102" y1="22" x2="262" y2="22"/>
+                <path d="M218,46 L274,46 L274,34"/>
+              </g>
+              <!-- Badge branch -->
+              <rect x="74" y="1" width="32" height="12" fill="#141413"/>
+              <text x="90" y="10" text-anchor="middle" fill="#fff" font-size="8" font-weight="700" font-family="JetBrains Mono,monospace">main</text>
+              <rect x="109" y="1" width="30" height="12" fill="#b8693a"/>
+              <text x="124" y="10" text-anchor="middle" fill="#fff" font-size="8" font-weight="800" font-family="JetBrains Mono,monospace">HEAD</text>
+              <rect x="184" y="21" width="44" height="12" fill="#f1f0ec" stroke="#141413" stroke-width="1.2"/>
+              <text x="206" y="30" text-anchor="middle" fill="#141413" font-size="8" font-weight="700" font-family="JetBrains Mono,monospace">feature</text>
+
+              <!-- Nodi -->
+              <rect x="14" y="12" width="22" height="20" fill="#fff" stroke="#141413" stroke-width="1.8"/>
+              <text x="25" y="26" text-anchor="middle" fill="#141413" font-size="9.5" font-weight="800">C1</text>
+
+              <rect x="78" y="12" width="22" height="20" fill="#fdf6f1" stroke="#b8693a" stroke-width="2"/>
+              <text x="89" y="26" text-anchor="middle" fill="#141413" font-size="9.5" font-weight="800">C2</text>
+
+              <rect x="136" y="36" width="22" height="20" fill="#fff" stroke="#141413" stroke-width="1.8"/>
+              <text x="147" y="50" text-anchor="middle" fill="#141413" font-size="9.5" font-weight="800">C3</text>
+
+              <rect x="196" y="36" width="22" height="20" fill="#fff" stroke="#141413" stroke-width="1.8"/>
+              <text x="207" y="50" text-anchor="middle" fill="#141413" font-size="9.5" font-weight="800">C4</text>
+
+              <rect x="262" y="11" width="24" height="22" fill="#fdf1ef" stroke="#b53d2e" stroke-width="2" stroke-dasharray="3 2"/>
+              <text x="274" y="26" text-anchor="middle" fill="#b53d2e" font-size="11" font-weight="800">!</text>
+              <text x="307" y="25" text-anchor="middle" fill="#b53d2e" font-size="8.5" font-weight="700">merge</text>
+            </svg>
+          </div>
+
+          <div class="conflict-banner">
+            <span>Conflitto su 1 file · merge in sospeso</span>
+            <span>menu.txt</span>
+          </div>
+
+          <div class="conflict-box">
+            <div class="file-hdr">
+              <span>menu.txt</span>
+              <span class="ctag">CONFLITTO</span>
+            </div>
+            <div class="code-ctx">1 &nbsp;Titolo: Menu del giorno</div>
+            <div class="diff-cols">
+              <div class="diff-col mine">
+                <div class="diff-col-hdr">La tua (main)</div>
+                <div class="diff-lines">
+                  <span class="same">2 Primo: Pasta</span>
+                  <span class="chg-mine">3 Prezzo: 12 €</span>
+                  <span class="chg-mine">4 Dolce: Tiramisù</span>
+                </div>
+              </div>
+              <div class="diff-col theirs">
+                <div class="diff-col-hdr">Quella di feature</div>
+                <div class="diff-lines">
+                  <span class="same">2 Primo: Pasta</span>
+                  <span class="chg-theirs">3 Prezzo: 14 €</span>
+                  <span class="chg-theirs">4 Dolce: Panna cotta</span>
+                </div>
+              </div>
+            </div>
+            <div class="code-ctx bot">5 &nbsp;Coperto: incluso</div>
+
+            <div class="resolve-btns">
+              <div class="res-btn">Tieni la mia</div>
+              <div class="res-btn">Tieni la loro</div>
+              <div class="res-btn pri">Unisci entrambe</div>
+            </div>
+          </div>
+
+          <div class="next-steps">
+            <b>Passi successivi</b> — poi: <code>git add menu.txt</code> e <code>git commit</code>
+          </div>
+
+          <div class="spacer"></div>
+        </div>
+
+        <div class="cli-dock">
+          <div class="hist">
+            <div class="cmd">$ git merge feature</div>
+            <div class="res err">! CONFLITTO (contenuto) in menu.txt</div>
+          </div>
+          <div class="prompt-row">
+            <span class="prompt-sig">$</span>
+            <span class="prompt-text">git <span class="cursor"></span></span>
+            <span class="prompt-go">Invio</span>
+          </div>
+          <div class="chips-bar">
+            <span class="cmd-chip">add</span>
+            <span class="cmd-chip">menu.txt</span>
+            <span class="cmd-chip">commit</span>
+            <span class="cmd-chip">--abort</span>
+          </div>
+        </div>
+      </div>
+      <h3>3 · Pannello di conflitto affiancato su menu.txt</h3>
+      <p class="note">Le due versioni in conflitto restano leggibili fianco a fianco nei 360 px; scegliendo uno dei tre bottoni il file si aggiorna in working directory e i chip sotto aiutano a chiudere il merge.</p>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
