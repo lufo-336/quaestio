@@ -1,0 +1,38 @@
+{
+  "titolo": "Field service intervention summary",
+  "requisito": "Parses an array of service interventions in the format \"tecnico;inizio;fine;tariffaOraria\" (ISO dates yyyy-MM-ddTHH:mm, ignoring null or empty lines). Returns \"non valido\" if righe is null or empty or soglia <= 0; throws FormatException if fields or rate are invalid, and ArgumentException if fine <= inizio or tariffaOraria < 0. Filters by technician (case-insensitive, or all if empty) and returns count, total minutes, interventions of at least soglia minutes, and pay rounded to 2 decimals.",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Check the guard at the start of the foreach loop over the lines.",
+          "spiegazione": "Checking only raw == \"\" lets null and whitespace-only elements through, causing NullReferenceException on raw.Trim() on the next line."
+        },
+        {
+          "indizio": "Look at which TimeSpan property is read for the duration in minutes.",
+          "spiegazione": "TimeSpan.Minutes returns only the remaining minutes (0..59) excluding full hours, instead of TotalMinutes (e.g. 1h30m becomes 30 instead of 90)."
+        },
+        {
+          "indizio": "Look at the types in the expression accumulating hourly pay.",
+          "spiegazione": "min, tariffa, and 60 are all int, so min * tariffa / 60 truncates the fractional part before adding (e.g. 22.5 becomes 22)."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Check the condition validating the time range and hourly rate.",
+          "spiegazione": "Using && instead of || throws ArgumentException only when both values are invalid, letting negative rates or fine <= inizio pass."
+        },
+        {
+          "indizio": "Look at the types in the compensation product before division.",
+          "spiegazione": "min * tariffa is multiplied as int before dividing by 60.0: for very long intervals or high rates the product overflows into negative values."
+        },
+        {
+          "indizio": "Look at the comparison mode configured for the technician filter.",
+          "spiegazione": "StringComparison.Ordinal makes the technician filter case-sensitive, skipping e.g. \"Luca\" when the filter is \"luca\"."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "titolo": "Stack-based contiguous block allocator",
+  "requisito": "Simulates a pool of cap contiguous blocks (1..16) processing n commands: 'A <id> <k>' allocates the first free contiguous span of k blocks for id (incrementing ok on success, fall if invalid or out of space); 'L <id>' frees all blocks of id (incrementing fall if id is missing or invalid). Returns 'non valido' if cmd is null, n <= 0, or cap is not in 1..16; otherwise returns occ/cap, ok, and failures.",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Look at how much occ is incremented after a successful allocation.",
+          "spiegazione": "Adding 1 instead of k counts the number of successful allocations rather than total occupied blocks, even driving occ negative when blocks are freed."
+        },
+        {
+          "indizio": "Check the upper bound of the loop searching for k contiguous free blocks.",
+          "spiegazione": "Using p < cap - k instead of p <= cap - k excludes the last valid starting slot in the pool, causing allocations that fit exactly at the end to fail."
+        },
+        {
+          "indizio": "Look at how fall is updated at the end of the free case L.",
+          "spiegazione": "if (trov) fall++ increments failures precisely when the release finds and frees the id, while ignoring attempts on missing ids."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Look at the initial validation checks on the function parameters.",
+          "spiegazione": "The !cmd guard is missing: passing nullptr with n > 0 causes a null dereference (!SIGSEGV) on cmd[0]."
+        },
+        {
+          "indizio": "Check the index used on pool inside the inner loop that checks the k free blocks.",
+          "spiegazione": "Checking pool[p] instead of pool[p + b] inspects only the first block k times: if it is free, the allocation overwrites already occupied blocks in the next k - 1 slots."
+        },
+        {
+          "indizio": "Look at the initial validation of command line s before the switch.",
+          "spiegazione": "Omitting s[1] != ' ' accepts commands with multi-letter verbs (such as 'AX 1 2'), treating them as command 'A'."
+        }
+      ]
+    }
+  }
+}

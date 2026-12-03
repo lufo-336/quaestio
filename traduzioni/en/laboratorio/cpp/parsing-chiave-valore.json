@@ -1,0 +1,22 @@
+{
+  "titolo": "Parsing a key=value line",
+  "requisito": "Given a line in 'key=value' format (key up to 31 characters, non-negative integer value) and a non-empty key to look up, returns the integer value if the key matches and the value is valid; otherwise returns predef.",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Look at how the key names are compared.",
+          "spiegazione": "nome != chiave compares the memory addresses of the two pointers instead of the C-string text: since the local buffer nome sits at a different address than chiave, the check is always true and always returns predef."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Look at the initial guard on the function parameters.",
+          "spiegazione": "The check chiave[0] == '\\0' is missing: with an empty target key and a line like '=90', the extracted nome before '=' is \"\", strcmp(\"\", \"\") evaluates to 0, and the function returns 90 instead of predef."
+        }
+      ]
+    }
+  }
+}

@@ -133,6 +133,57 @@ public class MotoreLaboratorioTests
     }
 
     [Fact]
+    public void Motore_Cpp_ScriveSchedaCompilata()
+    {
+        // xUnit 2.9.3 non ha Assert.Skip: senza g++ il test esce subito (passa senza verificare nulla).
+        try
+        {
+            var psiGpp = new ProcessStartInfo("g++", "--version")
+            {
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false,
+            };
+            using var gpp = Process.Start(psiGpp);
+            if (gpp == null) return;
+            gpp.StandardOutput.ReadToEnd();
+            gpp.StandardError.ReadToEnd();
+            gpp.WaitForExit();
+            if (gpp.ExitCode != 0) return; // es. lo shim di macOS senza strumenti di Xcode
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            return;
+        }
+
+        string tempDir = Path.Combine(Path.GetTempPath(), $"quaestio-motore-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempDir);
+        try
+        {
+            string sorgente = Path.Combine(
+                LaboratorioCoerenzaTests.Radice(), "wsa.quiz.core.tests", "Dati", "SchedeCpp", "somma-positivi.json");
+            string bozza = Path.Combine(tempDir, "bozza.json");
+            File.Copy(sorgente, bozza);
+
+            var (exit, output) = LanciaMotoreIn(tempDir, "bozza.json", "cpp", "--write");
+            Assert.True(exit == 0, output);
+
+            string destinazione = Path.Combine(tempDir, "somma-positivi.json");
+            Assert.True(File.Exists(destinazione), output);
+
+            var scritta = JsonSerializer.Deserialize<SchedaLab>(File.ReadAllText(destinazione), StorageService.OpzioniLettura)
+                ?? throw new InvalidOperationException("Impossibile leggere la scheda scritta");
+            Assert.Equal("cpp", scritta.Linguaggio);
+            Assert.Contains(scritta.Varianti, v => v.Output.Contains("!out_of_range"));
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir))
+                Directory.Delete(tempDir, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Motore_FuoriRepo_NonSovrascriveLaBozza()
     {
         string tempDir = Path.Combine(Path.GetTempPath(), $"quaestio-motore-{Guid.NewGuid():N}");

@@ -1,0 +1,248 @@
+{
+  "id": "prenotazione-sale",
+  "titolo": "Gestore prenotazione sale",
+  "livello": "alta",
+  "requisito": "Classe GestoreSale inizializzata con un dizionario sale->capienza (ignora chiavi None/vuote e capienze <= 0, normalizzando i nomi in maiuscolo). prenota(sala, ora, posti) solleva ValueError se sala è None/vuota, ora fuori [8, 18] o posti <= 0; restituisce False se la sala non esiste, non ha abbastanza posti o l'ora è già occupata, altrimenti salva e restituisce True. annulla(sala, ora) rimuove la prenotazione (False se assente o sala None/vuota). riepilogo() restituisce numero prenotazioni, posti totali e media posti (1 decimale).",
+  "chiamata": "g = GestoreSale({\"a1\": 6, \"b2\": 10})\nprint(g.prenota(\" A1 \", 10, 4), g.prenota(\"b2\", 12, 5))\nprint(g.riepilogo())\nprint(g.prenota(\"B2\", 8, 10))",
+  "codiceSano": [
+    "class GestoreSale:",
+    "    def __init__(self, capienze):",
+    "        self.capienze = {}",
+    "        self.prenotate = {}",
+    "        if capienze is None:",
+    "            return",
+    "        for k, v in capienze.items():",
+    "            if k is not None and k.strip() and v > 0:",
+    "                self.capienze[k.strip().upper()] = v",
+    "",
+    "    def prenota(self, sala, ora, posti):",
+    "        if sala is None or not sala.strip():",
+    "            raise ValueError(\"Sala non valida\")",
+    "        if ora < 8 or ora > 18 or posti <= 0:",
+    "            raise ValueError(\"Parametri non validi\")",
+    "        cod = sala.strip().upper()",
+    "        if cod not in self.capienze:",
+    "            return False",
+    "        if posti > self.capienze[cod]:",
+    "            return False",
+    "        if (cod, ora) in self.prenotate:",
+    "            return False",
+    "        self.prenotate[(cod, ora)] = posti",
+    "        return True",
+    "",
+    "    def annulla(self, sala, ora):",
+    "        if sala is None or not sala.strip():",
+    "            return False",
+    "        cod = sala.strip().upper()",
+    "        if (cod, ora) in self.prenotate:",
+    "            del self.prenotate[(cod, ora)]",
+    "            return True",
+    "        return False",
+    "",
+    "    def riepilogo(self):",
+    "        n = len(self.prenotate)",
+    "        tot = sum(self.prenotate.values())",
+    "        if n == 0:",
+    "            media = 0.0",
+    "        else:",
+    "            media = round(tot / n, 1)",
+    "        return f\"pren={n}; posti={tot}; med={media}\""
+  ],
+  "varianti": [
+    {
+      "id": "v1",
+      "righe": [
+        "class GestoreSale:",
+        "    def __init__(self, capienze):",
+        "        self.capienze = {}",
+        "        self.prenotate = {}",
+        "        if capienze is None:",
+        "            return",
+        "        for k, v in capienze.items():",
+        "            if k is not None and k.strip() and v > 0:",
+        "                self.capienze[k.strip().upper()] = v",
+        "",
+        "    def prenota(self, sala, ora, posti):",
+        "        if sala is None or not sala.strip():",
+        "            raise ValueError(\"Sala non valida\")",
+        "        if ora < 8 or ora > 18 or posti <= 0:",
+        "            raise ValueError(\"Parametri non validi\")",
+        "        cod = sala.strip().upper()",
+        "        if cod not in self.capienze:",
+        "            return False",
+        "        if posti <= self.capienze[cod]:",
+        "            return False",
+        "        if (cod, ora) in self.prenotate:",
+        "            return False",
+        "        self.prenotate[(cod, ora)] = posti",
+        "        return True",
+        "",
+        "    def annulla(self, sala, ora):",
+        "        if not sala.strip():",
+        "            return False",
+        "        cod = sala.strip().upper()",
+        "        if (cod, ora) in self.prenotate:",
+        "            del self.prenotate[(cod, ora)]",
+        "            return True",
+        "        return False",
+        "",
+        "    def riepilogo(self):",
+        "        n = len(self.prenotate)",
+        "        tot = sum(self.prenotate.values())",
+        "        if n == 0:",
+        "            media = 0.0",
+        "        else:",
+        "            media = round(tot / n, 1)",
+        "        return f\"pren={n}; posti={tot}; med={media}\""
+      ],
+      "output": [
+        "False False",
+        "pren=0; posti=0; med=0.0",
+        "False"
+      ],
+      "esche": [
+        "True False",
+        "True True",
+        "pren=2; posti=9; med=4.5",
+        "True"
+      ],
+      "difetti": [
+        {
+          "riga": 19,
+          "tipo": "CondizioneInvertita",
+          "indizio": "Controlla il confronto fra posti richiesti e capienza in prenota.",
+          "spiegazione": "La condizione posti <= self.capienze[cod] rifiuta tutte le prenotazioni compatibili con la sala e accetta proprio quelle che ne superano la capienza."
+        },
+        {
+          "riga": 27,
+          "tipo": "NullVuoto",
+          "indizio": "Guarda la guardia iniziale sul nome della sala in annulla.",
+          "spiegazione": "Chiamare sala.strip() senza verificare prima sala is None solleva AttributeError appena si passa None ad annulla."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "g = GestoreSale({\"A1\": 6})\nprint(g.prenota(\"A1\", 10, 4))",
+          "atteso": "True",
+          "effettivo": "False"
+        },
+        {
+          "chiamata": "g = GestoreSale({\"A1\": 6})\nprint(g.annulla(None, 10))",
+          "atteso": "False",
+          "effettivo": "!AttributeError"
+        },
+        {
+          "chiamata": "g = GestoreSale({\"A1\": 6})\ng.prenota(\"A1\", 10, 7)\ng.prenota(\"A1\", 11, 8)\nprint(g.riepilogo())",
+          "atteso": "pren=0; posti=0; med=0.0",
+          "effettivo": "pren=2; posti=15; med=7.5"
+        },
+        {
+          "chiamata": "g = GestoreSale({\"A1\": 6})\nprint(g.prenota(\"Z9\", 10, 4), g.riepilogo())",
+          "atteso": "False pren=0; posti=0; med=0.0",
+          "effettivo": "False pren=0; posti=0; med=0.0"
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "righe": [
+        "class GestoreSale:",
+        "    def __init__(self, capienze):",
+        "        self.capienze = {}",
+        "        self.prenotate = {}",
+        "        if capienze is None:",
+        "            return",
+        "        for k, v in capienze.items():",
+        "            if k is not None and k.strip() and v > 0:",
+        "                self.capienze[k.strip().upper()] = v",
+        "",
+        "    def prenota(self, sala, ora, posti):",
+        "        if sala is None or not sala.strip():",
+        "            raise ValueError(\"Sala non valida\")",
+        "        if ora <= 8 or ora >= 18 or posti <= 0:",
+        "            raise ValueError(\"Parametri non validi\")",
+        "        cod = sala.strip()",
+        "        if cod not in self.capienze:",
+        "            return False",
+        "        if posti > self.capienze[cod]:",
+        "            return False",
+        "        if (cod, ora) in self.prenotate:",
+        "            return False",
+        "        self.prenotate[(cod, ora)] = posti",
+        "        return True",
+        "",
+        "    def annulla(self, sala, ora):",
+        "        if sala is None or not sala.strip():",
+        "            return False",
+        "        cod = sala.strip().upper()",
+        "        if (cod, ora) in self.prenotate:",
+        "            del self.prenotate[(cod, ora)]",
+        "            return True",
+        "        return False",
+        "",
+        "    def riepilogo(self):",
+        "        n = len(self.prenotate)",
+        "        tot = sum(self.prenotate.values())",
+        "        if n == 0:",
+        "            media = 0.0",
+        "        else:",
+        "            media = round(tot / len(self.capienze), 1)",
+        "        return f\"pren={n}; posti={tot}; med={media}\""
+      ],
+      "output": [
+        "True False",
+        "pren=1; posti=4; med=2.0",
+        "!ValueError"
+      ],
+      "esche": [
+        "True True",
+        "pren=2; posti=9; med=4.5",
+        "pren=1; posti=4; med=4.0",
+        "True"
+      ],
+      "difetti": [
+        {
+          "riga": 16,
+          "tipo": "ConfrontoStringhe",
+          "indizio": "Guarda come viene normalizzato il nome della sala in prenota.",
+          "spiegazione": "Senza .upper(), sala.strip() mantiene le minuscole e non trova le chiavi normalizzate in maiuscolo dentro self.capienze."
+        },
+        {
+          "riga": 14,
+          "tipo": "Confine",
+          "indizio": "Controlla i limiti dell'intervallo orario ammesso in prenota.",
+          "spiegazione": "Usare ora <= 8 or ora >= 18 esclude le ore estreme 8 e 18, che secondo il requisito fanno parte dell'intervallo valido."
+        },
+        {
+          "riga": 41,
+          "tipo": "OperandoSbagliato",
+          "indizio": "Osserva il denominatore della media in riepilogo.",
+          "spiegazione": "La media divide per len(self.capienze) (numero totale di sale) invece che per n (numero di prenotazioni effettive)."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "g = GestoreSale({\"a1\": 6})\nprint(g.prenota(\"a1\", 10, 4))",
+          "atteso": "True",
+          "effettivo": "False"
+        },
+        {
+          "chiamata": "g = GestoreSale({\"A1\": 6})\nprint(g.prenota(\"A1\", 8, 4))",
+          "atteso": "True",
+          "effettivo": "!ValueError"
+        },
+        {
+          "chiamata": "g = GestoreSale({\"A1\": 6, \"B2\": 8})\ng.prenota(\"A1\", 10, 3)\nprint(g.riepilogo())",
+          "atteso": "pren=1; posti=3; med=3.0",
+          "effettivo": "pren=1; posti=3; med=1.5"
+        },
+        {
+          "chiamata": "g = GestoreSale({\"A1\": 6})\nprint(g.prenota(\"A1\", 10, 4), g.riepilogo())",
+          "atteso": "True pren=1; posti=4; med=4.0",
+          "effettivo": "True pren=1; posti=4; med=4.0"
+        }
+      ]
+    }
+  ],
+  "linguaggio": "py"
+}

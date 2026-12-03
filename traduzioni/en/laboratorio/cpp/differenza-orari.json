@@ -1,0 +1,22 @@
+{
+  "titolo": "Duration in hours between two times",
+  "requisito": "Given two times in 'HH:MM' format (hours 00-23, minutes 00-59), returns the duration in decimal hours from start to end (equal times return 0; if end is strictly earlier than start, wraps past midnight). Returns -1 if at least one time is invalid.",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Look at the final calculation that converts minutes into hours.",
+          "spiegazione": "m2 - m1 and 60 are both int, so the division truncates the fractional part before converting to double: 90 minutes between 09:00 and 10:30 becomes 1 instead of 1.5."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Look at the condition that handles wrapping past midnight.",
+          "spiegazione": "With <=, the case m2 == m1 is treated as wrapping past midnight: two equal times (e.g. \"10:00\" and \"10:00\") return 24 instead of 0."
+        }
+      ]
+    }
+  }
+}

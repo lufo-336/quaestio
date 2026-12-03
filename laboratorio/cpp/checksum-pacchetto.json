@@ -1,0 +1,163 @@
+{
+  "id": "checksum-pacchetto",
+  "titolo": "Somma di controllo di un pacchetto",
+  "livello": "media",
+  "requisito": "Calcola un checksum a 16 bit su n byte: se salta_zeri è vero ignora i byte 0; a ogni byte non ignorato ruota l'accumulatore di 1 bit a sinistra su 16 bit, poi somma il byte se il suo indice i nell'array è pari o fa XOR se i è dispari (anche quando salta_zeri salta un byte). Termina con XOR con n (0 se dati è nullo o n <= 0).",
+  "chiamata": "unsigned char p1[] = {200, 0, 100};\nprintf(\"%u\\n\", checksum_pacchetto(p1, 3, true));\nunsigned char p2[] = {10, 0, 20};\nprintf(\"%u\\n\", checksum_pacchetto(p2, 3, false));\nunsigned char p3[] = {10, 20, 30};\nprintf(\"%u\\n\", checksum_pacchetto(p3, 3, true));",
+  "codiceSano": [
+    "unsigned checksum_pacchetto(const unsigned char* dati,",
+    "                            int n, bool salta_zeri) {",
+    "    if (!dati || n <= 0)",
+    "        return 0;",
+    "    uint16_t acc = 0;",
+    "    for (int i = 0; i < n; i++) {",
+    "        unsigned char b = dati[i];",
+    "        if (salta_zeri && b == 0)",
+    "            continue;",
+    "        acc = (uint16_t)((acc << 1) | (acc >> 15));",
+    "        if (i % 2 == 0)",
+    "            acc = (uint16_t)(acc + b);",
+    "        else",
+    "            acc = (uint16_t)(acc ^ b);",
+    "    }",
+    "    return acc ^ (unsigned)n;",
+    "}"
+  ],
+  "varianti": [
+    {
+      "id": "v1",
+      "righe": [
+        "unsigned checksum_pacchetto(const unsigned char* dati,",
+        "                            int n, bool salta_zeri) {",
+        "    if (!dati || n <= 0)",
+        "        return 0;",
+        "    uint16_t acc = 0;",
+        "    for (int i = 0; i < n; i++) {",
+        "        unsigned char b = dati[i];",
+        "        if (salta_zeri && b == 0)",
+        "            continue;",
+        "        acc = (uint16_t)((acc << 1) | (acc >> 8));",
+        "        if (i % 2 == 0)",
+        "            acc = (uint16_t)(acc + b);",
+        "        else",
+        "            acc = (uint16_t)(acc ^ b);",
+        "    }",
+        "    return acc ^ (unsigned)n;",
+        "}"
+      ],
+      "output": [
+        "503",
+        "63",
+        "29"
+      ],
+      "esche": [
+        "247",
+        "511",
+        "43"
+      ],
+      "difetti": [
+        {
+          "riga": 10,
+          "tipo": "OperandoSbagliato",
+          "indizio": "Guarda la rotazione a sinistra di 1 bit su 16 bit di acc.",
+          "spiegazione": "acc >> 8 recupera gli 8 bit alti invece del solo bit 15: appena acc raggiunge 256, i bit alti vengono reinseriti in basso e alterano il risultato (con {150, 200, 10} dà 976 invece di 977).",
+          "correzione": "        acc = (uint16_t)((acc << 1) | (acc >> 15));",
+          "trappole": [
+            "        acc = (uint16_t)((acc << 1) | (acc >> 7));",
+            "        acc = (uint16_t)((acc >> 1) | (acc << 15));"
+          ]
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "unsigned char a[] = {150, 200, 10};\nprintf(\"%u\\n\", checksum_pacchetto(a, 3, false));",
+          "atteso": "977",
+          "effettivo": "976"
+        },
+        {
+          "chiamata": "unsigned char b[] = {255, 0, 255, 1};\nprintf(\"%u\\n\", checksum_pacchetto(b, 4, false));",
+          "atteso": "2547",
+          "effettivo": "2553"
+        },
+        {
+          "chiamata": "unsigned char c[] = {10, 20, 30};\nprintf(\"%u\\n\", checksum_pacchetto(c, 3, true));",
+          "atteso": "29",
+          "effettivo": "29"
+        },
+        {
+          "chiamata": "unsigned char d[] = {255};\nprintf(\"%u\\n\", checksum_pacchetto(d, 1, true));",
+          "atteso": "254",
+          "effettivo": "254"
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "righe": [
+        "unsigned checksum_pacchetto(const unsigned char* dati,",
+        "                            int n, bool salta_zeri) {",
+        "    if (!dati || n <= 0)",
+        "        return 0;",
+        "    uint16_t acc = 0;",
+        "    for (int i = 0; i < n; i++) {",
+        "        unsigned char b = dati[i];",
+        "        if (!salta_zeri && b == 0)",
+        "            continue;",
+        "        acc = (uint16_t)((acc << 1) | (acc >> 15));",
+        "        if (i % 2 == 0)",
+        "            acc = (uint16_t)(acc + b);",
+        "        else",
+        "            acc = (uint16_t)(acc ^ b);",
+        "    }",
+        "    return acc ^ (unsigned)n;",
+        "}"
+      ],
+      "output": [
+        "903",
+        "43",
+        "29"
+      ],
+      "esche": [
+        "503",
+        "63",
+        "3"
+      ],
+      "difetti": [
+        {
+          "riga": 8,
+          "tipo": "CondizioneInvertita",
+          "indizio": "Guarda la condizione che decide quando saltare un byte nullo.",
+          "spiegazione": "!salta_zeri inverte la logica del flag: gli zeri vengono saltati quando salta_zeri è falso ed elaborati quando è vero.",
+          "correzione": "        if (salta_zeri && b == 0)",
+          "trappole": [
+            "        if (salta_zeri || b == 0)",
+            "        if (salta_zeri && b != 0)"
+          ]
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "unsigned char a[] = {10, 0, 20};\nprintf(\"%u\\n\", checksum_pacchetto(a, 3, true));",
+          "atteso": "43",
+          "effettivo": "63"
+        },
+        {
+          "chiamata": "unsigned char b[] = {10, 0, 20};\nprintf(\"%u\\n\", checksum_pacchetto(b, 3, false));",
+          "atteso": "63",
+          "effettivo": "43"
+        },
+        {
+          "chiamata": "unsigned char c[] = {10, 20, 30};\nprintf(\"%u\\n\", checksum_pacchetto(c, 3, true));",
+          "atteso": "29",
+          "effettivo": "29"
+        },
+        {
+          "chiamata": "unsigned char d[] = {0, 0};\nprintf(\"%u\\n\", checksum_pacchetto(d, 0, true));",
+          "atteso": "0",
+          "effettivo": "0"
+        }
+      ]
+    }
+  ],
+  "linguaggio": "cpp"
+}

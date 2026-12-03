@@ -1,0 +1,22 @@
+{
+  "titolo": "Extracting reference code from subject",
+  "requisito": "Finds the first code enclosed in square brackets [ ] inside a message subject, trims whitespace, and converts it to uppercase. Returns \"non valido\" if the text is null or empty, brackets are missing, or the code is empty. If a non-empty list of allowed prefixes is provided, checks that the code starts with at least one of them (case-insensitive), otherwise returns \"non ammesso\".",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Look at the two arguments passed to Substring.",
+          "spiegazione": "In C#, the second argument to Substring is the length, not the end index: passing fine includes characters beyond the closing bracket or throws ArgumentOutOfRangeException."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Look at the guard at the start of the loop over allowed prefixes.",
+          "spiegazione": "Checking only p == \"\" fails to catch null (NullReferenceException on p.Trim()) as well as whitespace-only strings, which become \"\" after Trim() and make StartsWith match any code."
+        }
+      ]
+    }
+  }
+}

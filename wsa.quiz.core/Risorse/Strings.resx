@@ -451,5 +451,5 @@
   <data name="GestioneLab_Importate" xml:space="preserve"><value>Schede importate: {0}.</value></data>
   <data name="GestioneLab_ImportateEScartate" xml:space="preserve"><value>Schede importate: {0}, scartate: {1}.</value></data>
   <data name="GestioneLab_IaTitolo" xml:space="preserve"><value>Genera con l'IA</value></data>
-  <data name="GestioneLab_IaDescrizione" xml:space="preserve"><value>Il motore 'motore-laboratorio.cs' esegue il codice delle schede e ne verifica i vincoli (richiede l'SDK .NET 10, e Python 3 per le schede Python). La guida spiega come usarlo insieme a un'IA; i file JSON prodotti si importano qui sopra.</value></data>
+  <data name="GestioneLab_IaDescrizione" xml:space="preserve"><value>Il motore 'motore-laboratorio.cs' esegue il codice delle schede e ne verifica i vincoli (richiede l'SDK .NET 10, Python 3 per le schede Python e g++ per quelle C/C++). La guida spiega come usarlo insieme a un'IA; i file JSON prodotti si importano qui sopra.</value></data>
 </root>

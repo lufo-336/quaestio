@@ -1,0 +1,122 @@
+{
+  "id": "conta-parole",
+  "titolo": "Conteggio delle parole",
+  "livello": "base",
+  "requisito": "Conta le parole di una riga di testo; le parole sono separate da uno o più spazi.",
+  "chiamata": "cout << conta_parole(\"a casa blu\") << endl;",
+  "codiceSano": [
+    "// Conta le parole separate da uno o più spazi.",
+    "int conta_parole(const string& riga) {",
+    "    int parole = 0;",
+    "    bool dentro = false;",
+    "    for (size_t i = 0; i < riga.size(); i++) {",
+    "        char c = riga[i];",
+    "        if (c != ' ' && !dentro)",
+    "            parole++;",
+    "        dentro = (c != ' ');",
+    "    }",
+    "    return parole;",
+    "}"
+  ],
+  "varianti": [
+    {
+      "id": "v1",
+      "righe": [
+        "// Conta le parole separate da uno o più spazi.",
+        "int conta_parole(const string& riga) {",
+        "    int parole = 0;",
+        "    bool dentro = false;",
+        "    for (size_t i = 0; i < riga.size(); i++) {",
+        "        char c = riga[i];",
+        "        if (c != ' ' && !dentro)",
+        "            parole++;",
+        "        dentro = (c == ' ');",
+        "    }",
+        "    return parole;",
+        "}"
+      ],
+      "output": [
+        "6"
+      ],
+      "esche": [
+        "3",
+        "5"
+      ],
+      "difetti": [
+        {
+          "riga": 9,
+          "tipo": "CondizioneInvertita",
+          "indizio": "Guarda come viene aggiornata la variabile dentro a ogni carattere.",
+          "spiegazione": "dentro diventa vero sugli spazi e falso sulle lettere: è l'opposto di ciò che serve. Così quasi ogni lettera risulta l'inizio di una parola e per \"a casa blu\" il conteggio sale a 6."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "cout << conta_parole(\"uno due\") << endl;",
+          "atteso": "2",
+          "effettivo": "5"
+        },
+        {
+          "chiamata": "cout << conta_parole(\"a\") << endl;",
+          "atteso": "1",
+          "effettivo": "1"
+        },
+        {
+          "chiamata": "cout << conta_parole(\"\") << endl;",
+          "atteso": "0",
+          "effettivo": "0"
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "righe": [
+        "// Conta le parole separate da uno o più spazi.",
+        "int conta_parole(const string& riga) {",
+        "    int parole = 0;",
+        "    bool dentro = false;",
+        "    for (size_t i = 1; i < riga.size(); i++) {",
+        "        char c = riga[i];",
+        "        if (c != ' ' && !dentro)",
+        "            parole++;",
+        "        dentro = (c != ' ');",
+        "    }",
+        "    return parole;",
+        "}"
+      ],
+      "output": [
+        "2"
+      ],
+      "esche": [
+        "3",
+        "1"
+      ],
+      "difetti": [
+        {
+          "riga": 5,
+          "tipo": "Confine",
+          "indizio": "Guarda da quale posizione parte il ciclo for.",
+          "spiegazione": "Il ciclo parte da i = 1 e non esamina mai il primo carattere della riga: se la prima parola è di una sola lettera, come la 'a' di \"a casa blu\", non viene contata."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "cout << conta_parole(\"x y z\") << endl;",
+          "atteso": "3",
+          "effettivo": "2"
+        },
+        {
+          "chiamata": "cout << conta_parole(\"casa blu\") << endl;",
+          "atteso": "2",
+          "effettivo": "2"
+        },
+        {
+          "chiamata": "cout << conta_parole(\"\") << endl;",
+          "atteso": "0",
+          "effettivo": "0"
+        }
+      ]
+    }
+  ],
+  "linguaggio": "cpp"
+}

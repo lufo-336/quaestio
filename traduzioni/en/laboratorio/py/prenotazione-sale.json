@@ -1,0 +1,34 @@
+{
+  "titolo": "Meeting room booking manager",
+  "requisito": "Class GestoreSale initialized with a room->capacity dictionary (ignoring None/empty keys and capacities <= 0, normalizing names to uppercase). prenota(sala, ora, posti) raises ValueError if sala is None/empty, ora is outside [8, 18], or posti <= 0; returns False if the room does not exist, lacks capacity, or the hour is taken, otherwise stores the booking and returns True. annulla(sala, ora) removes the booking (False if missing or sala is None/empty). riepilogo() returns booking count, total seats, and average seats (1 decimal).",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Check the comparison between requested seats and room capacity in prenota.",
+          "spiegazione": "The condition posti <= self.capienze[cod] rejects all bookings that fit the room and accepts only those exceeding capacity."
+        },
+        {
+          "indizio": "Look at the initial guard on the room name in annulla.",
+          "spiegazione": "Calling sala.strip() without checking sala is None first raises AttributeError as soon as None is passed to annulla."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Look at how the room name is normalized in prenota.",
+          "spiegazione": "Without .upper(), sala.strip() preserves lowercase letters and fails to match the uppercase keys stored in self.capienze."
+        },
+        {
+          "indizio": "Check the bounds of the allowed hour range in prenota.",
+          "spiegazione": "Using ora <= 8 or ora >= 18 excludes the boundary hours 8 and 18, which according to the requirement belong to the valid range."
+        },
+        {
+          "indizio": "Look at the denominator of the average in riepilogo.",
+          "spiegazione": "The average divides by len(self.capienze) (total number of rooms) instead of n (actual number of bookings)."
+        }
+      ]
+    }
+  }
+}

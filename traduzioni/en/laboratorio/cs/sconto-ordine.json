@@ -6,7 +6,7 @@
       "difetti": [
         {
           "indizio": "Look at the expression that computes the discount amount.",
-          "spiegazione": "subtotale, percentualeSconto, and 100 are all int, so dividing by 100 truncates the fractional part of the discount before assigning to double."
+          "spiegazione": "subtotale, perc, and 100 are all int, so dividing by 100 truncates the fractional part of the discount before assigning to double."
         }
       ]
     },

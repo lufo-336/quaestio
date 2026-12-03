@@ -1,0 +1,38 @@
+{
+  "titolo": "Key-value command interpreter",
+  "requisito": "Executes a sequence of case-insensitive commands on a key-value map: 'SET <k> <v>' sets the integer value v (ignoring invalid values), 'GET <k>' counts a hit if k is present, 'DEL <k>' removes k, and 'PUL <soglia>' deletes entries with value < soglia. Returns 'vuoto' if cmd is empty, or active key count, value sum, and hit percentage (1 decimal place).",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Check the header of the range-for loop inside minuscolo.",
+          "spiegazione": "Iterating with char c instead of char& c modifies a copy of each character, leaving uppercase letters unchanged and causing non-lowercase commands to be ignored."
+        },
+        {
+          "indizio": "Look at how the tab parameter is passed to the pulisci function.",
+          "spiegazione": "Passing tab by value instead of by reference (&) makes pulisci operate on a local copy: the PUL command removes no keys from the original map."
+        },
+        {
+          "indizio": "Look at the hit percentage calculation over GET commands.",
+          "spiegazione": "hits, 100, and gets are all int: integer division truncates decimals (for example, 33.3 becomes 33.0) before assigning to double."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Look at how the get branch checks whether the key is present in the map.",
+          "spiegazione": "Reading tab[k] on a missing key automatically inserts {k, 0} into the map, inflating the final active key count (and failing on keys whose value is 0)."
+        },
+        {
+          "indizio": "Check the threshold comparison inside the pulisci function.",
+          "spiegazione": "Using <= instead of < also deletes entries whose value is exactly equal to the threshold."
+        },
+        {
+          "indizio": "Look at the type of the somma accumulator used for active values.",
+          "spiegazione": "uint16_t only represents values up to 65535: when the sum exceeds 65535 (for example, 40000 + 30000) it wraps around modulo 65536 to 4464."
+        }
+      ]
+    }
+  }
+}

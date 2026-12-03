@@ -1,0 +1,22 @@
+{
+  "titolo": "Removing canceled bookings",
+  "requisito": "Given a list of booking codes and a prefix, removes in place those starting with that prefix (case-insensitive) and returns the remaining codes separated by \", \", or \"nessuna\" if the list becomes empty.",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Look at which collection the foreach loop iterates over.",
+          "spiegazione": "The loop iterates directly over codici while codici.Remove(c) modifies it, throwing InvalidOperationException as soon as a matching entry is removed."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Look at the comparison mode selected at the start of the method.",
+          "spiegazione": "StringComparison.Ordinal is case-sensitive, so \"ANN-2\" is not matched by the prefix \"ann-\"."
+        }
+      ]
+    }
+  }
+}

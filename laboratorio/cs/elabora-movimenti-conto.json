@@ -1,0 +1,281 @@
+{
+  "id": "elabora-movimenti-conto",
+  "titolo": "Elaborazione movimenti bancari",
+  "livello": "alta",
+  "requisito": "Elabora una sequenza di operazioni \"CONTO:AZIONE:IMPORTO\" su una mappa di saldi iniziali (azioni valide: VERSA, PRELEVA, CHIUDI senza distinguere maiuscole/minuscole; ignora righe nulle o vuote). Solleva FormatException se il formato o l'importo non è valido; PRELEVA richiede importo positivo e saldo finale >= -fido (altrimenti è ignorato), mentre CHIUDI rimuove il conto. Al termine rimuove anche i conti rimasti a saldo 0, calcola la somma dei saldi e la percentuale dei conti in rosso arrotondata a una cifra decimale.",
+  "chiamata": "var c1 = new Dictionary<string, int> { [\"A\"] = 100 };\nc1[\"B\"] = 10;\nConsole.WriteLine(MovimentiConto(\n    c1, new[] { \"A:PRELEVA:150\", \"B:VERSA:40\" }, 100));\nvar c2 = new Dictionary<string, int> { [\"A\"] = 200 };\nc2[\"B\"] = 10;\nConsole.WriteLine(MovimentiConto(\n    c2, new[] { \"A:CHIUDI:0\", \"B:versa:40\" }, 50));\nvar c3 = new Dictionary<string, int> { [\"A\"] = 0 };\nConsole.WriteLine(MovimentiConto(\n    c3, new[] { \"B:VERSA:20\" }, 50));",
+  "codiceSano": [
+    "string MovimentiConto(",
+    "    Dictionary<string, int> saldi, string?[]? ops, int fido)",
+    "{",
+    "    if (ops == null || fido < 0)",
+    "        return \"non valido\";",
+    "",
+    "    foreach (string? raw in ops)",
+    "    {",
+    "        if (string.IsNullOrWhiteSpace(raw))",
+    "            continue;",
+    "        string[] p = raw.Trim().Split(':');",
+    "        if (p.Length != 3)",
+    "            throw new FormatException(\"Formato errato\");",
+    "",
+    "        string id = p[0].Trim().ToUpperInvariant();",
+    "        string az = p[1].Trim().ToUpperInvariant();",
+    "        int importo = int.Parse(p[2].Trim());",
+    "",
+    "        if (az == \"VERSA\" && importo > 0)",
+    "        {",
+    "            saldi.TryGetValue(id, out int att);",
+    "            saldi[id] = att + importo;",
+    "        }",
+    "        else if (az == \"PRELEVA\" && importo > 0)",
+    "        {",
+    "            saldi.TryGetValue(id, out int att);",
+    "            if (att - importo >= -fido)",
+    "                saldi[id] = att - importo;",
+    "        }",
+    "        else if (az == \"CHIUDI\")",
+    "        {",
+    "            saldi.Remove(id);",
+    "        }",
+    "    }",
+    "",
+    "    foreach (string k in saldi.Keys.ToArray())",
+    "    {",
+    "        if (saldi[k] == 0)",
+    "            saldi.Remove(k);",
+    "    }",
+    "",
+    "    long totale = 0;",
+    "    int inRosso = 0;",
+    "    foreach (int s in saldi.Values)",
+    "    {",
+    "        totale += s;",
+    "        if (s < 0)",
+    "            inRosso++;",
+    "    }",
+    "    double perc = saldi.Count == 0 ? 0",
+    "        : Math.Round(inRosso * 100.0 / saldi.Count, 1);",
+    "    return $\"n={saldi.Count}; tot={totale}; rosso={perc}%\";",
+    "}"
+  ],
+  "varianti": [
+    {
+      "id": "v1",
+      "righe": [
+        "string MovimentiConto(",
+        "    Dictionary<string, int> saldi, string?[]? ops, int fido)",
+        "{",
+        "    if (ops == null || fido < 0)",
+        "        return \"non valido\";",
+        "",
+        "    foreach (string? raw in ops)",
+        "    {",
+        "        if (string.IsNullOrWhiteSpace(raw))",
+        "            continue;",
+        "        string[] p = raw.Trim().Split(':');",
+        "        if (p.Length != 3)",
+        "            throw new FormatException(\"Formato errato\");",
+        "",
+        "        string id = p[0].Trim().ToUpperInvariant();",
+        "        string az = p[1].Trim().ToUpperInvariant();",
+        "        int importo = int.Parse(p[2].Trim());",
+        "",
+        "        if (az == \"VERSA\" && importo > 0)",
+        "        {",
+        "            saldi.TryGetValue(id, out int att);",
+        "            saldi[id] = att + importo;",
+        "        }",
+        "        else if (az == \"PRELEVA\" && importo > 0)",
+        "        {",
+        "            saldi.TryGetValue(id, out int att);",
+        "            if (att - importo >= -fido)",
+        "                saldi[id] = att - importo;",
+        "        }",
+        "        else if (az == \"CHIUDI\")",
+        "        {",
+        "            saldi.Remove(id);",
+        "        }",
+        "    }",
+        "",
+        "    foreach (string k in saldi.Keys.ToArray())",
+        "    {",
+        "        if (saldi[k] == 0)",
+        "            saldi.Remove(k);",
+        "    }",
+        "",
+        "    int totale = 0;",
+        "    int inRosso = 0;",
+        "    foreach (int s in saldi.Values)",
+        "    {",
+        "        totale += s;",
+        "        if (s < 0)",
+        "            inRosso++;",
+        "    }",
+        "    double perc = saldi.Count == 0 ? 0",
+        "        : inRosso * 100 / saldi.Count;",
+        "    return $\"n={saldi.Count}; tot={totale}; rosso={perc}%\";",
+        "}"
+      ],
+      "output": [
+        "n=2; tot=0; rosso=50%",
+        "n=1; tot=50; rosso=0%",
+        "n=1; tot=20; rosso=0%"
+      ],
+      "esche": [
+        "n=2; tot=20; rosso=0%",
+        "n=2; tot=150; rosso=0%",
+        "n=1; tot=10; rosso=0%",
+        "n=2; tot=0; rosso=25%"
+      ],
+      "difetti": [
+        {
+          "riga": 42,
+          "tipo": "Overflow",
+          "indizio": "Controlla il tipo dell'accumulatore che somma tutti i saldi.",
+          "spiegazione": "Usare int totale al posto di long fa traboccare silenziosamente in negativo la somma quando i saldi complessivi superano int.MaxValue."
+        },
+        {
+          "riga": 51,
+          "tipo": "DivisioneIntera",
+          "indizio": "Osserva il calcolo della percentuale dei conti in rosso.",
+          "spiegazione": "inRosso, 100 e saldi.Count sono tutti int: la divisione intera tronca i decimali (es. 12.5 diventa 12)."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "var d = new Dictionary<string, int> { [\"A\"] = 0 };\nConsole.WriteLine(MovimentiConto(d, new string[0], 50));",
+          "atteso": "n=0; tot=0; rosso=0%",
+          "effettivo": "n=0; tot=0; rosso=0%"
+        },
+        {
+          "chiamata": "var d = new Dictionary<string, int> { [\"A\"] = 1500000000 };\nvar op = new[] { \"B:VERSA:1000000000\" };\nConsole.WriteLine(MovimentiConto(d, op, 0));",
+          "atteso": "n=2; tot=2500000000; rosso=0%",
+          "effettivo": "n=2; tot=-1794967296; rosso=0%"
+        },
+        {
+          "chiamata": "var d = new Dictionary<string, int>();\nvar op = new[] { \"A:PRELEVA:1\", \"B:VERSA:1\",\n    \"C:VERSA:1\", \"D:VERSA:1\", \"E:VERSA:1\", \"F:VERSA:1\",\n    \"G:VERSA:1\", \"H:VERSA:1\" };\nConsole.WriteLine(MovimentiConto(d, op, 10));",
+          "atteso": "n=8; tot=6; rosso=12.5%",
+          "effettivo": "n=8; tot=6; rosso=12%"
+        },
+        {
+          "chiamata": "var d = new Dictionary<string, int> { [\"A\"] = 20 };\nvar op = new[] { \"A:VERSA:30\" };\nConsole.WriteLine(MovimentiConto(d, op, 10));",
+          "atteso": "n=1; tot=50; rosso=0%",
+          "effettivo": "n=1; tot=50; rosso=0%"
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "righe": [
+        "string MovimentiConto(",
+        "    Dictionary<string, int> saldi, string?[]? ops, int fido)",
+        "{",
+        "    if (ops == null || fido < 0)",
+        "        return \"non valido\";",
+        "",
+        "    foreach (string? raw in ops)",
+        "    {",
+        "        if (string.IsNullOrWhiteSpace(raw))",
+        "            continue;",
+        "        string[] p = raw.Trim().Split(':');",
+        "        if (p.Length != 3)",
+        "            throw new FormatException(\"Formato errato\");",
+        "",
+        "        string id = p[0].Trim().ToUpperInvariant();",
+        "        string az = p[1].Trim();",
+        "        int importo = int.Parse(p[2].Trim());",
+        "",
+        "        if (az == \"VERSA\" && importo > 0)",
+        "        {",
+        "            int att = saldi[id];",
+        "            saldi[id] = att + importo;",
+        "        }",
+        "        else if (az == \"PRELEVA\" && importo > 0)",
+        "        {",
+        "            saldi.TryGetValue(id, out int att);",
+        "            if (att - importo >= fido)",
+        "                saldi[id] = att - importo;",
+        "        }",
+        "        else if (az == \"CHIUDI\")",
+        "        {",
+        "            saldi.Remove(id);",
+        "        }",
+        "    }",
+        "",
+        "    foreach (string k in saldi.Keys.ToArray())",
+        "    {",
+        "        if (saldi[k] == 0)",
+        "            saldi.Remove(k);",
+        "    }",
+        "",
+        "    long totale = 0;",
+        "    int inRosso = 0;",
+        "    foreach (int s in saldi.Values)",
+        "    {",
+        "        totale += s;",
+        "        if (s < 0)",
+        "            inRosso++;",
+        "    }",
+        "    double perc = saldi.Count == 0 ? 0",
+        "        : Math.Round(inRosso * 100.0 / saldi.Count, 1);",
+        "    return $\"n={saldi.Count}; tot={totale}; rosso={perc}%\";",
+        "}"
+      ],
+      "output": [
+        "n=2; tot=150; rosso=0%",
+        "n=1; tot=10; rosso=0%",
+        "!KeyNotFoundException"
+      ],
+      "esche": [
+        "n=2; tot=0; rosso=50%",
+        "n=1; tot=50; rosso=0%",
+        "n=1; tot=20; rosso=0%",
+        "!InvalidOperationException"
+      ],
+      "difetti": [
+        {
+          "riga": 21,
+          "tipo": "NullVuoto",
+          "indizio": "Guarda come viene letto il saldo attuale durante l'operazione VERSA.",
+          "spiegazione": "Accedere con saldi[id] invece di TryGetValue lancia KeyNotFoundException quando il versamento riguarda un conto non ancora presente nella mappa."
+        },
+        {
+          "riga": 27,
+          "tipo": "OperandoSbagliato",
+          "indizio": "Controlla il limite confrontato con il nuovo saldo nell'operazione PRELEVA.",
+          "spiegazione": "Confrontare con fido invece di -fido impedisce di prelevare finché il saldo resta inferiore a +fido, bloccando anche prelievi validi dentro lo scoperto concesso."
+        },
+        {
+          "riga": 16,
+          "tipo": "ConfrontoStringhe",
+          "indizio": "Osserva come viene normalizzata l'azione estratta dalla riga.",
+          "spiegazione": "Manca .ToUpperInvariant() su az: i confronti az == \"VERSA\" / \"PRELEVA\" / \"CHIUDI\" ignorano le azioni scritte in minuscolo o miste."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "var d = new Dictionary<string, int>();\nvar op = new[] { \"A:VERSA:50\" };\nConsole.WriteLine(MovimentiConto(d, op, 50));",
+          "atteso": "n=1; tot=50; rosso=0%",
+          "effettivo": "!KeyNotFoundException"
+        },
+        {
+          "chiamata": "var d = new Dictionary<string, int> { [\"A\"] = 60 };\nvar op = new[] { \"A:PRELEVA:80\" };\nConsole.WriteLine(MovimentiConto(d, op, 50));",
+          "atteso": "n=1; tot=-20; rosso=100%",
+          "effettivo": "n=1; tot=60; rosso=0%"
+        },
+        {
+          "chiamata": "var d = new Dictionary<string, int> { [\"A\"] = 20 };\nvar op = new[] { \"A:versa:30\" };\nConsole.WriteLine(MovimentiConto(d, op, 50));",
+          "atteso": "n=1; tot=50; rosso=0%",
+          "effettivo": "n=1; tot=20; rosso=0%"
+        },
+        {
+          "chiamata": "var d = new Dictionary<string, int> { [\"A\"] = 200 };\nvar op = new[] { \"A:PRELEVA:50\" };\nConsole.WriteLine(MovimentiConto(d, op, 50));",
+          "atteso": "n=1; tot=150; rosso=0%",
+          "effettivo": "n=1; tot=150; rosso=0%"
+        }
+      ]
+    }
+  ],
+  "linguaggio": "cs"
+}

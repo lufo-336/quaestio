@@ -1,0 +1,22 @@
+{
+  "titolo": "Visit variation analysis",
+  "requisito": "Given a list of daily visits (integers >= 0, ignoring None or negative entries) and salto_min > 0, analyzes consecutive valid day pairs: counts increases >= salto_min and computes the average variation across all steps (rounded to 1 decimal). Returns \"dati insufficienti\" if salto_min <= 0 or fewer than 2 valid days remain.",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Check the inequality that decides whether a variation counts as a spike.",
+          "spiegazione": "Using delta < salto_min inverts the check relative to >=: it counts variations below the threshold (or drops) instead of increases reaching salto_min."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Look at the operator used when computing the average variation.",
+          "spiegazione": "The // operator performs floor division, truncating the fractional part (e.g., 17.5 becomes 17) and printing an integer without the required decimal."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "id": "verifica-permessi",
+  "titolo": "Verifica permessi residui",
+  "livello": "media",
+  "requisito": "Dati un dizionario mappa (utente -> insieme di permessi in minuscolo), una lista revoche (ignorando valori None/vuoti, spazi e maiuscole) e una lista target di utenti, calcola per gli utenti in target quanti mantengono almeno un permesso dopo le revoche e il totale dei permessi residui, senza modificare mappa (utenti assenti hanno 0 permessi). Restituisce \"nessun utente\" se mappa è None o target è vuoto/None.",
+  "chiamata": "m = {\"ana\": {\"read\", \"write\"}, \"bob\": {\"read\"}}\nprint(verifica_permessi(m, [\" WRITE \"], [\"bob\"]))\nprint(verifica_permessi(m, [\" WRITE \"], [\"ana\"]))\nprint(verifica_permessi(m, [\"read\"], [\"eva\"]))",
+  "codiceSano": [
+    "def verifica_permessi(mappa, revoche, target):",
+    "    if mappa is None or not target:",
+    "        return \"nessun utente\"",
+    "    da_togliere = set()",
+    "    if revoche:",
+    "        for r in revoche:",
+    "            if r is not None and r.strip():",
+    "                da_togliere.add(r.strip().lower())",
+    "    attivi = 0",
+    "    totale = 0",
+    "    for utente in target:",
+    "        residui = set(mappa.get(utente, set()))",
+    "        for p in list(residui):",
+    "            if p in da_togliere:",
+    "                residui.remove(p)",
+    "        if residui:",
+    "            attivi += 1",
+    "        totale += len(residui)",
+    "    res = f\"utenti={len(target)}; attivi={attivi}\"",
+    "    return f\"{res}; tot={totale}\""
+  ],
+  "varianti": [
+    {
+      "id": "v1",
+      "righe": [
+        "def verifica_permessi(mappa, revoche, target):",
+        "    if mappa is None or not target:",
+        "        return \"nessun utente\"",
+        "    da_togliere = set()",
+        "    if revoche:",
+        "        for r in revoche:",
+        "            if r is not None and r.strip():",
+        "                da_togliere.add(r.strip().lower())",
+        "    attivi = 0",
+        "    totale = 0",
+        "    for utente in target:",
+        "        residui = set(mappa.get(utente))",
+        "        for p in list(residui):",
+        "            if p in da_togliere:",
+        "                residui.remove(p)",
+        "        if residui:",
+        "            attivi += 1",
+        "        totale += len(residui)",
+        "    res = f\"utenti={len(target)}; attivi={attivi}\"",
+        "    return f\"{res}; tot={totale}\""
+      ],
+      "output": [
+        "utenti=1; attivi=1; tot=1",
+        "utenti=1; attivi=1; tot=1",
+        "!TypeError"
+      ],
+      "esche": [
+        "utenti=1; attivi=0; tot=0",
+        "utenti=1; attivi=1; tot=2",
+        "!KeyError",
+        "utenti=2; attivi=1; tot=1"
+      ],
+      "difetti": [
+        {
+          "riga": 12,
+          "tipo": "NullVuoto",
+          "indizio": "Guarda cosa restituisce mappa.get quando l'utente non esiste.",
+          "spiegazione": "Senza valore predefinito in mappa.get(utente), un utente assente (\"eva\") restituisce None e set(None) solleva TypeError.",
+          "correzione": "        residui = set(mappa.get(utente, set()))",
+          "trappole": [
+            "        residui = set(mappa[utente])",
+            "        residui = mappa.get(utente, set())"
+          ]
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "m = {\"ana\": {\"read\", \"write\"}}\nprint(verifica_permessi(m, [\"write\"], [\"ana\", \"leo\"]))",
+          "atteso": "utenti=2; attivi=1; tot=1",
+          "effettivo": "!TypeError"
+        },
+        {
+          "chiamata": "m = {\"ana\": {\"read\", \"write\"}}\nverifica_permessi(m, [\"write\"], [\"ana\"])\nprint(verifica_permessi(m, [], [\"ana\"]))",
+          "atteso": "utenti=1; attivi=1; tot=2",
+          "effettivo": "utenti=1; attivi=1; tot=2"
+        },
+        {
+          "chiamata": "m = {\"ana\": {\"read\"}}\nprint(verifica_permessi(m, None, [\"ana\"]))",
+          "atteso": "utenti=1; attivi=1; tot=1",
+          "effettivo": "utenti=1; attivi=1; tot=1"
+        },
+        {
+          "chiamata": "print(verifica_permessi({\"ana\": {\"read\"}}, [], []))",
+          "atteso": "nessun utente",
+          "effettivo": "nessun utente"
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "righe": [
+        "def verifica_permessi(mappa, revoche, target):",
+        "    if mappa is None or not target:",
+        "        return \"nessun utente\"",
+        "    da_togliere = set()",
+        "    if revoche:",
+        "        for r in revoche:",
+        "            if r is not None and r.strip():",
+        "                da_togliere.add(r.strip().lower())",
+        "    attivi = 0",
+        "    totale = 0",
+        "    for utente in target:",
+        "        residui = set(mappa.get(utente, set()))",
+        "        for p in residui:",
+        "            if p in da_togliere:",
+        "                residui.remove(p)",
+        "        if residui:",
+        "            attivi += 1",
+        "        totale += len(residui)",
+        "    res = f\"utenti={len(target)}; attivi={attivi}\"",
+        "    return f\"{res}; tot={totale}\""
+      ],
+      "output": [
+        "utenti=1; attivi=1; tot=1",
+        "!RuntimeError"
+      ],
+      "esche": [
+        "utenti=1; attivi=1; tot=2",
+        "utenti=1; attivi=0; tot=0",
+        "!TypeError",
+        "!KeyError"
+      ],
+      "difetti": [
+        {
+          "riga": 13,
+          "tipo": "MutazioneIterazione",
+          "indizio": "Controlla l'oggetto su cui itera il ciclo interno delle revoche.",
+          "spiegazione": "Iterare direttamente sul set residui mentre si chiama residui.remove(p) modifica il set durante l'iterazione e solleva RuntimeError.",
+          "correzione": "        for p in list(residui):",
+          "trappole": [
+            "        for p in iter(residui):",
+            "        for p in da_togliere:"
+          ]
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "m = {\"ana\": {\"read\"}}\nprint(verifica_permessi(m, [\"read\"], [\"ana\"]))",
+          "atteso": "utenti=1; attivi=0; tot=0",
+          "effettivo": "!RuntimeError"
+        },
+        {
+          "chiamata": "m = {\"ana\": {\"read\", \"write\"}}\nprint(verifica_permessi(m, [\"admin\"], [\"ana\"]))",
+          "atteso": "utenti=1; attivi=1; tot=2",
+          "effettivo": "utenti=1; attivi=1; tot=2"
+        },
+        {
+          "chiamata": "m = {\"ana\": {\"read\"}}\nprint(verifica_permessi(m, [\"write\"], [\"ana\", \"leo\"]))",
+          "atteso": "utenti=2; attivi=1; tot=1",
+          "effettivo": "utenti=2; attivi=1; tot=1"
+        },
+        {
+          "chiamata": "print(verifica_permessi(None, [\"read\"], [\"ana\"]))",
+          "atteso": "nessun utente",
+          "effettivo": "nessun utente"
+        }
+      ]
+    }
+  ],
+  "linguaggio": "py"
+}

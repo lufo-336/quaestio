@@ -4,13 +4,14 @@
 // Motore delle schede del Laboratorio di codice (app file-based .NET 10, indipendente dal repo).
 //
 // A cosa serve:
-//   Esegue il codice delle schede (C# via Roslyn Scripting, Python 3 via interprete di sistema),
+//   Esegue il codice delle schede (C# via Roslyn Scripting, Python 3 via interprete di sistema,
+//   C/C++ compilato con g++),
 //   verifica tutti i vincoli strutturali e di esecuzione, ricalcola output / atteso / effettivo
 //   e controlla correzioni e trappole del livello media.
 //
 // Modi d'uso:
 //   1. Bozza (dry run o scrittura):
-//        dotnet run motore-laboratorio.cs -- <bozza.json> <cs|py> [--write]
+//        dotnet run motore-laboratorio.cs -- <bozza.json> <cs|py|cpp> [--write]
 //      Con --write: dentro il repo scrive laboratorio/<ling>/<id>.json; fuori dal repo
 //      scrive <id>.json accanto alla bozza (rifiuta di sovrascrivere la bozza stessa).
 //   2. Verifica rigorosa (solo controllo, nessuna scrittura):
@@ -20,6 +21,8 @@
 // Requisiti:
 //   - SDK .NET 10 (per eseguire questo file e le schede C#)
 //   - Python 3 (`python3` su Linux/macOS, `py -3` su Windows) per le schede `py`
+//   - `g++` con supporto C++17 nel PATH, per le schede `cpp` (su Fedora `sudo dnf install gcc-c++`,
+//     su macOS gli strumenti da riga di comando di Xcode)
 //
 // Nota di manutenzione:
 //   Modello scheda, elenco dei linguaggi e vocabolario dei tipi di difetto qui sotto sono copie
@@ -332,7 +335,14 @@ static int EseguiBozza(
 
 static List<string>? EseguiConErrore(IEnumerable<string> righe, string chiamata, string ling, string dove, List<string> errori)
 {
-    var (ok, righeOut, err) = EsecutoreLab.Esegui(righe, chiamata, ling);
+    bool ok; List<string> righeOut; string? err;
+    try { (ok, righeOut, err) = EsecutoreLab.Esegui(righe, chiamata, ling); }
+    catch (InvalidOperationException ex)
+    {
+        // timeout, interprete/compilatore mancante, uscita inattesa: errore della scheda, non crash
+        errori.Add($"{dove}: {ex.Message}");
+        return null;
+    }
     if (ok) return righeOut;
     errori.Add($"{dove}: non compila: {err}");
     return null;
@@ -398,7 +408,7 @@ static class MotoreConfig
     public const string LivelloMedia = "media";
     public const string LivelloAlta = "alta";
 
-    public static readonly string[] Linguaggi = ["cs", "py"];
+    public static readonly string[] Linguaggi = ["cs", "py", "cpp"];
 
     public static readonly string[] Livelli = [LivelloBase, LivelloMedia, LivelloAlta];
 
@@ -805,7 +815,8 @@ static class ValidatoreMotore
 }
 
 /// <summary>
-/// Esegue il codice di una scheda del Laboratorio (C# con Roslyn, Python con l'interprete di sistema).
+/// Esegue il codice di una scheda del Laboratorio (C# con Roslyn, Python con l'interprete di sistema,
+/// C/C++ compilato con g++ -std=c++17).
 /// </summary>
 static class EsecutoreLab
 {
@@ -862,6 +873,166 @@ static class EsecutoreLab
         return (true, EstraiRighe(stdout), null);
     }
 
+    // Preambolo fisso delle schede C++: equivale agli using impliciti di C#.
+    // __lab_nome restituisce il nome del tipo di un'eccezione senza il prefisso `std::`
+    // (anche `std::__1::` di libc++ su macOS). __lab_segnale trasforma un segnale fatale
+    // in `!LAB!SIGxxx` su stderr: così l'esito è lo stesso su Linux, macOS e Windows (MinGW),
+    // dove i codici di uscita dei crash sono diversi.
+    private const string PreamboloCpp = """
+        #include <iostream>
+        #include <iomanip>
+        #include <sstream>
+        #include <string>
+        #include <vector>
+        #include <map>
+        #include <unordered_map>
+        #include <set>
+        #include <algorithm>
+        #include <numeric>
+        #include <stdexcept>
+        #include <optional>
+        #include <utility>
+        #include <cstdio>
+        #include <cstring>
+        #include <cmath>
+        #include <cstdint>
+        #include <climits>
+        #include <cstdlib>
+        #include <csignal>
+        #include <cxxabi.h>
+        #include <typeinfo>
+        using namespace std;
+        static string __lab_nome(const type_info& t) {
+            int status = 0;
+            char* p = abi::__cxa_demangle(t.name(), nullptr, nullptr, &status);
+            string nome = (status == 0 && p) ? string(p) : string(t.name());
+            free(p);
+            if (nome.rfind("std::__1::", 0) == 0) nome = nome.substr(10);
+            else if (nome.rfind("std::", 0) == 0) nome = nome.substr(5);
+            return nome;
+        }
+        extern "C" void __lab_segnale(int s) {
+            const char* m = s == SIGSEGV ? "!LAB!SIGSEGV\n"
+                : s == SIGFPE ? "!LAB!SIGFPE\n" : "!LAB!SIGABRT\n";
+            fputs(m, stderr);
+            _Exit(0);
+        }
+        """;
+
+    // Compila la scheda con g++ in una cartella temporanea ed esegue il binario.
+    // Errore di g++ = "non compila"; l'eccezione non gestita arriva su stderr come `!LAB!Nome`
+    // (lo stdout può finire senza a-capo), un segnale fatale diventa `!SIGxxx`.
+    private static (bool Compilato, List<string> Righe, string? ErroreCompilazione) EseguiCpp(
+        IEnumerable<string> righe,
+        string chiamata)
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "quaestio-lab-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            string sorgente = Path.Combine(dir, "scheda.cpp");
+            string binario = Path.Combine(dir, OperatingSystem.IsWindows() ? "scheda.exe" : "scheda");
+            string main = """
+
+                int main() {
+                    setvbuf(stdout, nullptr, _IONBF, 0);
+                    cout << unitbuf;
+                    signal(SIGSEGV, __lab_segnale);
+                    signal(SIGFPE, __lab_segnale);
+                    signal(SIGABRT, __lab_segnale);
+                    try {
+                        __CHIAMATA__
+                    } catch (const exception& e) {
+                        cerr << "!LAB!" << __lab_nome(typeid(e)) << endl;
+                    } catch (...) {
+                        cerr << "!LAB!eccezione" << endl;
+                    }
+                    return 0;
+                }
+                """.Replace("__CHIAMATA__", chiamata);
+            File.WriteAllText(
+                sorgente,
+                PreamboloCpp + "\n" + string.Join("\n", righe) + "\n" + main,
+                new UTF8Encoding(false));
+
+            // Compilazione
+            var psiCompila = new System.Diagnostics.ProcessStartInfo("g++")
+            {
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false,
+                StandardOutputEncoding = Encoding.UTF8,
+                StandardErrorEncoding = Encoding.UTF8,
+            };
+            foreach (var a in new[] { "-std=c++17", "-O0", "-w", "-o", binario, sorgente })
+                psiCompila.ArgumentList.Add(a);
+
+            System.Diagnostics.Process pc;
+            try
+            {
+                pc = System.Diagnostics.Process.Start(psiCompila)
+                    ?? throw new InvalidOperationException("g++ non trovato (serve per le schede laboratorio/cpp)");
+            }
+            catch (System.ComponentModel.Win32Exception)
+            {
+                throw new InvalidOperationException("g++ non trovato (serve per le schede laboratorio/cpp)");
+            }
+            using (pc)
+            {
+                var outCompila = pc.StandardOutput.ReadToEndAsync();
+                var errCompila = pc.StandardError.ReadToEndAsync();
+                if (!pc.WaitForExit(60_000))
+                {
+                    try { pc.Kill(entireProcessTree: true); pc.WaitForExit(2000); } catch { }
+                    throw new InvalidOperationException("la compilazione C++ non termina entro 60 s");
+                }
+                pc.WaitForExit();
+                if (pc.ExitCode != 0) return (false, new List<string>(), errCompila.Result);
+            }
+
+            // Esecuzione (stdin chiuso, timeout 10 s)
+            var psiEsegui = new System.Diagnostics.ProcessStartInfo(binario)
+            {
+                RedirectStandardInput = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false,
+                StandardOutputEncoding = Encoding.UTF8,
+                StandardErrorEncoding = Encoding.UTF8,
+            };
+            using var p = System.Diagnostics.Process.Start(psiEsegui)
+                ?? throw new InvalidOperationException("impossibile avviare la scheda C++ compilata");
+            p.StandardInput.Close();
+            var stderrTask = p.StandardError.ReadToEndAsync();
+            var stdoutTask = p.StandardOutput.ReadToEndAsync();
+            if (!p.WaitForExit(10_000))
+            {
+                try { p.Kill(entireProcessTree: true); p.WaitForExit(2000); } catch { }
+                throw new InvalidOperationException("la scheda C++ non termina entro 10 s");
+            }
+            p.WaitForExit();
+            string stdout = stdoutTask.Result;
+            string stderr = stderrTask.Result;
+
+            var risultato = EstraiRighe(stdout);
+            string? rigaLab = stderr.Replace("\r\n", "\n").Split('\n')
+                .FirstOrDefault(r => r.StartsWith("!LAB!", StringComparison.Ordinal));
+            if (rigaLab != null)
+                risultato.Add("!" + rigaLab["!LAB!".Length..].Trim());
+            // ripiego se il gestore non è intervenuto: codici POSIX 128 + segnale
+            else if (p.ExitCode == 136) risultato.Add("!SIGFPE");
+            else if (p.ExitCode == 139) risultato.Add("!SIGSEGV");
+            else if (p.ExitCode == 134) risultato.Add("!SIGABRT");
+            else if (p.ExitCode != 0)
+                throw new InvalidOperationException($"C++ exit {p.ExitCode}: {stderr}");
+            return (true, risultato, null);
+        }
+        finally
+        {
+            try { Directory.Delete(dir, recursive: true); } catch { }
+        }
+    }
+
     public static (bool Compilato, List<string> Righe, string? ErroreCompilazione) Esegui(
         IEnumerable<string> righe,
         string chiamata,
@@ -869,6 +1040,7 @@ static class EsecutoreLab
     {
         "cs" => EseguiCSharp(righe, chiamata),
         "py" => EseguiPython(righe, chiamata),
+        "cpp" => EseguiCpp(righe, chiamata),
         _ => throw new NotSupportedException($"Nessun esecutore per il linguaggio '{linguaggio}' (vedi EsecutoreLab.Esegui)"),
     };
 

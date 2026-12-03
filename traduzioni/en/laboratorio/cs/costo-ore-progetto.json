@@ -1,0 +1,22 @@
+{
+  "titolo": "Annual cost of client projects",
+  "requisito": "Receives the hours worked on each project during the year, as text, and the hourly rate in cents. Converts each entry trimming surrounding spaces, sums the hours and returns the total cost in cents (0 if the array is empty): the company total can exceed 2 billion cents. Every entry must be a valid integer (otherwise it throws FormatException).",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Look at how the catch block handles non-numeric entries.",
+          "spiegazione": "The empty catch (FormatException) block swallows errors on malformed strings (such as \"n/d\" or \"\") instead of letting parsing fail."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Look at the types involved in the return multiplication.",
+          "spiegazione": "somma and tariffa are both int: the product somma * tariffa silently overflows into negative territory before being promoted to long."
+        }
+      ]
+    }
+  }
+}

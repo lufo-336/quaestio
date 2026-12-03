@@ -1,0 +1,22 @@
+{
+  "titolo": "Filtering and summarizing item codes",
+  "requisito": "Given a list of item codes and an exclusion character, removes codes shorter than 3 characters, those containing spaces, and those starting with the exclusion character. Returns '<first>:<total>' of the remaining codes, or 'nessuno:0' if none remain.",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Look at what happens to the loop index when you remove an element.",
+          "spiegazione": "erase shifts subsequent elements to the left, yet i is still incremented by the for loop: with two consecutive invalid codes like {\"X10\", \"X20\", \"A12\"}, \"X20\" shifts to index 0 while i advances to 1 and skips it."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Look at the check on the first character of the code.",
+          "spiegazione": "c[0] == scarto inverts the prefix rule: instead of discarding codes starting with scarto, the function keeps only those and discards all others."
+        }
+      ]
+    }
+  }
+}

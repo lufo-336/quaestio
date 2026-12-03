@@ -3,7 +3,7 @@
   "titolo": "Coda lavori con tentativi di retry",
   "livello": "alta",
   "requisito": "Simula l'esecuzione di una lista di lavori (job_id, esiti) consentendo al più max_tentativi tentativi per lavoro (esiti validi \"OK\" o \"KO\", ignorando spazi e maiuscole; qualsiasi altro esito solleva ValueError). Ignora voci None, con job_id vuoto/None o esiti vuoti/None; se max_tentativi <= 0 o lavori è None restituisce \"non valido\". Registra in scarti (nuova lista se None) i job_id falliti e restituisce riusciti, falliti, media tentativi per lavoro elaborato (1 decimale) e la lista scarti.",
-  "chiamata": "print(esegui_coda([(\"j1\", [\"KO\", \"KO\"]), (\"j2\", [\"OK\"])], 2))\nprint(esegui_coda([(\"j3\", [\"KO\", \"KO\", \"OK\"]), None, (\"j4\", [\"OK\"]), None], 2))\nprint(esegui_coda([(\"j5\", [\"OK\"]), None, (\"j6\", [\"KO\", \"BAD\"])], 2))",
+  "chiamata": "print(esegui_coda([\n    (\"j1\", [\"KO\", \"KO\"]), (\"j2\", [\"OK\"])\n], 2))\nprint(esegui_coda([\n    (\"j3\", [\"KO\", \"KO\", \"OK\"]), None,\n    (\"j4\", [\"OK\"]), None\n], 2))\nprint(esegui_coda([\n    (\"j5\", [\"OK\"]), None, (\"j6\", [\"KO\", \"BAD\"])\n], 2))",
   "codiceSano": [
     "def esegui_coda(lavori, max_tentativi, scarti=None):",
     "    if lavori is None or max_tentativi <= 0:",
@@ -105,30 +105,24 @@
           "riga": 1,
           "tipo": "MutazioneIterazione",
           "indizio": "Controlla i valori predefiniti nella firma della funzione esegui_coda.",
-          "spiegazione": "L'argomento di default mutabile scarti=[] viene condiviso tra chiamate successive che omettono il parametro: i lavori falliti delle chiamate precedenti restano accumulati nella lista.",
-          "correzione": "",
-          "trappole": []
+          "spiegazione": "L'argomento di default mutabile scarti=[] viene condiviso tra chiamate successive che omettono il parametro: i lavori falliti delle chiamate precedenti restano accumulati nella lista."
         },
         {
           "riga": 17,
           "tipo": "Confine",
           "indizio": "Guarda la condizione che arresta il ciclo quando il lavoro raggiunge il limite di tentativi.",
-          "spiegazione": "Usare usati > max_tentativi al posto di >= consente un tentativo in più rispetto a max_tentativi prima di interrompere il ciclo.",
-          "correzione": "",
-          "trappole": []
+          "spiegazione": "Usare usati > max_tentativi al posto di >= consente un tentativo in più rispetto a max_tentativi prima di interrompere il ciclo."
         },
         {
           "riga": 36,
           "tipo": "OperandoSbagliato",
           "indizio": "Osserva il denominatore usato nel calcolo della media dei tentativi.",
-          "spiegazione": "La media divide per len(lavori) (includendo voci None o scartate) invece che per processati, sottostimando la media quando la coda contiene voci ignorate.",
-          "correzione": "",
-          "trappole": []
+          "spiegazione": "La media divide per len(lavori) (includendo voci None o scartate) invece che per processati, sottostimando la media quando la coda contiene voci ignorate."
         }
       ],
       "input": [
         {
-          "chiamata": "print(esegui_coda([(\"a1\", [\"KO\", \"KO\", \"OK\"]), (\"a2\", [\"OK\"])], 2))",
+          "chiamata": "print(esegui_coda([\n    (\"a1\", [\"KO\", \"KO\", \"OK\"]), (\"a2\", [\"OK\"])\n], 2))",
           "atteso": "ok=1; ko=1; med=1.5; scarti=['a1']",
           "effettivo": "ok=2; ko=0; med=2.0; scarti=[]"
         },
@@ -143,7 +137,7 @@
           "effettivo": "ok=1; ko=0; med=1.0; scarti=[]"
         },
         {
-          "chiamata": "print(esegui_coda([(\"a1\", [\"OK\"]), (\"a2\", [\"KO\", \"OK\"])], 2))",
+          "chiamata": "print(esegui_coda([\n    (\"a1\", [\"OK\"]), (\"a2\", [\"KO\", \"OK\"])\n], 2))",
           "atteso": "ok=2; ko=0; med=1.5; scarti=[]",
           "effettivo": "ok=2; ko=0; med=1.5; scarti=[]"
         }
@@ -212,25 +206,19 @@
           "riga": 25,
           "tipo": "EccezioneInghiottita",
           "indizio": "Controlla come viene gestito un esito sconosciuto nel ciclo interno sui tentativi.",
-          "spiegazione": "Il blocco except ValueError inghiotte l'errore dell'esito non valido interrompendo il ciclo con break, invece di lasciare propagare ValueError come specificato.",
-          "correzione": "",
-          "trappole": []
+          "spiegazione": "Il blocco except ValueError inghiotte l'errore dell'esito non valido interrompendo il ciclo con break, invece di lasciare propagare ValueError come specificato."
         },
         {
           "riga": 31,
           "tipo": "OperandoSbagliato",
           "indizio": "Guarda cosa viene sommato all'accumulatore tentativi_tot al termine di ogni lavoro.",
-          "spiegazione": "Sommare 1 al posto di usati conta un solo tentativo per lavoro indipendentemente dai retry eseguiti.",
-          "correzione": "",
-          "trappole": []
+          "spiegazione": "Sommare 1 al posto di usati conta un solo tentativo per lavoro indipendentemente dai retry eseguiti."
         },
         {
           "riga": 41,
           "tipo": "DivisioneIntera",
           "indizio": "Osserva il calcolo della media tentativi quando processati è maggiore di zero.",
-          "spiegazione": "Usare // esegue la divisione intera troncando i decimali e restituendo un intero (es. 1 invece di 1.0 o 1.5).",
-          "correzione": "",
-          "trappole": []
+          "spiegazione": "Usare // esegue la divisione intera troncando i decimali e restituendo un intero (es. 1 invece di 1.0 o 1.5)."
         }
       ],
       "input": [
@@ -245,7 +233,7 @@
           "effettivo": "ok=0; ko=1; med=1; scarti=['b1']"
         },
         {
-          "chiamata": "print(esegui_coda([(\"b1\", [\"KO\", \"OK\"]), (\"b2\", [\"KO\", \"OK\"])], 2))",
+          "chiamata": "print(esegui_coda([\n    (\"b1\", [\"KO\", \"OK\"]), (\"b2\", [\"KO\", \"OK\"])\n], 2))",
           "atteso": "ok=2; ko=0; med=2.0; scarti=[]",
           "effettivo": "ok=2; ko=0; med=1; scarti=[]"
         },
@@ -256,5 +244,6 @@
         }
       ]
     }
-  ]
+  ],
+  "linguaggio": "py"
 }

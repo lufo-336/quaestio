@@ -1,0 +1,275 @@
+{
+  "id": "allocatore-blocchi",
+  "titolo": "Allocatore a blocchi contigui su stack",
+  "livello": "alta",
+  "requisito": "Simula un pool di cap blocchi contigui (1..16) elaborando n comandi: 'A <id> <k>' alloca per id il primo intervallo libero di k blocchi contigui (incrementando ok se riesce, fall se invalido o senza spazio); 'L <id>' libera tutti i blocchi di id (incrementando fall se id manca o è invalido). Se cmd è nullo, n <= 0 o cap non è in 1..16 restituisce 'non valido'; altrimenti restituisce occ/cap, ok e fallimenti.",
+  "chiamata": "const char* c1[] = {\"A 1 3\", \"A 2 3\", \"A 3 2\", \"L 1\"};\nprintf(\"%s\\n\", simula_pool(c1, 4, 8));\nconst char* c2[] = {\"A 1 2\", \"A 2 2\"};\nprintf(\"%s\\n\", simula_pool(c2, 2, 4));\nconst char* c3[] = {\"A 1 3\", \"L 9\"};\nprintf(\"%s\\n\", simula_pool(c3, 2, 6));",
+  "codiceSano": [
+    "const char* simula_pool(const char* const* cmd, int n,",
+    "                        int cap) {",
+    "    if (!cmd || n <= 0 || cap < 1 || cap > 16)",
+    "        return \"non valido\";",
+    "    static char out[64];",
+    "    int pool[16] = {0};",
+    "    int occ = 0, ok_cnt = 0, fall = 0;",
+    "    for (int i = 0; i < n; i++) {",
+    "        const char* s = cmd[i];",
+    "        if (!s || strlen(s) < 3 || s[1] != ' ') {",
+    "            fall++; continue;",
+    "        }",
+    "        switch (s[0]) {",
+    "        case 'A': {",
+    "            int id = 0, k = 0;",
+    "            if (sscanf(s + 2, \"%d %d\", &id, &k) != 2 ||",
+    "                id <= 0 || k <= 0 || k > cap) {",
+    "                fall++; break;",
+    "            }",
+    "            int pos = -1;",
+    "            for (int p = 0; p <= cap - k; p++) {",
+    "                bool lib = true;",
+    "                for (int b = 0; b < k; b++)",
+    "                    if (pool[p + b] != 0) lib = false;",
+    "                if (lib) { pos = p; break; }",
+    "            }",
+    "            if (pos < 0) { fall++; break; }",
+    "            for (int b = 0; b < k; b++) pool[pos + b] = id;",
+    "            occ += k; ok_cnt++; break;",
+    "        }",
+    "        case 'L': {",
+    "            int id = 0;",
+    "            if (sscanf(s + 2, \"%d\", &id) != 1 || id <= 0) {",
+    "                fall++; break;",
+    "            }",
+    "            bool trov = false;",
+    "            for (int p = 0; p < cap; p++)",
+    "                if (pool[p] == id) {",
+    "                    pool[p] = 0; occ--; trov = true;",
+    "                }",
+    "            if (!trov) fall++; break;",
+    "        }",
+    "        default: fall++;",
+    "        }",
+    "    }",
+    "    snprintf(out, sizeof(out), \"occ=%d/%d ok=%d fall=%d\",",
+    "             occ, cap, ok_cnt, fall);",
+    "    return out;",
+    "}"
+  ],
+  "varianti": [
+    {
+      "id": "v1",
+      "righe": [
+        "const char* simula_pool(const char* const* cmd, int n,",
+        "                        int cap) {",
+        "    if (!cmd || n <= 0 || cap < 1 || cap > 16)",
+        "        return \"non valido\";",
+        "    static char out[64];",
+        "    int pool[16] = {0};",
+        "    int occ = 0, ok_cnt = 0, fall = 0;",
+        "    for (int i = 0; i < n; i++) {",
+        "        const char* s = cmd[i];",
+        "        if (!s || strlen(s) < 3 || s[1] != ' ') {",
+        "            fall++; continue;",
+        "        }",
+        "        switch (s[0]) {",
+        "        case 'A': {",
+        "            int id = 0, k = 0;",
+        "            if (sscanf(s + 2, \"%d %d\", &id, &k) != 2 ||",
+        "                id <= 0 || k <= 0 || k > cap) {",
+        "                fall++; break;",
+        "            }",
+        "            int pos = -1;",
+        "            for (int p = 0; p < cap - k; p++) {",
+        "                bool lib = true;",
+        "                for (int b = 0; b < k; b++)",
+        "                    if (pool[p + b] != 0) lib = false;",
+        "                if (lib) { pos = p; break; }",
+        "            }",
+        "            if (pos < 0) { fall++; break; }",
+        "            for (int b = 0; b < k; b++) pool[pos + b] = id;",
+        "            occ += 1; ok_cnt++; break;",
+        "        }",
+        "        case 'L': {",
+        "            int id = 0;",
+        "            if (sscanf(s + 2, \"%d\", &id) != 1 || id <= 0) {",
+        "                fall++; break;",
+        "            }",
+        "            bool trov = false;",
+        "            for (int p = 0; p < cap; p++)",
+        "                if (pool[p] == id) {",
+        "                    pool[p] = 0; occ--; trov = true;",
+        "                }",
+        "            if (trov) fall++; break;",
+        "        }",
+        "        default: fall++;",
+        "        }",
+        "    }",
+        "    snprintf(out, sizeof(out), \"occ=%d/%d ok=%d fall=%d\",",
+        "             occ, cap, ok_cnt, fall);",
+        "    return out;",
+        "}"
+      ],
+      "output": [
+        "occ=-1/8 ok=2 fall=2",
+        "occ=1/4 ok=1 fall=1",
+        "occ=1/6 ok=1 fall=0"
+      ],
+      "esche": [
+        "occ=5/8 ok=3 fall=0",
+        "occ=4/4 ok=2 fall=0",
+        "occ=3/6 ok=1 fall=1",
+        "occ=2/8 ok=3 fall=1"
+      ],
+      "difetti": [
+        {
+          "riga": 29,
+          "tipo": "OperandoSbagliato",
+          "indizio": "Osserva di quanto viene incrementato occ al termine di un'allocazione riuscita.",
+          "spiegazione": "Sommare 1 al posto di k conta il numero di allocazioni riuscite anziché il totale dei blocchi occupati, portando anche occ sotto zero quando si libera."
+        },
+        {
+          "riga": 21,
+          "tipo": "Confine",
+          "indizio": "Controlla l'estremo superiore del ciclo che cerca k blocchi liberi contigui.",
+          "spiegazione": "Usare p < cap - k invece di p <= cap - k esclude l'ultima posizione valida in fondo al pool, facendo fallire allocazioni che riempirebbero esattamente gli ultimi k blocchi."
+        },
+        {
+          "riga": 41,
+          "tipo": "CondizioneInvertita",
+          "indizio": "Guarda come viene aggiornato fall alla fine del caso di liberazione L.",
+          "spiegazione": "if (trov) fall++ incrementa i fallimenti proprio quando la liberazione trova e rimuove l'id, ignorando invece i tentativi su id inesistenti."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "const char* c[] = {\"A 1 3\"};\nprintf(\"%s\\n\", simula_pool(c, 1, 8));",
+          "atteso": "occ=3/8 ok=1 fall=0",
+          "effettivo": "occ=1/8 ok=1 fall=0"
+        },
+        {
+          "chiamata": "const char* c[] = {\"A 1 6\", \"A 2 2\"};\nprintf(\"%s\\n\", simula_pool(c, 2, 8));",
+          "atteso": "occ=8/8 ok=2 fall=0",
+          "effettivo": "occ=1/8 ok=1 fall=1"
+        },
+        {
+          "chiamata": "const char* c[] = {\"A 1 1\", \"L 1\"};\nprintf(\"%s\\n\", simula_pool(c, 2, 4));",
+          "atteso": "occ=0/4 ok=1 fall=0",
+          "effettivo": "occ=0/4 ok=1 fall=1"
+        },
+        {
+          "chiamata": "const char* c[] = {\"A 1 1\", \"A 2 1\"};\nprintf(\"%s\\n\", simula_pool(c, 2, 4));",
+          "atteso": "occ=2/4 ok=2 fall=0",
+          "effettivo": "occ=2/4 ok=2 fall=0"
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "righe": [
+        "const char* simula_pool(const char* const* cmd, int n,",
+        "                        int cap) {",
+        "    if (n <= 0 || cap < 1 || cap > 16)",
+        "        return \"non valido\";",
+        "    static char out[64];",
+        "    int pool[16] = {0};",
+        "    int occ = 0, ok_cnt = 0, fall = 0;",
+        "    for (int i = 0; i < n; i++) {",
+        "        const char* s = cmd[i];",
+        "        if (!s || strlen(s) < 3) {",
+        "            fall++; continue;",
+        "        }",
+        "        switch (s[0]) {",
+        "        case 'A': {",
+        "            int id = 0, k = 0;",
+        "            if (sscanf(s + 2, \"%d %d\", &id, &k) != 2 ||",
+        "                id <= 0 || k <= 0 || k > cap) {",
+        "                fall++; break;",
+        "            }",
+        "            int pos = -1;",
+        "            for (int p = 0; p <= cap - k; p++) {",
+        "                bool lib = true;",
+        "                for (int b = 0; b < k; b++)",
+        "                    if (pool[p] != 0) lib = false;",
+        "                if (lib) { pos = p; break; }",
+        "            }",
+        "            if (pos < 0) { fall++; break; }",
+        "            for (int b = 0; b < k; b++) pool[pos + b] = id;",
+        "            occ += k; ok_cnt++; break;",
+        "        }",
+        "        case 'L': {",
+        "            int id = 0;",
+        "            if (sscanf(s + 2, \"%d\", &id) != 1 || id <= 0) {",
+        "                fall++; break;",
+        "            }",
+        "            bool trov = false;",
+        "            for (int p = 0; p < cap; p++)",
+        "                if (pool[p] == id) {",
+        "                    pool[p] = 0; occ--; trov = true;",
+        "                }",
+        "            if (!trov) fall++; break;",
+        "        }",
+        "        default: fall++;",
+        "        }",
+        "    }",
+        "    snprintf(out, sizeof(out), \"occ=%d/%d ok=%d fall=%d\",",
+        "             occ, cap, ok_cnt, fall);",
+        "    return out;",
+        "}"
+      ],
+      "output": [
+        "occ=5/8 ok=3 fall=0",
+        "occ=4/4 ok=2 fall=0",
+        "occ=3/6 ok=1 fall=1"
+      ],
+      "esche": [
+        "occ=8/8 ok=3 fall=0",
+        "occ=0/8 ok=3 fall=1",
+        "occ=2/4 ok=1 fall=1",
+        "occ=3/6 ok=1 fall=0"
+      ],
+      "difetti": [
+        {
+          "riga": 3,
+          "tipo": "NullVuoto",
+          "indizio": "Guarda i controlli iniziali sui parametri della funzione.",
+          "spiegazione": "Manca il controllo !cmd: passando nullptr con n > 0, l'accesso cmd[0] provoca una dereferenza nulla (!SIGSEGV)."
+        },
+        {
+          "riga": 24,
+          "tipo": "OperandoSbagliato",
+          "indizio": "Controlla l'indice usato su pool nel ciclo interno che verifica i k blocchi liberi.",
+          "spiegazione": "Controllare pool[p] invece di pool[p + b] verifica k volte solo il primo blocco: se questo è libero, l'allocazione sovrascrive eventuali blocchi già occupati nei successivi k - 1 slot."
+        },
+        {
+          "riga": 10,
+          "tipo": "ConfrontoStringhe",
+          "indizio": "Osserva la validazione iniziale della riga di comando s prima dello switch.",
+          "spiegazione": "Omettere s[1] != ' ' accetta comandi con verbo di più lettere (es. 'AX 1 2'), interpretandoli comunque come il comando 'A'."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "printf(\"%s\\n\", simula_pool(nullptr, 1, 4));",
+          "atteso": "non valido",
+          "effettivo": "!SIGSEGV"
+        },
+        {
+          "chiamata": "const char* c[] = {\"A 1 1\", \"A 2 2\", \"L 1\", \"A 3 2\"};\nprintf(\"%s\\n\", simula_pool(c, 4, 4));",
+          "atteso": "occ=2/4 ok=2 fall=1",
+          "effettivo": "occ=4/4 ok=3 fall=0"
+        },
+        {
+          "chiamata": "const char* c[] = {\"AX 1 2\"};\nprintf(\"%s\\n\", simula_pool(c, 1, 4));",
+          "atteso": "occ=0/4 ok=0 fall=1",
+          "effettivo": "occ=2/4 ok=1 fall=0"
+        },
+        {
+          "chiamata": "const char* c[] = {\"L 5\", \"BAD\"};\nprintf(\"%s\\n\", simula_pool(c, 2, 4));",
+          "atteso": "occ=0/4 ok=0 fall=2",
+          "effettivo": "occ=0/4 ok=0 fall=2"
+        }
+      ]
+    }
+  ],
+  "linguaggio": "cpp"
+}

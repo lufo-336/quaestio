@@ -1,0 +1,184 @@
+{
+  "id": "parsing-chiave-valore",
+  "titolo": "Parsing di una riga chiave=valore",
+  "livello": "media",
+  "requisito": "Data una riga nel formato 'chiave=valore' (chiave di max 31 caratteri, valore intero non negativo) e una chiave non vuota da cercare, restituisce il valore intero se la chiave coincide e il valore è valido; altrimenti restituisce predef.",
+  "chiamata": "printf(\"%d\\n\", leggi_config(\"porta=8080\", \"porta\", 80));\nprintf(\"%d\\n\", leggi_config(\"=90\", \"\", -1));\nprintf(\"%d\\n\", leggi_config(\"timeout=30\", \"host\", 5));",
+  "codiceSano": [
+    "int leggi_config(const char* riga, const char* chiave,",
+    "                 int predef) {",
+    "    if (!riga || !chiave || chiave[0] == '\\0')",
+    "        return predef;",
+    "    char nome[32];",
+    "    int i = 0;",
+    "    while (riga[i] != '\\0' && riga[i] != '=') {",
+    "        if (i >= 31) return predef;",
+    "        nome[i] = riga[i];",
+    "        i++;",
+    "    }",
+    "    nome[i] = '\\0';",
+    "    if (riga[i] != '=') return predef;",
+    "    if (strcmp(nome, chiave) != 0) return predef;",
+    "    i++;",
+    "    if (riga[i] == '\\0') return predef;",
+    "    int val = 0;",
+    "    while (riga[i] != '\\0') {",
+    "        if (riga[i] < '0' || riga[i] > '9') return predef;",
+    "        val = val * 10 + (riga[i] - '0');",
+    "        i++;",
+    "    }",
+    "    return val;",
+    "}"
+  ],
+  "varianti": [
+    {
+      "id": "v1",
+      "righe": [
+        "int leggi_config(const char* riga, const char* chiave,",
+        "                 int predef) {",
+        "    if (!riga || !chiave || chiave[0] == '\\0')",
+        "        return predef;",
+        "    char nome[32];",
+        "    int i = 0;",
+        "    while (riga[i] != '\\0' && riga[i] != '=') {",
+        "        if (i >= 31) return predef;",
+        "        nome[i] = riga[i];",
+        "        i++;",
+        "    }",
+        "    nome[i] = '\\0';",
+        "    if (riga[i] != '=') return predef;",
+        "    if (nome != chiave) return predef;",
+        "    i++;",
+        "    if (riga[i] == '\\0') return predef;",
+        "    int val = 0;",
+        "    while (riga[i] != '\\0') {",
+        "        if (riga[i] < '0' || riga[i] > '9') return predef;",
+        "        val = val * 10 + (riga[i] - '0');",
+        "        i++;",
+        "    }",
+        "    return val;",
+        "}"
+      ],
+      "output": [
+        "80",
+        "-1",
+        "5"
+      ],
+      "esche": [
+        "8080",
+        "90",
+        "30"
+      ],
+      "difetti": [
+        {
+          "riga": 14,
+          "tipo": "ConfrontoStringhe",
+          "indizio": "Guarda come vengono confrontati i nomi delle chiavi.",
+          "spiegazione": "nome != chiave confronta gli indirizzi dei due puntatori in memoria invece del testo delle stringhe C: essendo il buffer locale nome a un indirizzo diverso da chiave, il confronto è sempre vero e restituisce sempre predef.",
+          "correzione": "    if (strcmp(nome, chiave) != 0) return predef;",
+          "trappole": [
+            "    if (strcmp(nome, chiave) == 0) return predef;",
+            "    if (strncmp(nome, chiave, 1) != 0) return predef;"
+          ]
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "printf(\"%d\\n\", leggi_config(\"porta=8080\", \"porta\", 80));",
+          "atteso": "8080",
+          "effettivo": "80"
+        },
+        {
+          "chiamata": "printf(\"%d\\n\", leggi_config(\"porta=8080\", \"proxy\", 80));",
+          "atteso": "80",
+          "effettivo": "80"
+        },
+        {
+          "chiamata": "printf(\"%d\\n\", leggi_config(\"timeout=30\", \"timeout\", 5));",
+          "atteso": "30",
+          "effettivo": "5"
+        },
+        {
+          "chiamata": "printf(\"%d\\n\", leggi_config(\"porta=abc\", \"porta\", 80));",
+          "atteso": "80",
+          "effettivo": "80"
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "righe": [
+        "int leggi_config(const char* riga, const char* chiave,",
+        "                 int predef) {",
+        "    if (!riga || !chiave)",
+        "        return predef;",
+        "    char nome[32];",
+        "    int i = 0;",
+        "    while (riga[i] != '\\0' && riga[i] != '=') {",
+        "        if (i >= 31) return predef;",
+        "        nome[i] = riga[i];",
+        "        i++;",
+        "    }",
+        "    nome[i] = '\\0';",
+        "    if (riga[i] != '=') return predef;",
+        "    if (strcmp(nome, chiave) != 0) return predef;",
+        "    i++;",
+        "    if (riga[i] == '\\0') return predef;",
+        "    int val = 0;",
+        "    while (riga[i] != '\\0') {",
+        "        if (riga[i] < '0' || riga[i] > '9') return predef;",
+        "        val = val * 10 + (riga[i] - '0');",
+        "        i++;",
+        "    }",
+        "    return val;",
+        "}"
+      ],
+      "output": [
+        "8080",
+        "90",
+        "5"
+      ],
+      "esche": [
+        "80",
+        "-1",
+        "30"
+      ],
+      "difetti": [
+        {
+          "riga": 3,
+          "tipo": "NullVuoto",
+          "indizio": "Guarda la guardia iniziale sui parametri della funzione.",
+          "spiegazione": "Manca il controllo chiave[0] == '\\0': con una chiave cercata vuota e una riga come '=90', nome estratto prima di '=' è \"\", strcmp(\"\", \"\") vale 0 e la funzione restituisce 90 invece di predef.",
+          "correzione": "    if (!riga || !chiave || chiave[0] == '\\0')",
+          "trappole": [
+            "    if (!riga || !chiave || riga[0] == '\\0')",
+            "    if (!riga || !chiave || strlen(chiave) <= 1)"
+          ]
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "printf(\"%d\\n\", leggi_config(\"=90\", \"\", -1));",
+          "atteso": "-1",
+          "effettivo": "90"
+        },
+        {
+          "chiamata": "printf(\"%d\\n\", leggi_config(\"=90\", \"porta\", -1));",
+          "atteso": "-1",
+          "effettivo": "-1"
+        },
+        {
+          "chiamata": "printf(\"%d\\n\", leggi_config(\"k=42\", \"k\", 0));",
+          "atteso": "42",
+          "effettivo": "42"
+        },
+        {
+          "chiamata": "printf(\"%d\\n\", leggi_config(\"porta=\", \"porta\", 80));",
+          "atteso": "80",
+          "effettivo": "80"
+        }
+      ]
+    }
+  ],
+  "linguaggio": "cpp"
+}

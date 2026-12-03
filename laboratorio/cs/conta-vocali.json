@@ -11,7 +11,7 @@
     "    foreach (char c in testo)",
     "    {",
     "        char min = char.ToLowerInvariant(c);",
-    "        if (min == 'a' || min == 'e' || min == 'i' || min == 'o' || min == 'u')",
+    "        if (\"aeiou\".Contains(min))",
     "            contatore++;",
     "    }",
     "    return contatore;",
@@ -26,14 +26,20 @@
         "    int contatore = 0;",
         "    foreach (char c in testo)",
         "    {",
-        "        if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u')",
+        "        if (\"aeiou\".Contains(c))",
         "            contatore++;",
         "    }",
         "    return contatore;",
         "}"
       ],
-      "output": [ "2" ],
-      "esche": [ "3", "1", "6" ],
+      "output": [
+        "2"
+      ],
+      "esche": [
+        "3",
+        "1",
+        "6"
+      ],
       "difetti": [
         {
           "riga": 6,
@@ -69,14 +75,20 @@
         "    for (int i = 0; i < testo.Length - 1; i++)",
         "    {",
         "        char min = char.ToLowerInvariant(testo[i]);",
-        "        if (min == 'a' || min == 'e' || min == 'i' || min == 'o' || min == 'u')",
+        "        if (\"aeiou\".Contains(min))",
         "            contatore++;",
         "    }",
         "    return contatore;",
         "}"
       ],
-      "output": [ "2" ],
-      "esche": [ "3", "1", "!IndexOutOfRangeException" ],
+      "output": [
+        "2"
+      ],
+      "esche": [
+        "3",
+        "1",
+        "!IndexOutOfRangeException"
+      ],
       "difetti": [
         {
           "riga": 4,
@@ -103,5 +115,6 @@
         }
       ]
     }
-  ]
+  ],
+  "linguaggio": "cs"
 }

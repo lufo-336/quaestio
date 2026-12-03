@@ -1,0 +1,22 @@
+{
+  "titolo": "Packet checksum calculation",
+  "requisito": "Computes a 16-bit checksum over n bytes: if salta_zeri is true, zero bytes are skipped; for each remaining byte, rotates the accumulator left by 1 bit over 16 bits, then adds the byte if its array index i is even or XORs it if i is odd (even when salta_zeri skips a byte). Finishes with XOR n (0 if dati is null or n <= 0).",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Look at the 16-bit left rotation by 1 bit on acc.",
+          "spiegazione": "acc >> 8 shifts down the upper 8 bits instead of only bit 15: as soon as acc reaches 256, upper bits wrap into the low bits and corrupt the result (with {150, 200, 10} it gives 976 instead of 977)."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Look at the condition that decides when to skip a zero byte.",
+          "spiegazione": "!salta_zeri inverts the flag logic: zero bytes are skipped when salta_zeri is false and processed when it is true."
+        }
+      ]
+    }
+  }
+}

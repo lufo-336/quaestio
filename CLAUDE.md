@@ -22,7 +22,7 @@ termine: anche Android/iOS.
 Luca sta imparando C# in parallelo a un corso. Il progetto è anche un esercizio
 didattico, quindi le scelte privilegiano chiarezza e separazione dei concetti.
 
-## Stato attuale (2026-11-30)
+## Stato attuale (2026-12-03)
 
 Roadmap Step 1–14 chiusa; app desktop + Android (M1–M3) su `main`; interfaccia
 e domande it/en; **12 materie / 2483 domande**. Versione corrente su `main`:
@@ -42,7 +42,7 @@ Statistiche.
 **Revisione grafica (25–26/11, in `v2.2.0`):** tavolozza dei 16
 inchiostri, font Archivo, angoli vivi, marchio e icone a6-2, barra C2 su telefono,
 tab coi colori di sezione su desktop, colore utente su intestazione e titoli.
-**Laboratorio di codice (27–30/11):** 3 livelli × 3 schede per C# e per Python (18 varianti it/en ciascuno,
+**Laboratorio di codice (27/11–3/12):** 3 livelli × 5 schede per C#, Python e C/C++ (45 schede / 90 varianti it/en; C/C++ compilato con `g++`,
 prevedi l'output → trova il bug → rompi la funzione, review completa al livello
 alta), pause separate (`laboratorio_in_pausa.json`), interruttore globale
 Quiz | Laboratorio (anche in Gestione contenuti), import/eliminazione di schede proprie
@@ -73,8 +73,8 @@ wsa.quiz/
 ├── domande/                    ← 12 materie (2483 domande)
 │   ├── cloudservices/, cpp/, cs/, cybersecurity/, frontend/, infra/,
 │   │   nosql/, python/, restfulapi/, sql/, ux/, versioncontrol/
-├── laboratorio/                ← schede del Laboratorio di codice (cs/ e py/, 3 livelli × 3 schede)
-├── traduzioni/                 ← traduzioni overlay di domande e schede (en/, en/laboratorio/cs/ e py/)
+├── laboratorio/                ← schede del Laboratorio di codice (cs/, py/, cpp/: 3 livelli × 5 schede)
+├── traduzioni/                 ← traduzioni overlay di domande e schede (en/, en/laboratorio/cs/, py/, cpp/)
 ├── generazione-domande/        ← guida IA, quiz-engine.js e strumenti di supporto
 ├── generazione-laboratorio/    ← guida IA e motore-laboratorio.cs (app file-based .NET 10, esegue e verifica le schede)
 ├── wsa.quiz.core/              (class library di logica)

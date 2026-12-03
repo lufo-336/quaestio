@@ -1,0 +1,163 @@
+{
+  "id": "filtra-codici",
+  "titolo": "Filtro e riepilogo di codici articolo",
+  "livello": "media",
+  "requisito": "Data una lista di codici articolo e un carattere di scarto, rimuove i codici più corti di 3 caratteri, quelli con spazi e quelli che iniziano con il carattere di scarto. Restituisce '<primo>:<totale>' dei rimasti, oppure 'nessuno:0' se non ne resta alcuno.",
+  "chiamata": "cout << filtra({\"X10\", \"X20\", \"A12\"}, 'X') << endl;\ncout << filtra({\"B1\", \"B20\", \"C 3\", \"D40\"}, 'X') << endl;\ncout << filtra({\"X10\"}, 'X') << endl;",
+  "codiceSano": [
+    "string filtra(vector<string> codici,",
+    "              char scarto) {",
+    "    for (int i = 0; i < (int)codici.size(); i++) {",
+    "        string c = codici[i];",
+    "        bool valido = c.size() >= 3 && c[0] != scarto;",
+    "        if (valido) {",
+    "            for (char ch : c) {",
+    "                if (ch == ' ')",
+    "                    valido = false;",
+    "            }",
+    "        }",
+    "        if (!valido)",
+    "            codici.erase(codici.begin() + i--);",
+    "    }",
+    "    if (codici.empty()) return \"nessuno:0\";",
+    "    return codici.at(0) + \":\" + to_string(codici.size());",
+    "}"
+  ],
+  "varianti": [
+    {
+      "id": "v1",
+      "righe": [
+        "string filtra(vector<string> codici,",
+        "              char scarto) {",
+        "    for (int i = 0; i < (int)codici.size(); i++) {",
+        "        string c = codici[i];",
+        "        bool valido = c.size() >= 3 && c[0] != scarto;",
+        "        if (valido) {",
+        "            for (char ch : c) {",
+        "                if (ch == ' ')",
+        "                    valido = false;",
+        "            }",
+        "        }",
+        "        if (!valido)",
+        "            codici.erase(codici.begin() + i);",
+        "    }",
+        "    if (codici.empty()) return \"nessuno:0\";",
+        "    return codici.at(0) + \":\" + to_string(codici.size());",
+        "}"
+      ],
+      "output": [
+        "X20:2",
+        "B20:2",
+        "nessuno:0"
+      ],
+      "esche": [
+        "A12:1",
+        "A12:2",
+        "X20:1"
+      ],
+      "difetti": [
+        {
+          "riga": 13,
+          "tipo": "MutazioneIterazione",
+          "indizio": "Guarda cosa succede all'indice del ciclo quando rimuovi un elemento.",
+          "spiegazione": "erase sposta a sinistra gli elementi successivi ma i viene comunque incrementato dal for: con due codici invalidi consecutivi come {\"X10\", \"X20\", \"A12\"}, \"X20\" slitta in posizione 0 ma i passa a 1 e lo salta.",
+          "correzione": "            codici.erase(codici.begin() + i--);",
+          "trappole": [
+            "            codici[i].clear();",
+            "            codici.erase(codici.begin());"
+          ]
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "cout << filtra({\"X10\", \"X20\", \"A12\"}, 'X') << endl;",
+          "atteso": "A12:1",
+          "effettivo": "X20:2"
+        },
+        {
+          "chiamata": "cout << filtra({\"A1\", \"B2\", \"C30\"}, 'X') << endl;",
+          "atteso": "C30:1",
+          "effettivo": "B2:2"
+        },
+        {
+          "chiamata": "cout << filtra({\"X10\", \"A12\", \"X20\", \"B30\"}, 'X') << endl;",
+          "atteso": "A12:2",
+          "effettivo": "A12:2"
+        },
+        {
+          "chiamata": "cout << filtra({}, 'X') << endl;",
+          "atteso": "nessuno:0",
+          "effettivo": "nessuno:0"
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "righe": [
+        "string filtra(vector<string> codici,",
+        "              char scarto) {",
+        "    for (int i = 0; i < (int)codici.size(); i++) {",
+        "        string c = codici[i];",
+        "        bool valido = c.size() >= 3 && c[0] == scarto;",
+        "        if (valido) {",
+        "            for (char ch : c) {",
+        "                if (ch == ' ')",
+        "                    valido = false;",
+        "            }",
+        "        }",
+        "        if (!valido)",
+        "            codici.erase(codici.begin() + i--);",
+        "    }",
+        "    if (codici.empty()) return \"nessuno:0\";",
+        "    return codici.at(0) + \":\" + to_string(codici.size());",
+        "}"
+      ],
+      "output": [
+        "X10:2",
+        "nessuno:0",
+        "X10:1"
+      ],
+      "esche": [
+        "A12:1",
+        "B20:2",
+        "X20:2"
+      ],
+      "difetti": [
+        {
+          "riga": 5,
+          "tipo": "CondizioneInvertita",
+          "indizio": "Guarda il controllo sul primo carattere del codice.",
+          "spiegazione": "c[0] == scarto inverte la regola sul prefisso: invece di scartare i codici che iniziano con scarto, la funzione tiene solo quelli e scarta tutti gli altri.",
+          "correzione": "        bool valido = c.size() >= 3 && c[0] != scarto;",
+          "trappole": [
+            "        bool valido = c.size() > 3 && c[0] != scarto;",
+            "        bool valido = c.size() >= 3 && c[1] != scarto;"
+          ]
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "cout << filtra({\"X10\", \"A12\"}, 'X') << endl;",
+          "atteso": "A12:1",
+          "effettivo": "X10:1"
+        },
+        {
+          "chiamata": "cout << filtra({\"X10\", \"X20\"}, 'X') << endl;",
+          "atteso": "nessuno:0",
+          "effettivo": "X10:2"
+        },
+        {
+          "chiamata": "cout << filtra({\"B1\", \"C 3\"}, 'X') << endl;",
+          "atteso": "nessuno:0",
+          "effettivo": "nessuno:0"
+        },
+        {
+          "chiamata": "cout << filtra({}, 'X') << endl;",
+          "atteso": "nessuno:0",
+          "effettivo": "nessuno:0"
+        }
+      ]
+    }
+  ],
+  "linguaggio": "cpp"
+}

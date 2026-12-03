@@ -1,0 +1,169 @@
+{
+  "id": "differenza-orari",
+  "titolo": "Durata in ore tra due orari",
+  "livello": "media",
+  "requisito": "Dati due orari nel formato 'HH:MM' (ore 00-23, minuti 00-59), restituisce la durata in ore decimali dall'inizio alla fine (orari uguali danno 0; se la fine è strettamente minore dell'inizio, considera il passaggio alla mezzanotte). Restituisce -1 se almeno un orario non è valido.",
+  "chiamata": "cout << ore_tra(\"09:00\", \"10:30\") << endl;\ncout << ore_tra(\"22:30\", \"23:30\") << endl;\ncout << ore_tra(\"23:00\", \"01:00\") << endl;",
+  "codiceSano": [
+    "int in_minuti(const string& s) {",
+    "    if (s.size() != 5 || s[2] != ':') return -1;",
+    "    for (int i = 0; i < 5; i++) {",
+    "        if (i != 2 && (s[i] < '0' || s[i] > '9'))",
+    "            return -1;",
+    "    }",
+    "    int ore = (s[0] - '0') * 10 + (s[1] - '0');",
+    "    int min = (s[3] - '0') * 10 + (s[4] - '0');",
+    "    if (ore > 23 || min > 59) return -1;",
+    "    return ore * 60 + min;",
+    "}",
+    "",
+    "double ore_tra(const string& inizio, const string& fine) {",
+    "    int m1 = in_minuti(inizio);",
+    "    int m2 = in_minuti(fine);",
+    "    if (m1 < 0 || m2 < 0) return -1;",
+    "    if (m2 < m1) m2 += 24 * 60;",
+    "    return (m2 - m1) / 60.0;",
+    "}"
+  ],
+  "varianti": [
+    {
+      "id": "v1",
+      "righe": [
+        "int in_minuti(const string& s) {",
+        "    if (s.size() != 5 || s[2] != ':') return -1;",
+        "    for (int i = 0; i < 5; i++) {",
+        "        if (i != 2 && (s[i] < '0' || s[i] > '9'))",
+        "            return -1;",
+        "    }",
+        "    int ore = (s[0] - '0') * 10 + (s[1] - '0');",
+        "    int min = (s[3] - '0') * 10 + (s[4] - '0');",
+        "    if (ore > 23 || min > 59) return -1;",
+        "    return ore * 60 + min;",
+        "}",
+        "",
+        "double ore_tra(const string& inizio, const string& fine) {",
+        "    int m1 = in_minuti(inizio);",
+        "    int m2 = in_minuti(fine);",
+        "    if (m1 < 0 || m2 < 0) return -1;",
+        "    if (m2 < m1) m2 += 24 * 60;",
+        "    return (m2 - m1) / 60;",
+        "}"
+      ],
+      "output": [
+        "1",
+        "1",
+        "2"
+      ],
+      "esche": [
+        "1.5",
+        "-22",
+        "22"
+      ],
+      "difetti": [
+        {
+          "riga": 18,
+          "tipo": "DivisioneIntera",
+          "indizio": "Guarda il calcolo finale che converte i minuti in ore.",
+          "spiegazione": "m2 - m1 e 60 sono entrambi int, quindi la divisione tronca la parte decimale prima della conversione a double: 90 minuti tra le 09:00 e le 10:30 diventano 1 invece di 1.5.",
+          "correzione": "    return (m2 - m1) / 60.0;",
+          "trappole": [
+            "    return (double)((m2 - m1) / 60);",
+            "    return m2 - m1 / 60.0;"
+          ]
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "cout << ore_tra(\"09:00\", \"10:30\") << endl;",
+          "atteso": "1.5",
+          "effettivo": "1"
+        },
+        {
+          "chiamata": "cout << ore_tra(\"22:45\", \"01:00\") << endl;",
+          "atteso": "2.25",
+          "effettivo": "2"
+        },
+        {
+          "chiamata": "cout << ore_tra(\"08:00\", \"10:00\") << endl;",
+          "atteso": "2",
+          "effettivo": "2"
+        },
+        {
+          "chiamata": "cout << ore_tra(\"25:00\", \"10:00\") << endl;",
+          "atteso": "-1",
+          "effettivo": "-1"
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "righe": [
+        "int in_minuti(const string& s) {",
+        "    if (s.size() != 5 || s[2] != ':') return -1;",
+        "    for (int i = 0; i < 5; i++) {",
+        "        if (i != 2 && (s[i] < '0' || s[i] > '9'))",
+        "            return -1;",
+        "    }",
+        "    int ore = (s[0] - '0') * 10 + (s[1] - '0');",
+        "    int min = (s[3] - '0') * 10 + (s[4] - '0');",
+        "    if (ore > 23 || min > 59) return -1;",
+        "    return ore * 60 + min;",
+        "}",
+        "",
+        "double ore_tra(const string& inizio, const string& fine) {",
+        "    int m1 = in_minuti(inizio);",
+        "    int m2 = in_minuti(fine);",
+        "    if (m1 < 0 || m2 < 0) return -1;",
+        "    if (m2 <= m1) m2 += 24 * 60;",
+        "    return (m2 - m1) / 60.0;",
+        "}"
+      ],
+      "output": [
+        "1.5",
+        "1",
+        "2"
+      ],
+      "esche": [
+        "1.3",
+        "-22",
+        "-1"
+      ],
+      "difetti": [
+        {
+          "riga": 17,
+          "tipo": "Confine",
+          "indizio": "Guarda la condizione che gestisce il passaggio alla mezzanotte.",
+          "spiegazione": "Con <= il caso m2 == m1 viene trattato come passaggio alla mezzanotte: due orari uguali (es. \"10:00\" e \"10:00\") restituiscono 24 invece di 0.",
+          "correzione": "    if (m2 < m1) m2 += 24 * 60;",
+          "trappole": [
+            "    if (m2 > m1) m2 += 24 * 60;",
+            "    if (m2 <= m1) m2 += 12 * 60;"
+          ]
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "cout << ore_tra(\"10:00\", \"10:00\") << endl;",
+          "atteso": "0",
+          "effettivo": "24"
+        },
+        {
+          "chiamata": "cout << ore_tra(\"00:00\", \"00:00\") << endl;",
+          "atteso": "0",
+          "effettivo": "24"
+        },
+        {
+          "chiamata": "cout << ore_tra(\"23:00\", \"01:00\") << endl;",
+          "atteso": "2",
+          "effettivo": "2"
+        },
+        {
+          "chiamata": "cout << ore_tra(\"09:00\", \"10:30\") << endl;",
+          "atteso": "1.5",
+          "effettivo": "1.5"
+        }
+      ]
+    }
+  ],
+  "linguaggio": "cpp"
+}

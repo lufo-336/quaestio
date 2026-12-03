@@ -1,0 +1,118 @@
+{
+  "id": "da-cifre-a-numero",
+  "titolo": "Da stringa di cifre a numero",
+  "livello": "base",
+  "requisito": "Converte una stringa di sole cifre decimali nel numero che rappresenta (la stringa vuota vale 0).",
+  "chiamata": "printf(\"%u\\n\", da_cifre(\"472\"));",
+  "codiceSano": [
+    "// Converte una stringa di sole cifre in numero.",
+    "unsigned da_cifre(const char* s) {",
+    "    unsigned valore = 0;",
+    "    size_t n = strlen(s);",
+    "    for (size_t i = 0; i < n; i++) {",
+    "        valore = valore * 10 + (s[i] - '0');",
+    "    }",
+    "    return valore;",
+    "}"
+  ],
+  "varianti": [
+    {
+      "id": "v1",
+      "righe": [
+        "// Converte una stringa di sole cifre in numero.",
+        "unsigned da_cifre(const char* s) {",
+        "    unsigned valore = 0;",
+        "    size_t n = strlen(s);",
+        "    for (size_t i = 0; i < n; i++) {",
+        "        valore = valore + (s[i] - '0');",
+        "    }",
+        "    return valore;",
+        "}"
+      ],
+      "output": [
+        "13"
+      ],
+      "esche": [
+        "472",
+        "274"
+      ],
+      "difetti": [
+        {
+          "riga": 6,
+          "tipo": "OperandoSbagliato",
+          "indizio": "Guarda l'istruzione che aggiorna valore a ogni cifra.",
+          "spiegazione": "Il valore precedente non viene moltiplicato per 10: le cifre si sommano soltanto, quindi \"472\" dà 4 + 7 + 2 = 13 invece di 472."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "printf(\"%u\\n\", da_cifre(\"905\"));",
+          "atteso": "905",
+          "effettivo": "14"
+        },
+        {
+          "chiamata": "printf(\"%u\\n\", da_cifre(\"7\"));",
+          "atteso": "7",
+          "effettivo": "7"
+        },
+        {
+          "chiamata": "printf(\"%u\\n\", da_cifre(\"\"));",
+          "atteso": "0",
+          "effettivo": "0"
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "righe": [
+        "// Converte una stringa di sole cifre in numero.",
+        "unsigned da_cifre(const char* s) {",
+        "    unsigned char valore = 0;",
+        "    size_t n = strlen(s);",
+        "    for (size_t i = 0; i < n; i++) {",
+        "        valore = valore * 10 + (s[i] - '0');",
+        "    }",
+        "    return valore;",
+        "}"
+      ],
+      "output": [
+        "216"
+      ],
+      "esche": [
+        "472",
+        "255"
+      ],
+      "difetti": [
+        {
+          "riga": 3,
+          "tipo": "Overflow",
+          "indizio": "Guarda il tipo della variabile che accumula il risultato.",
+          "spiegazione": "valore è dichiarato unsigned char (massimo 255) e va in overflow modulo 256 prima della conversione finale a unsigned: \"472\" diventa 472 mod 256 = 216 e \"300\" diventa 44."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "printf(\"%u\\n\", da_cifre(\"300\"));",
+          "atteso": "300",
+          "effettivo": "44"
+        },
+        {
+          "chiamata": "printf(\"%u\\n\", da_cifre(\"255\"));",
+          "atteso": "255",
+          "effettivo": "255"
+        },
+        {
+          "chiamata": "printf(\"%u\\n\", da_cifre(\"905\"));",
+          "atteso": "905",
+          "effettivo": "137"
+        },
+        {
+          "chiamata": "printf(\"%u\\n\", da_cifre(\"\"));",
+          "atteso": "0",
+          "effettivo": "0"
+        }
+      ]
+    }
+  ],
+  "linguaggio": "cpp"
+}

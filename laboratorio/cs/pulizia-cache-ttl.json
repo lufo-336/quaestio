@@ -3,11 +3,13 @@
   "titolo": "Cache in memoria con scadenza TTL",
   "livello": "alta",
   "requisito": "Simula una sequenza di comandi \"PUT:istante:chiave\" e \"GET:istante:chiave\" su una cache con durata ttl (una voce creata o aggiornata a t0 scade appena istante - t0 >= ttl; ogni comando rimuove prima le voci scadute). Restituisce \"non valido\" se operazioni è nullo o vuoto oppure ttl <= 0; altrimenti restituisce il numero di voci attive, i hit sulle richieste GET e la percentuale di hit arrotondata a una cifra decimale.",
-  "chiamata": "Console.WriteLine(SimulaCacheTtl(new[] { \"PUT:0:a\", \"PUT:2:a\", \"GET:4:a\", \"GET:5:b\" }, 10, false));\nConsole.WriteLine(SimulaCacheTtl(new[] { \"PUT:0:a\", \"PUT:0:b\", \"GET:1:a\", \"GET:2:a\", \"GET:3:a\", \"GET:4:x\", \"GET:5:x\", \"GET:6:x\", \"GET:7:x\", \"GET:8:x\" }, 10, false));\nConsole.WriteLine(SimulaCacheTtl(new[] { \"PUT:0:a\", \"PUT:1:b\", \"GET:5:a\", \"GET:5:b\" }, 5, false));",
+  "chiamata": "var op1 = new[] {\n    \"PUT:0:a\", \"PUT:2:a\", \"GET:4:a\", \"GET:5:b\"\n};\nConsole.WriteLine(SimulaCacheTtl(op1, 10, false));\nvar op2 = new[] {\n    \"PUT:0:a\", \"PUT:0:b\", \"GET:1:a\", \"GET:2:a\",\n    \"GET:3:a\", \"GET:4:x\", \"GET:5:x\", \"GET:6:x\",\n    \"GET:7:x\", \"GET:8:x\"\n};\nConsole.WriteLine(SimulaCacheTtl(op2, 10, false));\nvar op3 = new[] {\n    \"PUT:0:a\", \"PUT:1:b\", \"GET:5:a\", \"GET:5:b\"\n};\nConsole.WriteLine(SimulaCacheTtl(op3, 5, false));",
   "codiceSano": [
-    "string SimulaCacheTtl(string?[]? operazioni, int ttl, bool caseSensitive)",
+    "string SimulaCacheTtl(",
+    "    string?[]? operazioni, int ttl, bool caseSensitive)",
     "{",
-    "    if (operazioni == null || operazioni.Length == 0 || ttl <= 0)",
+    "    if (operazioni == null ||",
+    "        operazioni.Length == 0 || ttl <= 0)",
     "        return \"non valido\";",
     "",
     "    var cache = new List<(string Chiave, int CreatoA)>();",
@@ -38,7 +40,8 @@
     "        int indice = -1;",
     "        for (int j = 0; j < cache.Count; j++)",
     "        {",
-    "            if (string.Equals(cache[j].Chiave, chiave, modo))",
+    "            if (string.Equals(",
+    "                    cache[j].Chiave, chiave, modo))",
     "            {",
     "                indice = j;",
     "                break;",
@@ -48,7 +51,10 @@
     "        if (azione == \"PUT\")",
     "        {",
     "            if (indice >= 0)",
-    "                cache[indice] = (cache[indice].Chiave, istante);",
+    "            {",
+    "                var c = cache[indice].Chiave;",
+    "                cache[indice] = (c, istante);",
+    "            }",
     "            else",
     "                cache.Add((chiave, istante));",
     "        }",
@@ -60,17 +66,23 @@
     "        }",
     "    }",
     "",
-    "    double tasso = richieste == 0 ? 0 : Math.Round(hits * 100.0 / richieste, 1);",
-    "    return $\"attive={cache.Count}; hit={hits}/{richieste} ({tasso}%)\";",
+    "    double pct = 0;",
+    "    if (richieste > 0)",
+    "        pct = hits * 100.0 / richieste;",
+    "    double tasso = Math.Round(pct, 1);",
+    "    return $\"attive={cache.Count}; \" +",
+    "           $\"hit={hits}/{richieste} ({tasso}%)\";",
     "}"
   ],
   "varianti": [
     {
       "id": "v1",
       "righe": [
-        "string SimulaCacheTtl(string?[]? operazioni, int ttl, bool caseSensitive)",
+        "string SimulaCacheTtl(",
+        "    string?[]? operazioni, int ttl, bool caseSensitive)",
         "{",
-        "    if (operazioni == null || operazioni.Length == 0 || ttl <= 0)",
+        "    if (operazioni == null ||",
+        "        operazioni.Length == 0 || ttl <= 0)",
         "        return \"non valido\";",
         "",
         "    var cache = new List<(string Chiave, int CreatoA)>();",
@@ -101,7 +113,8 @@
         "        int indice = -1;",
         "        for (int j = 0; j < cache.Count; j++)",
         "        {",
-        "            if (string.Equals(cache[j].Chiave, chiave, modo))",
+        "            if (string.Equals(",
+        "                    cache[j].Chiave, chiave, modo))",
         "            {",
         "                indice = j;",
         "                break;",
@@ -111,7 +124,10 @@
         "        if (azione == \"PUT\")",
         "        {",
         "            if (indice > 0)",
-        "                cache[indice] = (cache[indice].Chiave, istante);",
+        "            {",
+        "                var c = cache[indice].Chiave;",
+        "                cache[indice] = (c, istante);",
+        "            }",
         "            else",
         "                cache.Add((chiave, istante));",
         "        }",
@@ -123,8 +139,12 @@
         "        }",
         "    }",
         "",
-        "    double tasso = richieste == 0 ? 0 : hits * 100 / richieste;",
-        "    return $\"attive={cache.Count}; hit={hits}/{richieste} ({tasso}%)\";",
+        "    double pct = 0;",
+        "    if (richieste > 0)",
+        "        pct = hits * 100 / richieste;",
+        "    double tasso = Math.Round(pct, 1);",
+        "    return $\"attive={cache.Count}; \" +",
+        "           $\"hit={hits}/{richieste} ({tasso}%)\";",
         "}"
       ],
       "output": [
@@ -140,48 +160,42 @@
       ],
       "difetti": [
         {
-          "riga": 28,
+          "riga": 30,
           "tipo": "MutazioneIterazione",
           "indizio": "Guarda come vengono rimosse le voci scadute dalla lista cache.",
-          "spiegazione": "Chiamare cache.Remove(voce) mentre si scorre cache con foreach modifica la collezione durante l'iterazione e lancia InvalidOperationException appena una voce scade.",
-          "correzione": "",
-          "trappole": []
+          "spiegazione": "Chiamare cache.Remove(voce) mentre si scorre cache con foreach modifica la collezione durante l'iterazione e lancia InvalidOperationException appena una voce scade."
         },
         {
-          "riga": 43,
+          "riga": 46,
           "tipo": "Confine",
           "indizio": "Controlla la condizione che verifica se la chiave da aggiornare è già presente in cache.",
-          "spiegazione": "Usare indice > 0 invece di indice >= 0 esclude il primo elemento (indice 0): invece di aggiornarlo, PUT inserisce un duplicato nella lista.",
-          "correzione": "",
-          "trappole": []
+          "spiegazione": "Usare indice > 0 invece di indice >= 0 esclude il primo elemento (indice 0): invece di aggiornarlo, PUT inserisce un duplicato nella lista."
         },
         {
-          "riga": 56,
+          "riga": 64,
           "tipo": "DivisioneIntera",
           "indizio": "Osserva l'espressione che calcola la percentuale finale di hit.",
-          "spiegazione": "hits, 100 e richieste sono tutti int: la divisione intera tronca la parte decimale (es. 37.5 diventa 37) prima dell'assegnazione a double.",
-          "correzione": "",
-          "trappole": []
+          "spiegazione": "hits, 100 e richieste sono tutti int: la divisione intera tronca la parte decimale (es. 37.5 diventa 37) prima dell'assegnazione a double."
         }
       ],
       "input": [
         {
-          "chiamata": "Console.WriteLine(SimulaCacheTtl(new[] { \"PUT:0:a\", \"PUT:1:b\", \"GET:6:b\" }, 5, true));",
+          "chiamata": "var op = new[] { \"PUT:0:a\", \"PUT:1:b\", \"GET:6:b\" };\nConsole.WriteLine(SimulaCacheTtl(op, 5, true));",
           "atteso": "attive=0; hit=0/1 (0%)",
           "effettivo": "!InvalidOperationException"
         },
         {
-          "chiamata": "Console.WriteLine(SimulaCacheTtl(new[] { \"PUT:0:a\", \"PUT:2:a\", \"GET:3:a\" }, 10, true));",
+          "chiamata": "var op = new[] { \"PUT:0:a\", \"PUT:2:a\", \"GET:3:a\" };\nConsole.WriteLine(SimulaCacheTtl(op, 10, true));",
           "atteso": "attive=1; hit=1/1 (100%)",
           "effettivo": "attive=2; hit=1/1 (100%)"
         },
         {
-          "chiamata": "Console.WriteLine(SimulaCacheTtl(new[] { \"PUT:0:a\", \"GET:1:a\", \"GET:2:a\", \"GET:3:a\", \"GET:4:x\", \"GET:4:x\", \"GET:4:x\", \"GET:4:x\", \"GET:4:x\" }, 10, true));",
+          "chiamata": "var op = new[] {\n    \"PUT:0:a\", \"GET:1:a\", \"GET:2:a\", \"GET:3:a\",\n    \"GET:4:x\", \"GET:4:x\", \"GET:4:x\", \"GET:4:x\",\n    \"GET:4:x\"\n};\nConsole.WriteLine(SimulaCacheTtl(op, 10, true));",
           "atteso": "attive=1; hit=3/8 (37.5%)",
           "effettivo": "attive=1; hit=3/8 (37%)"
         },
         {
-          "chiamata": "Console.WriteLine(SimulaCacheTtl(new[] { \"PUT:0:a\", \"PUT:1:b\", \"PUT:2:b\", \"GET:3:a\", \"GET:4:b\" }, 10, false));",
+          "chiamata": "var op = new[] {\n    \"PUT:0:a\", \"PUT:1:b\", \"PUT:2:b\",\n    \"GET:3:a\", \"GET:4:b\"\n};\nConsole.WriteLine(SimulaCacheTtl(op, 10, false));",
           "atteso": "attive=2; hit=2/2 (100%)",
           "effettivo": "attive=2; hit=2/2 (100%)"
         }
@@ -190,9 +204,11 @@
     {
       "id": "v2",
       "righe": [
-        "string SimulaCacheTtl(string?[]? operazioni, int ttl, bool caseSensitive)",
+        "string SimulaCacheTtl(",
+        "    string?[]? operazioni, int ttl, bool caseSensitive)",
         "{",
-        "    if (operazioni == null || operazioni.Length == 0 || ttl <= 0)",
+        "    if (operazioni == null ||",
+        "        operazioni.Length == 0 || ttl <= 0)",
         "        return \"non valido\";",
         "",
         "    var cache = new List<(string Chiave, int CreatoA)>();",
@@ -221,7 +237,8 @@
         "        int indice = -1;",
         "        for (int j = 0; j < cache.Count; j++)",
         "        {",
-        "            if (string.Equals(cache[j].Chiave, chiave, modo))",
+        "            if (string.Equals(",
+        "                    cache[j].Chiave, chiave, modo))",
         "            {",
         "                indice = j;",
         "                break;",
@@ -231,7 +248,10 @@
         "        if (azione == \"PUT\")",
         "        {",
         "            if (indice >= 0)",
-        "                cache[indice] = (cache[indice].Chiave, istante);",
+        "            {",
+        "                var c = cache[indice].Chiave;",
+        "                cache[indice] = (c, istante);",
+        "            }",
         "            else",
         "                cache.Add((chiave, istante));",
         "        }",
@@ -243,8 +263,12 @@
         "        }",
         "    }",
         "",
-        "    double tasso = richieste == 0 ? 0 : Math.Round(hits * 100.0 / operazioni.Length, 1);",
-        "    return $\"attive={cache.Count}; hit={hits}/{richieste} ({tasso}%)\";",
+        "    double pct = 0;",
+        "    if (richieste > 0)",
+        "        pct = hits * 100.0 / operazioni.Length;",
+        "    double tasso = Math.Round(pct, 1);",
+        "    return $\"attive={cache.Count}; \" +",
+        "           $\"hit={hits}/{richieste} ({tasso}%)\";",
         "}"
       ],
       "output": [
@@ -260,52 +284,47 @@
       ],
       "difetti": [
         {
-          "riga": 15,
+          "riga": 17,
           "tipo": "NullVuoto",
           "indizio": "Guarda come viene letta ciascuna stringa dell'array operazioni all'inizio del ciclo.",
-          "spiegazione": "Chiamare raw!.Trim() senza controllare prima che raw sia nullo o vuoto provoca NullReferenceException appena è presente una voce null.",
-          "correzione": "",
-          "trappole": []
+          "spiegazione": "Chiamare raw!.Trim() senza controllare prima che raw sia nullo o vuoto provoca NullReferenceException appena è presente una voce null."
         },
         {
-          "riga": 25,
+          "riga": 27,
           "tipo": "Confine",
           "indizio": "Controlla la condizione che decide quando una voce ha raggiunto il tempo di scadenza.",
-          "spiegazione": "La disuguaglianza stretta istante - CreatoA > ttl mantiene attiva una voce proprio nell'istante esatto della scadenza (differenza pari a ttl), quando per specifica deve già essere rimossa.",
-          "correzione": "",
-          "trappole": []
+          "spiegazione": "La disuguaglianza stretta istante - CreatoA > ttl mantiene attiva una voce proprio nell'istante esatto della scadenza (differenza pari a ttl), quando per specifica deve già essere rimossa."
         },
         {
-          "riga": 54,
+          "riga": 62,
           "tipo": "OperandoSbagliato",
           "indizio": "Osserva il denominatore usato per calcolare la percentuale di hit.",
-          "spiegazione": "La percentuale divide per operazioni.Length (che include anche i comandi PUT) invece che per richieste (solo i comandi GET).",
-          "correzione": "",
-          "trappole": []
+          "spiegazione": "La percentuale divide per operazioni.Length (che include anche i comandi PUT) invece che per richieste (solo i comandi GET)."
         }
       ],
       "input": [
         {
-          "chiamata": "Console.WriteLine(SimulaCacheTtl(new string?[] { \"PUT:0:a\", null, \"GET:2:a\" }, 5, true));",
+          "chiamata": "var op = new string?[] { \"PUT:0:a\", null, \"GET:2:a\" };\nConsole.WriteLine(SimulaCacheTtl(op, 5, true));",
           "atteso": "attive=1; hit=1/1 (100%)",
           "effettivo": "!NullReferenceException"
         },
         {
-          "chiamata": "Console.WriteLine(SimulaCacheTtl(new[] { \"PUT:0:a\", \"GET:5:a\" }, 5, true));",
+          "chiamata": "var op = new[] { \"PUT:0:a\", \"GET:5:a\" };\nConsole.WriteLine(SimulaCacheTtl(op, 5, true));",
           "atteso": "attive=0; hit=0/1 (0%)",
           "effettivo": "attive=1; hit=1/1 (50%)"
         },
         {
-          "chiamata": "Console.WriteLine(SimulaCacheTtl(new[] { \"PUT:0:a\", \"PUT:1:b\", \"GET:2:a\", \"GET:3:b\" }, 10, true));",
+          "chiamata": "var op = new[] {\n    \"PUT:0:a\", \"PUT:1:b\", \"GET:2:a\", \"GET:3:b\"\n};\nConsole.WriteLine(SimulaCacheTtl(op, 10, true));",
           "atteso": "attive=2; hit=2/2 (100%)",
           "effettivo": "attive=2; hit=2/2 (50%)"
         },
         {
-          "chiamata": "Console.WriteLine(SimulaCacheTtl(new[] { \"PUT:0:a\", \"PUT:3:b\", \"GET:6:a\", \"GET:7:x\" }, 5, true));",
+          "chiamata": "var op = new[] {\n    \"PUT:0:a\", \"PUT:3:b\", \"GET:6:a\", \"GET:7:x\"\n};\nConsole.WriteLine(SimulaCacheTtl(op, 5, true));",
           "atteso": "attive=1; hit=0/2 (0%)",
           "effettivo": "attive=1; hit=0/2 (0%)"
         }
       ]
     }
-  ]
+  ],
+  "linguaggio": "cs"
 }

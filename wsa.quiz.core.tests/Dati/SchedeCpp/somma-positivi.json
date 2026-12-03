@@ -1,0 +1,76 @@
+{
+  "id": "somma-positivi",
+  "titolo": "Somma dei valori positivi",
+  "livello": "base",
+  "requisito": "Somma i soli valori positivi tra i primi n elementi di un vettore (n non supera la dimensione del vettore).",
+  "chiamata": "cout << somma_positivi({4, -1, 7, 2}, 4) << endl;",
+  "codiceSano": [
+    "int somma_positivi(const vector<int>& v, int n) {",
+    "    int somma = 0;",
+    "    for (int i = 0; i < n; i++) {",
+    "        int valore = v.at(i);",
+    "        if (valore > 0)",
+    "            somma += valore;",
+    "    }",
+    "    return somma;",
+    "}"
+  ],
+  "varianti": [
+    {
+      "id": "v1",
+      "righe": [
+        "int somma_positivi(const vector<int>& v, int n) {",
+        "    int somma = 0;",
+        "    for (int i = 0; i <= n; i++) {",
+        "        int valore = v.at(i);",
+        "        if (valore > 0)",
+        "            somma += valore;",
+        "    }",
+        "    return somma;",
+        "}"
+      ],
+      "esche": [ "13", "11" ],
+      "difetti": [
+        {
+          "riga": 3,
+          "tipo": "Confine",
+          "indizio": "Guarda la condizione del ciclo for.",
+          "spiegazione": "Con i <= n il ciclo legge n + 1 elementi: se n è la dimensione del vettore, v.at(n) lancia out_of_range; altrimenti somma un elemento di troppo se è positivo."
+        }
+      ],
+      "input": [
+        { "chiamata": "cout << somma_positivi({4, -1, 7, 2}, 3) << endl;" },
+        { "chiamata": "cout << somma_positivi({5, 3, 2}, 3) << endl;" },
+        { "chiamata": "cout << somma_positivi({6, -4, -9}, 2) << endl;" }
+      ]
+    },
+    {
+      "id": "v2",
+      "righe": [
+        "int somma_positivi(const vector<int>& v, int n) {",
+        "    int somma = 0;",
+        "    for (int i = 0; i < n; i++) {",
+        "        int valore = v.at(i);",
+        "        if (valore > 0)",
+        "            somma += i;",
+        "    }",
+        "    return somma;",
+        "}"
+      ],
+      "esche": [ "13", "11" ],
+      "difetti": [
+        {
+          "riga": 6,
+          "tipo": "OperandoSbagliato",
+          "indizio": "Guarda che cosa viene aggiunto alla somma.",
+          "spiegazione": "Alla somma viene aggiunto l'indice i invece del valore trovato in quella posizione, quindi il risultato dipende dalle posizioni dei positivi e non dai loro valori."
+        }
+      ],
+      "input": [
+        { "chiamata": "cout << somma_positivi({4, -1, 7, 2}, 3) << endl;" },
+        { "chiamata": "cout << somma_positivi({5, 3, 2}, 3) << endl;" },
+        { "chiamata": "cout << somma_positivi({-3, -8}, 2) << endl;" }
+      ]
+    }
+  ]
+}

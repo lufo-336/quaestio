@@ -1,0 +1,257 @@
+{
+  "id": "fatturazione-abbonamenti",
+  "titolo": "Fatturazione abbonamenti",
+  "livello": "alta",
+  "requisito": "Dati un dizionario piani (nome -> (canone, inclusi, extra)) e una lista utenze (cliente, piano, posti, attivo), calcola i conti delle sole utenze attive ignorando voci None o con cliente None/vuoto (senza modificare piani). Un piano sconosciuto o None o posti < 0 sollevano ValueError; ogni posto oltre inclusi costa extra. Restituisce \"non valido\" se piani o utenze è None; altrimenti attive, ricavo totale, media (1 decimale) e il primo cliente con conto massimo (\"-\" se nessuna).",
+  "chiamata": "p = {\"base\": (20, 5, 3), \"pro\": (50, 10, 4)}\nu1 = [(\"Alfa\", \"base\", 7, True), (\"Beta\", \"PRO\", 8, True)]\nu2 = [None, (\"Gamma\", \"base\", 5, False)]\nprint(riepilogo_fatture(p, u1 + u2))\nu3 = [(\"Delta\", \"base\", 5, True), (\"Eva\", \"base\", 4, True)]\nprint(riepilogo_fatture(p, u3))\nu4 = [(None, \"base\", 5, True), (\"Eta\", \"vip\", 2, True)]\nprint(riepilogo_fatture(p, u4))",
+  "codiceSano": [
+    "def costo_piano(tariffa, posti):",
+    "    canone, inclusi, extra = tariffa",
+    "    if posti <= inclusi:",
+    "        return canone",
+    "    eccedenza = posti - inclusi",
+    "    return canone + eccedenza * extra",
+    "",
+    "",
+    "def riepilogo_fatture(piani, utenze):",
+    "    if piani is None or utenze is None:",
+    "        return \"non valido\"",
+    "    listino = {}",
+    "    for k, v in piani.items():",
+    "        if k is not None and k.strip():",
+    "            listino[k.strip().lower()] = v",
+    "    attive = 0",
+    "    ricavo = 0",
+    "    migliore = \"-\"",
+    "    max_conto = -1",
+    "    for voce in utenze:",
+    "        if voce is None or len(voce) != 4:",
+    "            continue",
+    "        cliente, piano, posti, attivo = voce",
+    "        if cliente is None or not cliente.strip():",
+    "            continue",
+    "        if not attivo:",
+    "            continue",
+    "        if piano is None or posti < 0:",
+    "            raise ValueError(\"Utenza non valida\")",
+    "        chiave = piano.strip().lower()",
+    "        if chiave not in listino:",
+    "            raise ValueError(\"Piano sconosciuto\")",
+    "        conto = costo_piano(listino[chiave], posti)",
+    "        attive += 1",
+    "        ricavo += conto",
+    "        if conto > max_conto:",
+    "            max_conto = conto",
+    "            migliore = cliente.strip()",
+    "    if attive == 0:",
+    "        media = 0.0",
+    "    else:",
+    "        media = round(ricavo / attive, 1)",
+    "    esito = f\"att={attive}; tot={ricavo}\"",
+    "    return f\"{esito}; med={media}; top={migliore}\""
+  ],
+  "varianti": [
+    {
+      "id": "v1",
+      "righe": [
+        "def costo_piano(tariffa, posti):",
+        "    canone, inclusi, extra = tariffa",
+        "    if posti <= inclusi:",
+        "        return canone",
+        "    eccedenza = posti",
+        "    return canone + eccedenza * extra",
+        "",
+        "",
+        "def riepilogo_fatture(piani, utenze):",
+        "    if piani is None or utenze is None:",
+        "        return \"non valido\"",
+        "    listino = {}",
+        "    for k, v in piani.items():",
+        "        if k is not None and k.strip():",
+        "            listino[k.strip().lower()] = v",
+        "    attive = 0",
+        "    ricavo = 0",
+        "    migliore = \"-\"",
+        "    max_conto = -1",
+        "    for voce in utenze:",
+        "        if voce is None or len(voce) != 4:",
+        "            continue",
+        "        cliente, piano, posti, attivo = voce",
+        "        if not cliente.strip():",
+        "            continue",
+        "        if not attivo:",
+        "            continue",
+        "        if piano is None or posti < 0:",
+        "            raise ValueError(\"Utenza non valida\")",
+        "        chiave = piano.strip().lower()",
+        "        if chiave not in listino:",
+        "            raise ValueError(\"Piano sconosciuto\")",
+        "        conto = costo_piano(listino[chiave], posti)",
+        "        attive += 1",
+        "        ricavo += conto",
+        "        if conto >= max_conto:",
+        "            max_conto = conto",
+        "            migliore = cliente.strip()",
+        "    if attive == 0:",
+        "        media = 0.0",
+        "    else:",
+        "        media = round(ricavo / attive, 1)",
+        "    esito = f\"att={attive}; tot={ricavo}\"",
+        "    return f\"{esito}; med={media}; top={migliore}\""
+      ],
+      "output": [
+        "att=2; tot=91; med=45.5; top=Beta",
+        "att=2; tot=40; med=20.0; top=Eva",
+        "!AttributeError"
+      ],
+      "esche": [
+        "att=2; tot=76; med=38.0; top=Beta",
+        "att=2; tot=40; med=20.0; top=Delta",
+        "!ValueError",
+        "att=2; tot=91; med=45.5; top=Alfa"
+      ],
+      "difetti": [
+        {
+          "riga": 24,
+          "tipo": "NullVuoto",
+          "indizio": "Controlla la guardia sul nome del cliente prima di usare .strip().",
+          "spiegazione": "Chiamare cliente.strip() senza verificare prima cliente is None solleva AttributeError appena una voce ha cliente nullo."
+        },
+        {
+          "riga": 5,
+          "tipo": "OperandoSbagliato",
+          "indizio": "Guarda come viene calcolata l'eccedenza di posti in costo_piano.",
+          "spiegazione": "Assegnare eccedenza = posti senza sottrarre inclusi fa pagare la tariffa extra su tutti i posti anziché solo su quelli oltre la soglia."
+        },
+        {
+          "riga": 36,
+          "tipo": "Confine",
+          "indizio": "Osserva il confronto usato per aggiornare il cliente con conto massimo.",
+          "spiegazione": "Usare conto >= max_conto al posto di > sostituisce il massimo precedente in caso di parità, restituendo l'ultimo cliente anziché il primo."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "p = {\"base\": (20, 5, 3)}\nprint(riepilogo_fatture(p, [(None, \"base\", 4, True)]))",
+          "atteso": "att=0; tot=0; med=0.0; top=-",
+          "effettivo": "!AttributeError"
+        },
+        {
+          "chiamata": "p = {\"base\": (20, 5, 3)}\nprint(riepilogo_fatture(p, [(\"Alfa\", \"base\", 7, True)]))",
+          "atteso": "att=1; tot=26; med=26.0; top=Alfa",
+          "effettivo": "att=1; tot=41; med=41.0; top=Alfa"
+        },
+        {
+          "chiamata": "p = {\"base\": (20, 5, 3)}\nu = [(\"A\", \"base\", 3, True), (\"B\", \"base\", 4, True)]\nprint(riepilogo_fatture(p, u))",
+          "atteso": "att=2; tot=40; med=20.0; top=A",
+          "effettivo": "att=2; tot=40; med=20.0; top=B"
+        },
+        {
+          "chiamata": "p = {\"base\": (20, 5, 3)}\nprint(riepilogo_fatture(p, [(\"A\", \"base\", 5, True)]))",
+          "atteso": "att=1; tot=20; med=20.0; top=A",
+          "effettivo": "att=1; tot=20; med=20.0; top=A"
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "righe": [
+        "def costo_piano(tariffa, posti):",
+        "    canone, inclusi, extra = tariffa",
+        "    if posti >= inclusi:",
+        "        return canone",
+        "    eccedenza = posti - inclusi",
+        "    return canone + eccedenza * extra",
+        "",
+        "",
+        "def riepilogo_fatture(piani, utenze):",
+        "    if piani is None or utenze is None:",
+        "        return \"non valido\"",
+        "    listino = {}",
+        "    for k, v in piani.items():",
+        "        if k is not None and k.strip():",
+        "            listino[k.strip().lower()] = v",
+        "    attive = 0",
+        "    ricavo = 0",
+        "    migliore = \"-\"",
+        "    max_conto = -1",
+        "    for voce in utenze:",
+        "        if voce is None or len(voce) != 4:",
+        "            continue",
+        "        cliente, piano, posti, attivo = voce",
+        "        if cliente is None or not cliente.strip():",
+        "            continue",
+        "        if not attivo:",
+        "            continue",
+        "        try:",
+        "            if piano is None or posti < 0:",
+        "                raise ValueError(\"Utenza non valida\")",
+        "            chiave = piano.strip().lower()",
+        "            if chiave not in listino:",
+        "                raise ValueError(\"Piano sconosciuto\")",
+        "        except ValueError:",
+        "            continue",
+        "        conto = costo_piano(listino[chiave], posti)",
+        "        attive += 1",
+        "        ricavo += conto",
+        "        if conto > max_conto:",
+        "            max_conto = conto",
+        "            migliore = cliente.strip()",
+        "    if attive == 0:",
+        "        media = 0.0",
+        "    else:",
+        "        media = round(ricavo / attive, 1)",
+        "    esito = f\"att={attive}; tot={ricavo}\"",
+        "    return f\"{esito}; med={media}; top={migliore}\""
+      ],
+      "output": [
+        "att=2; tot=62; med=31.0; top=Beta",
+        "att=2; tot=37; med=18.5; top=Delta",
+        "att=0; tot=0; med=0.0; top=-"
+      ],
+      "esche": [
+        "att=2; tot=76; med=38.0; top=Beta",
+        "att=2; tot=40; med=20.0; top=Delta",
+        "!ValueError",
+        "att=2; tot=62; med=31; top=Beta"
+      ],
+      "difetti": [
+        {
+          "riga": 3,
+          "tipo": "CondizioneInvertita",
+          "indizio": "Controlla la condizione iniziale in costo_piano.",
+          "spiegazione": "La condizione posti >= inclusi è invertita rispetto a <=: quando si supera la soglia applica il solo canone base e quando si resta sotto sottrae extra negativi."
+        },
+        {
+          "riga": 34,
+          "tipo": "EccezioneInghiottita",
+          "indizio": "Guarda come viene trattato ValueError durante la validazione di piano e posti.",
+          "spiegazione": "Il blocco except ValueError inghiotte l'errore di piano sconosciuto o posti negativi e salta l'utenza invece di far fallire l'elaborazione."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "p = {\"base\": (20, 5, 3)}\nprint(riepilogo_fatture(p, [(\"Alfa\", \"base\", 7, True)]))",
+          "atteso": "att=1; tot=26; med=26.0; top=Alfa",
+          "effettivo": "att=1; tot=20; med=20.0; top=Alfa"
+        },
+        {
+          "chiamata": "p = {\"base\": (20, 5, 3)}\nprint(riepilogo_fatture(p, [(\"Alfa\", \"vip\", 5, True)]))",
+          "atteso": "!ValueError",
+          "effettivo": "att=0; tot=0; med=0.0; top=-"
+        },
+        {
+          "chiamata": "p = {\"a\": (10, 5, 2), \"b\": (15, 5, 2)}\nu = [(\"A\", \"a\", 5, True), (\"B\", \"b\", 5, True)]\nprint(riepilogo_fatture(p, u))",
+          "atteso": "att=2; tot=25; med=12.5; top=B",
+          "effettivo": "att=2; tot=25; med=12.5; top=B"
+        },
+        {
+          "chiamata": "p = {\"base\": (20, 5, 3)}\nprint(riepilogo_fatture(p, [(\"A\", \"base\", 5, False)]))",
+          "atteso": "att=0; tot=0; med=0.0; top=-",
+          "effettivo": "att=0; tot=0; med=0.0; top=-"
+        }
+      ]
+    }
+  ],
+  "linguaggio": "py"
+}

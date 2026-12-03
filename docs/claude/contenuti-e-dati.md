@@ -122,22 +122,28 @@ cartella è inclusa con wildcard in `Wsa.Quiz.App.csproj` (`AvaloniaResource` so
 in `Wsa.Quiz.Desktop.csproj` (`None` con `CopyToOutputDirectory`): **non lasciare file `.json` temporanei**
 dentro `laboratorio/`.
 
-Stato v1 (2026-11-27): linguaggio **C# (`cs`)**, **9 schede / 18 varianti** (2 varianti per scheda, tutte con
-traduzione inglese):
-- `base` (8–12 righe, 1 difetto): `media-voti`, `conta-vocali`, `massimo-lista`;
-- `media` (15–25 righe, 1 difetto + correzione e 2 trappole): `sconto-ordine`, `verifica-accesso`, `verifica-buffer`;
-- `alta` (30+ righe, 2–3 difetti per la review completa): `paginazione-catalogo`, `parser-righe-csv`, `pulizia-cache-ttl`.
+Stato (2026-12-03): **3 linguaggi × 15 schede** (5 per livello, 2 varianti per scheda, tutte con traduzione
+inglese), quindi 45 schede / 90 varianti. Livelli: `base` 8–12 righe e 1 difetto; `media` 15–25 righe, 1 difetto,
+correzione e 2 trappole; `alta` 30+ righe e 2–3 difetti per la review completa.
 
-Dal 2026-11-27 anche **Python (`py`)**, stessa struttura (9 schede / 18 varianti, traduzione inglese):
-- `base`: `normalizza-email`, `filtra-finestra`, `lotti-spedizione`;
-- `media`: `budget-categorie`, `parametri-query`, `merge-intervalli`;
-- `alta`: `prenotazione-magazzino`, `verifica-sla-servizi`, `coda-retry-job`.
+- **C# (`cs`)**:
+  - `base`: `conta-vocali`, `costo-ore-progetto`, `massimo-lista`, `media-voti`, `rimuovi-prenotazioni`;
+  - `media`: `aggiorna-licenze-team`, `estrai-riferimento-oggetto`, `sconto-ordine`, `verifica-accesso`, `verifica-buffer`;
+  - `alta`: `elabora-movimenti-conto`, `paginazione-catalogo`, `parser-righe-csv`, `pulizia-cache-ttl`, `rendiconto-interventi`.
+- **Python (`py`)**:
+  - `base`: `filtra-finestra`, `lotti-spedizione`, `normalizza-email`, `podio-gara`, `somma-premi`;
+  - `media`: `budget-categorie`, `merge-intervalli`, `parametri-query`, `variazioni-visite`, `verifica-permessi`;
+  - `alta`: `coda-retry-job`, `fatturazione-abbonamenti`, `prenotazione-magazzino`, `prenotazione-sale`, `verifica-sla-servizi`.
+- **C / C++ (`cpp`)**:
+  - `base`: `conta-parole`, `da-cifre-a-numero`, `inverti-buffer`, `percentuale-alte`, `somma-byte`;
+  - `media`: `checksum-pacchetto`, `differenza-orari`, `filtra-codici`, `parsing-chiave-valore`, `validazione-ipv4`;
+  - `alta`: `allocatore-blocchi`, `coda-circolare-log`, `compressione-rle`, `interprete-comandi-kv`, `valutatore-rpn`.
 
 ### Formato JSON (`wsa.quiz.core/Models/Laboratorio/`)
 
 - **`SchedaLab` (`SchedaLab.cs`)**:
   - `id`: kebab-case ASCII (`^[a-z0-9]+(-[a-z0-9]+)*$`, `ValidatoreImportSchede.IdValido`), unico nel linguaggio (es. `"media-voti"`), senza `:`, `/` o `..`;
-  - `linguaggio` (`[JsonPropertyName("linguaggio")]`): id del linguaggio (`"cs"`, `"py"`, tra quelli di `LaboratorioService.Linguaggi`). Obbligatorio nei file importati dall'utente (scritto automaticamente dal motore con `--write`); nelle schede incluse può mancare perché `LaboratorioService.CaricaSchede` lo valorizza in base alla cartella (`laboratorio/<ling>/`);
+  - `linguaggio` (`[JsonPropertyName("linguaggio")]`): id del linguaggio (`"cs"`, `"py"`, `"cpp"`, tra quelli di `LaboratorioService.Linguaggi`). Obbligatorio nei file importati dall'utente (scritto automaticamente dal motore con `--write`); nelle schede incluse può mancare perché `LaboratorioService.CaricaSchede` lo valorizza in base alla cartella (`laboratorio/<ling>/`);
   - `Propria` (`[JsonIgnore]`): `true` per le schede caricate dalla cartella utente (`ContenutiUtenteService.CaricaSchedeUtente`), `false` per le incluse;
   - `titolo`: titolo breve mostrato in testa;
   - `livello`: `"base"`, `"media"` o `"alta"` (`LivelliLab`);
@@ -177,6 +183,7 @@ Dal 2026-11-27 anche **Python (`py`)**, stessa struttura (9 schede / 18 varianti
 - **Script C#**: `codiceSano` e `righe` sono codice C# valido come script top-level (funzioni a livello superiore, senza `class Program` o `Main`), eseguito con gli using impliciti `System`, `System.Linq`, `System.Collections.Generic`, `System.Text`.
 - **Eccezioni non gestite**: se l'esecuzione solleva un'eccezione, l'output registrato in `output`, `atteso` o `effettivo` consiste nelle eventuali righe stampate fino a quel punto seguite da una riga `!NomeEccezione` (es. `!NullReferenceException`, `!DivideByZeroException`, `!ArgumentOutOfRangeException`). Nelle stringhe multilinea (`chiamata`, `atteso`, `effettivo`) le righe sono separate da `\n`.
 - **Script Python** (`laboratorio/py/`): modulo Python 3 con funzioni a livello superiore, la `chiamata` stampa con `print(...)`. Gli output sono quelli reali di `print` (`True`, `None`, `90.0`, `[1, 2]`); un'eccezione non gestita dà `!NomeEccezione` (es. `!ZeroDivisionError`), un `SyntaxError`/`IndentationError` conta come "non compila" (ammesso solo nelle trappole). Il motore lancia `py -3` su Windows e `python3` altrove: per eseguire o verificare schede Python serve Python 3 installato.
+- **C / C++** (`laboratorio/cpp/`): funzioni libere compilate con `g++ -std=c++17 -O0 -w` (da installare a parte; su Windows MinGW-w64). Il motore (`EsecutoreLab.EseguiCpp`) antepone un preambolo fisso con gli header standard e `using namespace std;` e genera la `main`: un'eccezione non gestita dà `!NomeTipo` senza `std::` (es. `!out_of_range`), un segnale fatale `!SIGSEGV`/`!SIGFPE`/`!SIGABRT` tramite un gestore installato nella `main` (uguale su Linux, macOS e Windows), un errore di `g++` conta come "non compila". Le schede non devono contenere comportamento indefinito (regola in §6.2 della guida): controllo utile con `-fsanitize=undefined,bounds-strict -fsanitize-trap=all -D_GLIBCXX_DEBUG` (su Fedora mancano libasan/libubsan, la modalità trap non ne ha bisogno).
 - **Cultura invariante**: tutti gli output sono valutati con `CultureInfo.InvariantCulture` (decimali col punto, es. `7.5`). Nell'esecutore C# del motore (`generazione-laboratorio/motore-laboratorio.cs`, `EsecutoreLab.EseguiCSharp`), oltre a impostare `CultureInfo.CurrentCulture = CultureInfo.InvariantCulture`, lo `StringWriter` passato a `Console.SetOut` va costruito esplicitamente con `new StringWriter(CultureInfo.InvariantCulture)`: `TextWriter` fissa infatti il proprio `FormatProvider` al momento della costruzione, perciò un `new StringWriter()` senza argomenti cattura la cultura del sistema operativo (formattando `7,5` su macchine italiane).
 
 ### Scrivere schede nuove (`generazione-laboratorio/motore-laboratorio.cs`)
@@ -187,7 +194,7 @@ dall'app (*Gestione contenuti → Laboratorio → Genera con l'IA*). Il motore �
 **un solo file** (`#:package Microsoft.CodeAnalysis.CSharp.Scripting@5.12.0`, `#:property PublishAot=false`),
 indipendente dal repo:
 
-- **Preparazione bozza**: `dotnet run generazione-laboratorio/motore-laboratorio.cs -- <bozza.json> <cs|py> [--write]`
+- **Preparazione bozza**: `dotnet run generazione-laboratorio/motore-laboratorio.cs -- <bozza.json> <cs|py|cpp> [--write]`
   controlla i vincoli strutturali prima dell'esecuzione, esegue il codice, calcola `output`/`atteso`/`effettivo`,
   verifica esche, input, correzione e trappole e, con `--write`, scrive il JSON finale comprensivo del campo
   `"linguaggio"`. Se lanciato **dentro il repo** (trova `Wsa.Quiz.sln` risalendo le cartelle) scrive in

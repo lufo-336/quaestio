@@ -1,0 +1,38 @@
+{
+  "titolo": "RLE compression with length check",
+  "requisito": "Compresses a digit-free ASCII string into RLE format (<count><char>, e.g. 'aaabb' -> '3a2b') in a buffer of capacity cap (4..64); if ignora_spazi is true spaces are skipped. Then reconstructs the original length from the written counts and returns '<rle> [<tot>]', or 'non valido' (src null/empty or cap outside 4..64) or 'overflow' if it does not fit including '\\0'.",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Check how count digits are converted to numbers during the verification pass.",
+          "spiegazione": "Adding tmp[p] without subtracting '0' uses the character's ASCII code (e.g. '3' is 51) instead of its numeric value, corrupting the reconstructed total."
+        },
+        {
+          "indizio": "Look at the condition deciding whether to skip spaces while scanning.",
+          "spiegazione": "The negation ! before ignora_spazi inverts the flag: spaces are compressed when they should be skipped and skipped when they should be kept."
+        },
+        {
+          "indizio": "Look at the type used to store the length of each repeated character run.",
+          "spiegazione": "uint8_t only holds values 0..255: a run of 260 identical characters wraps around modulo 256 to 4."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Look at how index i advances at the end of a run of identical characters.",
+          "spiegazione": "Incrementing i++ instead of i = j fails to skip past the compressed run, recompressing every suffix of the repetition (e.g. 'aaab' becomes '3a2a1a1b')."
+        },
+        {
+          "indizio": "Check the capacity limit before copying pezzo into tmp.",
+          "spiegazione": "Using pos + k > cap instead of >= fails to reserve the byte for the '\\0' terminator, accepting a string of exactly cap characters instead of reporting 'overflow'."
+        },
+        {
+          "indizio": "Look at the initial validation checks on the source string src.",
+          "spiegazione": "The src[0] == '\\0' check is missing: passing an empty string returns ' [0]' instead of 'non valido'."
+        }
+      ]
+    }
+  }
+}

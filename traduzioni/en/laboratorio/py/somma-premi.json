@@ -1,0 +1,22 @@
+{
+  "titolo": "Production bonus sum",
+  "requisito": "Given a list of bonuses as strings and an integer threshold, converts each entry with int (ignoring None values) and sums only bonuses at least equal to the threshold. A non-numeric string is an error.",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Look at what happens in the except block when an entry is not a number.",
+          "spiegazione": "Assigning val = 0 inside except ValueError swallows the conversion error on a non-numeric string (\"n/d\") instead of letting it fail."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Check the inequality that decides which bonuses to add.",
+          "spiegazione": "The condition val < soglia is inverted compared to >=: it sums bonuses below the threshold (80) and excludes valid ones at least equal to 100."
+        }
+      ]
+    }
+  }
+}

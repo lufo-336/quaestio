@@ -1,0 +1,22 @@
+{
+  "titolo": "Remaining permissions check",
+  "requisito": "Given a mappa dictionary (user -> set of lowercase permissions), a revoche list (ignoring None/empty entries, whitespace, and case), and a target list of users, counts for target users how many keep at least one permission after revocations and the total remaining permissions, without modifying mappa (missing users have 0 permissions). Returns \"nessun utente\" if mappa is None or target is empty/None.",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Look at what mappa.get returns when a user is missing.",
+          "spiegazione": "Without a default value in mappa.get(utente), a missing user (\"eva\") returns None and set(None) raises TypeError."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Check what object the inner revocation loop iterates over.",
+          "spiegazione": "Iterating directly over the residui set while calling residui.remove(p) mutates the set during iteration and raises RuntimeError."
+        }
+      ]
+    }
+  }
+}

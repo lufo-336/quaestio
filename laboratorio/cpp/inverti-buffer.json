@@ -1,0 +1,122 @@
+{
+  "id": "inverti-buffer",
+  "titolo": "Inversione di un buffer di caratteri",
+  "livello": "base",
+  "requisito": "Inverte sul posto l'ordine dei primi n caratteri di un buffer.",
+  "chiamata": "char s[] = \"stampa\";\ninverti(s, 6);\nprintf(\"%s\\n\", s);",
+  "codiceSano": [
+    "// Inverte sul posto i primi n caratteri del buffer.",
+    "void inverti(char* buf, int n) {",
+    "    int i = 0;",
+    "    int j = n - 1;",
+    "    while (i < j) {",
+    "        char tmp = buf[i];",
+    "        buf[i] = buf[j];",
+    "        buf[j] = tmp;",
+    "        i++;",
+    "        j--;",
+    "    }",
+    "}"
+  ],
+  "varianti": [
+    {
+      "id": "v1",
+      "righe": [
+        "// Inverte sul posto i primi n caratteri del buffer.",
+        "void inverti(char* buf, int n) {",
+        "    int i = 0;",
+        "    int j = n - 2;",
+        "    while (i < j) {",
+        "        char tmp = buf[i];",
+        "        buf[i] = buf[j];",
+        "        buf[j] = tmp;",
+        "        i++;",
+        "        j--;",
+        "    }",
+        "}"
+      ],
+      "output": [
+        "pmatsa"
+      ],
+      "esche": [
+        "apmats",
+        "stampa"
+      ],
+      "difetti": [
+        {
+          "riga": 4,
+          "tipo": "Confine",
+          "indizio": "Guarda il valore iniziale dell'indice j.",
+          "spiegazione": "j parte da n - 2 e non da n - 1: l'ultimo carattere resta al suo posto e solo i primi n - 1 vengono invertiti. \"stampa\" diventa \"pmatsa\"."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "char a[] = \"ciao\";\ninverti(a, 4);\nprintf(\"%s\\n\", a);",
+          "atteso": "oaic",
+          "effettivo": "aico"
+        },
+        {
+          "chiamata": "char b[] = \"ab\";\ninverti(b, 2);\nprintf(\"%s\\n\", b);",
+          "atteso": "ba",
+          "effettivo": "ab"
+        },
+        {
+          "chiamata": "char c[] = \"x\";\ninverti(c, 1);\nprintf(\"%s\\n\", c);",
+          "atteso": "x",
+          "effettivo": "x"
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "righe": [
+        "// Inverte sul posto i primi n caratteri del buffer.",
+        "void inverti(char* buf, int n) {",
+        "    int i = 0;",
+        "    int j = n - 1;",
+        "    while (i < j) {",
+        "        char tmp = buf[i];",
+        "        buf[i] = buf[j];",
+        "        buf[j] = buf[i];",
+        "        i++;",
+        "        j--;",
+        "    }",
+        "}"
+      ],
+      "output": [
+        "apmmpa"
+      ],
+      "esche": [
+        "apmats",
+        "stampa"
+      ],
+      "difetti": [
+        {
+          "riga": 8,
+          "tipo": "OperandoSbagliato",
+          "indizio": "Guarda da dove viene preso il valore assegnato a buf[j].",
+          "spiegazione": "buf[j] riceve buf[i], che è già stato sovrascritto, e non il valore salvato in tmp: la prima metà viene specchiata sulla seconda e \"stampa\" diventa \"apmmpa\"."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "char a[] = \"ciao\";\ninverti(a, 4);\nprintf(\"%s\\n\", a);",
+          "atteso": "oaic",
+          "effettivo": "oaao"
+        },
+        {
+          "chiamata": "char b[] = \"abba\";\ninverti(b, 4);\nprintf(\"%s\\n\", b);",
+          "atteso": "abba",
+          "effettivo": "abba"
+        },
+        {
+          "chiamata": "char c[] = \"ab\";\ninverti(c, 2);\nprintf(\"%s\\n\", c);",
+          "atteso": "ba",
+          "effettivo": "bb"
+        }
+      ]
+    }
+  ],
+  "linguaggio": "cpp"
+}

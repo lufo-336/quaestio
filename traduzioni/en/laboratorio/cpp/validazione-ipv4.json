@@ -1,0 +1,22 @@
+{
+  "titolo": "IPv4 address validation and sum",
+  "requisito": "Checks whether a string represents a valid IPv4 address: four decimal numbers from 0 to 255 separated by '.', with no redundant leading zeros (e.g. '01') or other characters. Returns the sum of the four octets if valid, otherwise -1.",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Look at the check on the maximum value of each octet.",
+          "spiegazione": "The condition uses val >= 255 instead of val > 255, rejecting octet 255 which is valid in IPv4 (for example, 255.255.255.0 returns -1 instead of 765)."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Look at how each digit character is converted into a numeric value.",
+          "spiegazione": "- '0' is missing on ip[i]: the character's ASCII code is added instead ('0' = 48, '1' = 49, ...), so \"1.2.3.4\" sums 49 + 50 + 51 + 52 = 202 and any two-digit octet immediately exceeds 255."
+        }
+      ]
+    }
+  }
+}

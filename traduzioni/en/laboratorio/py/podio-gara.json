@@ -1,0 +1,22 @@
+{
+  "titolo": "Best race times podium",
+  "requisito": "Given a list of integer race times and the number n of podium places, discards non-positive values and returns the best n times in ascending order without modifying the input list; returns [] if the list is empty or n <= 0.",
+  "varianti": {
+    "v1": {
+      "difetti": [
+        {
+          "indizio": "Look at what the method called on validi returns.",
+          "spiegazione": "validi.sort() sorts the list in place and returns None, so ordinati becomes None and slicing ordinati[:n] raises TypeError."
+        }
+      ]
+    },
+    "v2": {
+      "difetti": [
+        {
+          "indizio": "Check the upper bound of the final slice.",
+          "spiegazione": "In Python the stop index of a slice is exclusive, so [:n - 1] returns n - 1 items (only 2 instead of 3) rather than the top n."
+        }
+      ]
+    }
+  }
+}

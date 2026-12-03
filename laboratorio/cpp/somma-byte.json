@@ -1,0 +1,121 @@
+{
+  "id": "somma-byte",
+  "titolo": "Somma dei byte di un buffer",
+  "livello": "base",
+  "requisito": "Calcola la somma esatta dei primi n byte di un buffer (0 se n <= 0).",
+  "chiamata": "unsigned char buf[] = {100, 120, 80};\nprintf(\"%u\\n\", somma_byte(buf, 3));",
+  "codiceSano": [
+    "// Somma i byte del buffer.",
+    "unsigned somma_byte(const unsigned char* dati, int n) {",
+    "    unsigned somma = 0;",
+    "    int i = 0;",
+    "    while (i < n) {",
+    "        somma += dati[i];",
+    "        i++;",
+    "    }",
+    "    return somma;",
+    "}"
+  ],
+  "varianti": [
+    {
+      "id": "v1",
+      "righe": [
+        "// Somma i byte del buffer.",
+        "unsigned somma_byte(const unsigned char* dati, int n) {",
+        "    unsigned char somma = 0;",
+        "    int i = 0;",
+        "    while (i < n) {",
+        "        somma += dati[i];",
+        "        i++;",
+        "    }",
+        "    return somma;",
+        "}"
+      ],
+      "output": [
+        "44"
+      ],
+      "esche": [
+        "300",
+        "255"
+      ],
+      "difetti": [
+        {
+          "riga": 3,
+          "tipo": "Overflow",
+          "indizio": "Guarda il tipo della variabile che accumula il totale.",
+          "spiegazione": "somma è un unsigned char: può contenere al massimo 255 e a ogni superamento ricomincia da 0. Con 100 + 120 + 80 = 300 il risultato diventa 300 - 256 = 44."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "unsigned char a[] = {200, 100};\nprintf(\"%u\\n\", somma_byte(a, 2));",
+          "atteso": "300",
+          "effettivo": "44"
+        },
+        {
+          "chiamata": "unsigned char b[] = {10, 20, 30};\nprintf(\"%u\\n\", somma_byte(b, 3));",
+          "atteso": "60",
+          "effettivo": "60"
+        },
+        {
+          "chiamata": "unsigned char c[] = {255};\nprintf(\"%u\\n\", somma_byte(c, 1));",
+          "atteso": "255",
+          "effettivo": "255"
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "righe": [
+        "// Somma i byte del buffer.",
+        "unsigned somma_byte(const unsigned char* dati, int n) {",
+        "    unsigned somma = 0;",
+        "    int i = 0;",
+        "    while (i < n) {",
+        "        somma = dati[i];",
+        "        i++;",
+        "    }",
+        "    return somma;",
+        "}"
+      ],
+      "output": [
+        "80"
+      ],
+      "esche": [
+        "300",
+        "100"
+      ],
+      "difetti": [
+        {
+          "riga": 6,
+          "tipo": "OperandoSbagliato",
+          "indizio": "Guarda l'operatore usato per aggiornare somma dentro il ciclo.",
+          "spiegazione": "Con = al posto di += il valore precedente di somma viene sovrascritto a ogni passo, così la funzione restituisce solo l'ultimo byte letto (80 invece di 300 per {100, 120, 80})."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "unsigned char a[] = {50, 60, 70};\nprintf(\"%u\\n\", somma_byte(a, 3));",
+          "atteso": "180",
+          "effettivo": "70"
+        },
+        {
+          "chiamata": "unsigned char b[] = {9};\nprintf(\"%u\\n\", somma_byte(b, 1));",
+          "atteso": "9",
+          "effettivo": "9"
+        },
+        {
+          "chiamata": "unsigned char c[] = {1};\nprintf(\"%u\\n\", somma_byte(c, 0));",
+          "atteso": "0",
+          "effettivo": "0"
+        },
+        {
+          "chiamata": "unsigned char d[] = {10, 0};\nprintf(\"%u\\n\", somma_byte(d, 2));",
+          "atteso": "10",
+          "effettivo": "0"
+        }
+      ]
+    }
+  ],
+  "linguaggio": "cpp"
+}

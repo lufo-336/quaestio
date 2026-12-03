@@ -1,0 +1,130 @@
+{
+  "id": "somma-premi",
+  "titolo": "Somma premi di produzione",
+  "livello": "base",
+  "requisito": "Data una lista di premi espressi come stringhe e una soglia intera, converte ogni voce con int (ignorando i valori None) e somma i soli premi almeno pari alla soglia. Una stringa non numerica è un errore.",
+  "chiamata": "print(somma_premi([\"150\", None, \"80\", \"100\"], 100))\nprint(somma_premi([\"120\", \"n/d\"], 100))",
+  "codiceSano": [
+    "def somma_premi(voci, soglia):",
+    "    totale = 0",
+    "    for v in voci:",
+    "        if v is None:",
+    "            continue",
+    "        val = int(v)",
+    "        if val >= soglia:",
+    "            totale += val",
+    "    return totale"
+  ],
+  "varianti": [
+    {
+      "id": "v1",
+      "righe": [
+        "def somma_premi(voci, soglia):",
+        "    totale = 0",
+        "    for v in voci:",
+        "        if v is None:",
+        "            continue",
+        "        try:",
+        "            val = int(v)",
+        "        except ValueError:",
+        "            val = 0",
+        "        if val >= soglia:",
+        "            totale += val",
+        "    return totale"
+      ],
+      "output": [
+        "250",
+        "120"
+      ],
+      "esche": [
+        "!ValueError",
+        "330",
+        "150"
+      ],
+      "difetti": [
+        {
+          "riga": 9,
+          "tipo": "EccezioneInghiottita",
+          "indizio": "Guarda cosa succede nel blocco except quando una voce non è un numero.",
+          "spiegazione": "Assegnare val = 0 nel ramo except ValueError inghiotte l'errore di conversione della stringa non numerica (\"n/d\") invece di farlo emergere."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "print(somma_premi([\"50\", \"120\", None], 100))",
+          "atteso": "120",
+          "effettivo": "120"
+        },
+        {
+          "chiamata": "print(somma_premi([\"90\", \"abc\", \"110\"], 100))",
+          "atteso": "!ValueError",
+          "effettivo": "110"
+        },
+        {
+          "chiamata": "print(somma_premi([\"err\"], 0))",
+          "atteso": "!ValueError",
+          "effettivo": "0"
+        },
+        {
+          "chiamata": "print(somma_premi([\"80\", \"99\"], 100))",
+          "atteso": "0",
+          "effettivo": "0"
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "righe": [
+        "def somma_premi(voci, soglia):",
+        "    totale = 0",
+        "    for v in voci:",
+        "        if v is None:",
+        "            continue",
+        "        val = int(v)",
+        "        if val < soglia:",
+        "            totale += val",
+        "    return totale"
+      ],
+      "output": [
+        "80",
+        "!ValueError"
+      ],
+      "esche": [
+        "250",
+        "180",
+        "120"
+      ],
+      "difetti": [
+        {
+          "riga": 7,
+          "tipo": "CondizioneInvertita",
+          "indizio": "Controlla la disuguaglianza che decide quali premi sommare.",
+          "spiegazione": "La condizione val < soglia è invertita rispetto a >=: somma i premi sotto la soglia (80) ed esclude quelli validi almeno pari a 100."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "print(somma_premi([\"120\", \"40\", \"150\"], 100))",
+          "atteso": "270",
+          "effettivo": "40"
+        },
+        {
+          "chiamata": "print(somma_premi([\"100\", \"200\"], 100))",
+          "atteso": "300",
+          "effettivo": "0"
+        },
+        {
+          "chiamata": "print(somma_premi([\"40\", \"100\", \"60\"], 100))",
+          "atteso": "100",
+          "effettivo": "100"
+        },
+        {
+          "chiamata": "print(somma_premi([None], 100))",
+          "atteso": "0",
+          "effettivo": "0"
+        }
+      ]
+    }
+  ],
+  "linguaggio": "py"
+}

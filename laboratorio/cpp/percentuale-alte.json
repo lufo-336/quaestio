@@ -1,0 +1,119 @@
+{
+  "id": "percentuale-alte",
+  "titolo": "Percentuale di letture alte",
+  "livello": "base",
+  "requisito": "Restituisce la percentuale intera (troncata) di letture del sensore strettamente sopra una soglia (0 se non ci sono letture).",
+  "chiamata": "cout << percentuale_alte({20, 50, 80, 90}, 50) << endl;",
+  "codiceSano": [
+    "// Percentuale di letture sopra la soglia (0 se vuota).",
+    "int percentuale_alte(const vector<int>& v, int soglia) {",
+    "    if (v.empty())",
+    "        return 0;",
+    "    int alte = 0;",
+    "    for (int valore : v) {",
+    "        if (valore > soglia)",
+    "            alte++;",
+    "    }",
+    "    return alte * 100 / (int)v.size();",
+    "}"
+  ],
+  "varianti": [
+    {
+      "id": "v1",
+      "righe": [
+        "// Percentuale di letture sopra la soglia (0 se vuota).",
+        "int percentuale_alte(const vector<int>& v, int soglia) {",
+        "    if (v.empty())",
+        "        return 0;",
+        "    int alte = 0;",
+        "    for (int valore : v) {",
+        "        if (valore > soglia)",
+        "            alte++;",
+        "    }",
+        "    return alte / (int)v.size() * 100;",
+        "}"
+      ],
+      "output": [
+        "0"
+      ],
+      "esche": [
+        "50",
+        "75"
+      ],
+      "difetti": [
+        {
+          "riga": 10,
+          "tipo": "DivisioneIntera",
+          "indizio": "Guarda l'ordine delle operazioni nell'istruzione return.",
+          "spiegazione": "alte / v.size() è una divisione fra interi e viene eseguita prima del * 100: dà 0 (o 1 se tutte le letture sono alte) e il risultato è sempre 0 o 100. Con 2 letture alte su 4 il valore è 2 / 4 = 0, quindi 0."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "cout << percentuale_alte({10, 60, 70, 80}, 50) << endl;",
+          "atteso": "75",
+          "effettivo": "0"
+        },
+        {
+          "chiamata": "cout << percentuale_alte({60, 70}, 50) << endl;",
+          "atteso": "100",
+          "effettivo": "100"
+        },
+        {
+          "chiamata": "cout << percentuale_alte({}, 50) << endl;",
+          "atteso": "0",
+          "effettivo": "0"
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "righe": [
+        "// Percentuale di letture sopra la soglia (0 se vuota).",
+        "int percentuale_alte(const vector<int>& v, int soglia) {",
+        "    if (v.empty())",
+        "        return 0;",
+        "    int alte = 0;",
+        "    for (int valore : v) {",
+        "        if (valore >= soglia)",
+        "            alte++;",
+        "    }",
+        "    return alte * 100 / (int)v.size();",
+        "}"
+      ],
+      "output": [
+        "75"
+      ],
+      "esche": [
+        "50",
+        "25"
+      ],
+      "difetti": [
+        {
+          "riga": 7,
+          "tipo": "Confine",
+          "indizio": "Guarda il confronto con la soglia dentro il ciclo.",
+          "spiegazione": "Con >= viene contata anche la lettura esattamente uguale alla soglia, che il requisito esclude: con {20, 50, 80, 90} e soglia 50 le letture alte risultano 3 su 4, cioè 75 invece di 50."
+        }
+      ],
+      "input": [
+        {
+          "chiamata": "cout << percentuale_alte({10, 50, 70}, 50) << endl;",
+          "atteso": "33",
+          "effettivo": "66"
+        },
+        {
+          "chiamata": "cout << percentuale_alte({50}, 50) << endl;",
+          "atteso": "0",
+          "effettivo": "100"
+        },
+        {
+          "chiamata": "cout << percentuale_alte({}, 50) << endl;",
+          "atteso": "0",
+          "effettivo": "0"
+        }
+      ]
+    }
+  ],
+  "linguaggio": "cpp"
+}
