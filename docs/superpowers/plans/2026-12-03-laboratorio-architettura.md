@@ -114,6 +114,8 @@ Regole (spec §6.2 punti 1 e 2), tutte in `Verifica`:
 
 ### Task 3: `ArchitetturaService` (caricamento, correzione, sessioni) + isolamento dei test esistenti
 
+- [x] Fatto 2026-12-03 (agy): file `wsa.quiz.core/Services/ArchitetturaService.cs`, `wsa.quiz.core/Services/LaboratorioService.cs`, `wsa.quiz.core.tests/LaboratorioCoerenzaTests.cs`, `wsa.quiz.core.tests/MotoreLaboratorioTests.cs`, `wsa.quiz.core.tests/ArchitetturaCoerenzaTests.cs`, `wsa.quiz.core.tests/ArchitetturaServiceTests.cs` — verifica: non eseguita (sessione headless senza shell: `dotnet build` e `dotnet test` demandati al processo chiamante); file riletti
+
 **Files:**
 - Create: `wsa.quiz.core/Services/ArchitetturaService.cs`
 - Modify: `wsa.quiz.core/Services/LaboratorioService.cs` (solo rendere `internal` l'estrazione dello storico, se si riusa)

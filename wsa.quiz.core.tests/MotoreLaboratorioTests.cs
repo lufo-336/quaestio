@@ -64,6 +64,9 @@ public class MotoreLaboratorioTests
     {
         string dirLab = Path.Combine(LaboratorioCoerenzaTests.Radice(), "laboratorio");
         string[] file = Directory.GetFiles(dirLab, "*.json", SearchOption.AllDirectories)
+            .Where(p => !Path.GetRelativePath(dirLab, p)
+                .Replace('\\', '/')
+                .StartsWith($"{ArchitetturaService.IdTema}/", StringComparison.Ordinal))
             .OrderBy(p => p, StringComparer.Ordinal)
             .ToArray();
         Assert.NotEmpty(file);
