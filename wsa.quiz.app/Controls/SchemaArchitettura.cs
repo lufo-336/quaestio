@@ -278,29 +278,35 @@ public class SchemaArchitettura : ContentControl
         if (dettaglioText != null) stack.Children.Add(dettaglioText);
         // Riga in basso: indicatore istanze e, se il componente e' raggiungibile da internet,
         // l'etichetta "pubblico" (serve a giudicare il difetto InternoEsposto).
-        var rigaBadge = new StackPanel
+        var rigaBadge = new WrapPanel
         {
             Orientation = Orientation.Horizontal,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            Spacing = 4
+            HorizontalAlignment = HorizontalAlignment.Center
         };
-        if (istanzeBadge != null) rigaBadge.Children.Add(istanzeBadge);
+        if (istanzeBadge != null)
+        {
+            istanzeBadge.Margin = new Thickness(2, 4, 2, 0);
+            rigaBadge.Children.Add(istanzeBadge);
+        }
+        Border? pubblicoBadge = null;
+        TextBlock? pubblicoText = null;
         if (comp.Esposto)
         {
-            rigaBadge.Children.Add(new Border
+            pubblicoText = new TextBlock
+            {
+                Text = Strings.Lab_Arch_Pubblico,
+                FontSize = touch ? 9.0 : 10.0,
+                FontWeight = FontWeight.Bold
+            };
+            pubblicoBadge = new Border
             {
                 Padding = new Thickness(5, 1),
-                Margin = new Thickness(0, 4, 0, 0),
+                Margin = new Thickness(2, 4, 2, 0),
                 CornerRadius = new CornerRadius(0),
                 BorderThickness = new Thickness(1),
-                BorderBrush = _brushTestoAttenuato,
-                Child = new TextBlock
-                {
-                    Text = Strings.Lab_Arch_Pubblico,
-                    FontSize = touch ? 9.0 : 10.0,
-                    FontWeight = FontWeight.Bold
-                }
-            });
+                Child = pubblicoText
+            };
+            rigaBadge.Children.Add(pubblicoBadge);
         }
         stack.Children.Add(rigaBadge);
 
@@ -312,7 +318,7 @@ public class SchemaArchitettura : ContentControl
         var numeroBadge = new Border
         {
             Padding = new Thickness(4, 1),
-            Margin = new Thickness(0, 4, 0, 0),
+            Margin = new Thickness(2, 4, 2, 0),
             CornerRadius = new CornerRadius(0),
             IsHitTestVisible = false,
             IsVisible = false,
@@ -333,6 +339,8 @@ public class SchemaArchitettura : ContentControl
         };
 
         var vista = new ComponenteVista(comp.Id, root, nomeText, dettaglioText, istanzeBadge, istanzeText, singolaIstanza, numeroBadge, numeroText);
+        vista.PubblicoBadge = pubblicoBadge;
+        vista.PubblicoText = pubblicoText;
         CollegaInterazione(root, comp.Id, hover =>
         {
             vista.InHover = hover;
@@ -508,6 +516,7 @@ public class SchemaArchitettura : ContentControl
                     v.IstanzeBadge.BorderBrush = _brushTestoPrincipale;
                     v.IstanzeText.Foreground = _brushTestoPrincipale;
                 }
+                StilePubblico(v, _brushSfondoRialzato, _brushTestoPrincipale, _brushTestoPrincipale);
                 break;
 
             case StatoElementoArch.Segnato:
@@ -531,6 +540,7 @@ public class SchemaArchitettura : ContentControl
                     v.IstanzeBadge.BorderBrush = _brushVerdeBordo;
                     v.IstanzeText.Foreground = _brushNero;
                 }
+                StilePubblico(v, _brushTagSuEsito, _brushVerdeBordo, _brushNero);
                 break;
 
             case StatoElementoArch.Sbagliato:
@@ -545,6 +555,7 @@ public class SchemaArchitettura : ContentControl
                     v.IstanzeBadge.BorderBrush = _brushRossoBordo;
                     v.IstanzeText.Foreground = _brushNero;
                 }
+                StilePubblico(v, _brushTagSuEsito, _brushRossoBordo, _brushNero);
                 break;
 
             default:
@@ -558,8 +569,17 @@ public class SchemaArchitettura : ContentControl
         }
     }
 
+    private static void StilePubblico(ComponenteVista v, IBrush sfondo, IBrush bordo, IBrush testo)
+    {
+        if (v.PubblicoBadge == null || v.PubblicoText == null) return;
+        v.PubblicoBadge.Background = sfondo;
+        v.PubblicoBadge.BorderBrush = bordo;
+        v.PubblicoText.Foreground = testo;
+    }
+
     private void ApplicaIstanzeNormali(ComponenteVista v)
     {
+        StilePubblico(v, _brushSfondoRialzato, _brushTestoAttenuato, _brushTestoPrincipale);
         if (v.IstanzeBadge == null || v.IstanzeText == null) return;
         v.IstanzeBadge.Background = _brushSfondoRialzato;
         v.IstanzeBadge.BorderBrush = v.SingolaIstanza ? _brushTestoAttenuato : Brushes.Transparent;
@@ -1294,6 +1314,8 @@ public class SchemaArchitettura : ContentControl
         public TextBlock? DettaglioText { get; }
         public Border? IstanzeBadge { get; }
         public TextBlock? IstanzeText { get; }
+        public Border? PubblicoBadge { get; set; }
+        public TextBlock? PubblicoText { get; set; }
         public bool SingolaIstanza { get; }
         public Border NumeroBadge { get; }
         public TextBlock NumeroText { get; }
