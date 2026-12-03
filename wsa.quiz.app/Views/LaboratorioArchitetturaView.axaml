@@ -1,0 +1,709 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:r="clr-namespace:Wsa.Quiz.Core.Risorse;assembly=Wsa.Quiz.Core"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="using:Wsa.Quiz.App.Controls"
+             xmlns:state="using:Wsa.Quiz.App.State"
+             xmlns:views="using:Wsa.Quiz.App.Views"
+             mc:Ignorable="d"
+             x:Class="Wsa.Quiz.App.Views.LaboratorioArchitetturaView"
+             Padding="{DynamicResource SzRiservaNav}"
+             x:DataType="views:LaboratorioArchitetturaView"
+             Focusable="True">
+
+    <UserControl.Styles>
+        <!-- Chip tipi di difetto (passo 2) -->
+        <Style Selector="Button.tipoChip">
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="Margin" Value="0,0,6,6"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaForte}"/>
+        </Style>
+        <Style Selector="Button.tipoChip /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaForte}"/>
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource TestoPrincipale}"/>
+        </Style>
+        <Style Selector="Button.tipoChip TextBlock.tipoChipTesto">
+            <Setter Property="Foreground" Value="{DynamicResource TestoPrincipale}"/>
+        </Style>
+        <Style Selector="Button.tipoChip.selezionata /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentoBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentoBrush}"/>
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource AccentoTestoBrush}"/>
+        </Style>
+        <Style Selector="Button.tipoChip.selezionata:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentoHoverBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentoHoverBrush}"/>
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource AccentoTestoBrush}"/>
+        </Style>
+        <Style Selector="Button.tipoChip.selezionata TextBlock.tipoChipTesto">
+            <Setter Property="Foreground" Value="{DynamicResource AccentoTestoBrush}"/>
+        </Style>
+        <Style Selector="Button.tipoChip.corretta /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource VerdeBrush}"/>
+            <Setter Property="BorderBrush" Value="#33867C"/>
+            <Setter Property="TextBlock.Foreground" Value="#000000"/>
+        </Style>
+        <Style Selector="Button.tipoChip.corretta:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource VerdeBrush}"/>
+            <Setter Property="BorderBrush" Value="#33867C"/>
+            <Setter Property="TextBlock.Foreground" Value="#000000"/>
+        </Style>
+        <Style Selector="Button.tipoChip.corretta TextBlock.tipoChipTesto">
+            <Setter Property="Foreground" Value="#000000"/>
+        </Style>
+        <Style Selector="Button.tipoChip.sbagliata /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource RossoBrush}"/>
+            <Setter Property="BorderBrush" Value="#AB343C"/>
+            <Setter Property="TextBlock.Foreground" Value="#000000"/>
+        </Style>
+        <Style Selector="Button.tipoChip.sbagliata:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource RossoBrush}"/>
+            <Setter Property="BorderBrush" Value="#AB343C"/>
+            <Setter Property="TextBlock.Foreground" Value="#000000"/>
+        </Style>
+        <Style Selector="Button.tipoChip.sbagliata TextBlock.tipoChipTesto">
+            <Setter Property="Foreground" Value="#000000"/>
+        </Style>
+
+        <!-- Segni aggiunti nella review completa (passo 2 alta) -->
+        <Style Selector="Button.segnoChip">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaForte}"/>
+        </Style>
+        <Style Selector="Button.segnoChip /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaForte}"/>
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource TestoPrincipale}"/>
+        </Style>
+        <Style Selector="Button.segnoChip TextBlock.segnoChipTesto">
+            <Setter Property="Foreground" Value="{DynamicResource TestoPrincipale}"/>
+        </Style>
+        <Style Selector="Button.segnoChip.selezionata /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentoBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentoBrush}"/>
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource AccentoTestoBrush}"/>
+        </Style>
+        <Style Selector="Button.segnoChip.selezionata:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentoHoverBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentoHoverBrush}"/>
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource AccentoTestoBrush}"/>
+        </Style>
+        <Style Selector="Button.segnoChip.selezionata TextBlock.segnoChipTesto">
+            <Setter Property="Foreground" Value="{DynamicResource AccentoTestoBrush}"/>
+        </Style>
+        <Style Selector="Button.segnoChip.corretta /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource VerdeBrush}"/>
+            <Setter Property="BorderBrush" Value="#33867C"/>
+            <Setter Property="TextBlock.Foreground" Value="#000000"/>
+        </Style>
+        <Style Selector="Button.segnoChip.corretta:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource VerdeBrush}"/>
+            <Setter Property="BorderBrush" Value="#33867C"/>
+            <Setter Property="TextBlock.Foreground" Value="#000000"/>
+        </Style>
+        <Style Selector="Button.segnoChip.corretta TextBlock.segnoChipTesto">
+            <Setter Property="Foreground" Value="#000000"/>
+        </Style>
+        <Style Selector="Button.segnoChip.parziale /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AmbraBrush}"/>
+            <Setter Property="BorderBrush" Value="#B08400"/>
+            <Setter Property="TextBlock.Foreground" Value="#000000"/>
+        </Style>
+        <Style Selector="Button.segnoChip.parziale:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AmbraBrush}"/>
+            <Setter Property="BorderBrush" Value="#B08400"/>
+            <Setter Property="TextBlock.Foreground" Value="#000000"/>
+        </Style>
+        <Style Selector="Button.segnoChip.parziale TextBlock.segnoChipTesto">
+            <Setter Property="Foreground" Value="#000000"/>
+        </Style>
+        <Style Selector="Button.segnoChip.sbagliata /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource RossoBrush}"/>
+            <Setter Property="BorderBrush" Value="#AB343C"/>
+            <Setter Property="TextBlock.Foreground" Value="#000000"/>
+        </Style>
+        <Style Selector="Button.segnoChip.sbagliata:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource RossoBrush}"/>
+            <Setter Property="BorderBrush" Value="#AB343C"/>
+            <Setter Property="TextBlock.Foreground" Value="#000000"/>
+        </Style>
+        <Style Selector="Button.segnoChip.sbagliata TextBlock.segnoChipTesto">
+            <Setter Property="Foreground" Value="#000000"/>
+        </Style>
+
+        <Style Selector="Button.segnoRimuovi">
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="BorderThickness" Value="0,1,1,1"/>
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaForte}"/>
+        </Style>
+        <Style Selector="Button.segnoRimuovi /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaForte}"/>
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource TestoPrincipale}"/>
+        </Style>
+        <Style Selector="Button.segnoRimuovi:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource RossoBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaForte}"/>
+            <Setter Property="TextBlock.Foreground" Value="#000000"/>
+        </Style>
+
+        <!-- Tre azioni di correzione (passo 2 media) -->
+        <Style Selector="Button.correzioneBtn">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaForte}"/>
+        </Style>
+        <Style Selector="Button.correzioneBtn /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaForte}"/>
+        </Style>
+        <Style Selector="Button.correzioneBtn.selezionata /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentoBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentoBrush}"/>
+        </Style>
+        <Style Selector="Button.correzioneBtn.selezionata:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentoHoverBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentoHoverBrush}"/>
+        </Style>
+        <Style Selector="Button.correzioneBtn.corretta /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource VerdeBrush}"/>
+            <Setter Property="BorderBrush" Value="#33867C"/>
+        </Style>
+        <Style Selector="Button.correzioneBtn.corretta:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource VerdeBrush}"/>
+            <Setter Property="BorderBrush" Value="#33867C"/>
+        </Style>
+        <Style Selector="Button.correzioneBtn.sbagliata /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource RossoBrush}"/>
+            <Setter Property="BorderBrush" Value="#AB343C"/>
+        </Style>
+        <Style Selector="Button.correzioneBtn.sbagliata:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource RossoBrush}"/>
+            <Setter Property="BorderBrush" Value="#AB343C"/>
+        </Style>
+
+        <Style Selector="Button.correzioneBtn TextBlock.testoCorrezione">
+            <Setter Property="Foreground" Value="{DynamicResource TestoPrincipale}"/>
+        </Style>
+        <Style Selector="Button.correzioneBtn.selezionata TextBlock.testoCorrezione">
+            <Setter Property="Foreground" Value="{DynamicResource AccentoTestoBrush}"/>
+        </Style>
+        <Style Selector="Button.correzioneBtn.corretta TextBlock.testoCorrezione">
+            <Setter Property="Foreground" Value="#000000"/>
+        </Style>
+        <Style Selector="Button.correzioneBtn.sbagliata TextBlock.testoCorrezione">
+            <Setter Property="Foreground" Value="#000000"/>
+        </Style>
+
+        <!-- Card eventi candidati (passo 3) -->
+        <Style Selector="Button.eventoCard">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="{DynamicResource SfondoRialzato}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaForte}"/>
+        </Style>
+        <Style Selector="Button.eventoCard /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SfondoRialzato}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaForte}"/>
+        </Style>
+        <Style Selector="Button.eventoCard.selezionata /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentoBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentoBrush}"/>
+        </Style>
+        <Style Selector="Button.eventoCard.selezionata:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentoHoverBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentoHoverBrush}"/>
+        </Style>
+        <Style Selector="Button.eventoCard.corretta /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#E4F3F1"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource VerdeBrush}"/>
+        </Style>
+        <Style Selector="Button.eventoCard.corretta:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#E4F3F1"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource VerdeBrush}"/>
+        </Style>
+        <Style Selector="Button.eventoCard.sbagliata /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#F9E4E6"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RossoBrush}"/>
+        </Style>
+        <Style Selector="Button.eventoCard.sbagliata:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#F9E4E6"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RossoBrush}"/>
+        </Style>
+
+        <Style Selector="Button.eventoCard TextBlock.testoEvento">
+            <Setter Property="Foreground" Value="{DynamicResource TestoPrincipale}"/>
+        </Style>
+        <Style Selector="Button.eventoCard.selezionata TextBlock.testoEvento">
+            <Setter Property="Foreground" Value="{DynamicResource AccentoTestoBrush}"/>
+        </Style>
+        <Style Selector="Button.eventoCard.corretta TextBlock.testoEvento">
+            <Setter Property="Foreground" Value="#000000"/>
+        </Style>
+        <Style Selector="Button.eventoCard.sbagliata TextBlock.testoEvento">
+            <Setter Property="Foreground" Value="#000000"/>
+        </Style>
+
+        <Style Selector="Button.eventoCard TextBlock.etichettaEsito">
+            <Setter Property="Foreground" Value="{DynamicResource TestoAttenuato}"/>
+        </Style>
+        <Style Selector="Button.eventoCard.corretta TextBlock.etichettaEsito">
+            <Setter Property="Foreground" Value="#2B7168"/>
+        </Style>
+        <Style Selector="Button.eventoCard.sbagliata TextBlock.etichettaEsito">
+            <Setter Property="Foreground" Value="#8A252C"/>
+        </Style>
+
+        <Style Selector="Button.eventoCard TextBlock.valoreEsito">
+            <Setter Property="Foreground" Value="{DynamicResource TestoPrincipale}"/>
+        </Style>
+        <Style Selector="Button.eventoCard.corretta TextBlock.valoreEsito">
+            <Setter Property="Foreground" Value="#000000"/>
+        </Style>
+        <Style Selector="Button.eventoCard.sbagliata TextBlock.valoreEsito">
+            <Setter Property="Foreground" Value="#000000"/>
+        </Style>
+
+        <!-- Feedback box -->
+        <Style Selector="Border.feedbackOk">
+            <Setter Property="Background" Value="#E4F3F1"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource VerdeBrush}"/>
+        </Style>
+        <Style Selector="Border.feedbackKo">
+            <Setter Property="Background" Value="#F9E4E6"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RossoBrush}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- ============================== TESTA ============================== -->
+        <Border Grid.Row="0"
+                Background="{DynamicResource SfondoRialzato}"
+                BorderBrush="{DynamicResource RigaDebole}"
+                BorderThickness="0,0,0,1"
+                Padding="{DynamicResource SzPaginaMargin}">
+            <Grid MaxWidth="980" HorizontalAlignment="Stretch" RowDefinitions="Auto,Auto">
+                <!-- Barra dei 3 passaggi -->
+                <Grid Grid.Row="0" ColumnDefinitions="*,4,*,4,*">
+                    <Border Grid.Column="0" Height="4" Background="{Binding BarraPasso0Brush}"/>
+                    <Border Grid.Column="2" Height="4" Background="{Binding BarraPasso1Brush}"/>
+                    <Border Grid.Column="4" Height="4" Background="{Binding BarraPasso2Brush}"/>
+                </Grid>
+
+                <!-- Titolo scheda + contatore -->
+                <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                    <TextBlock Grid.Column="0"
+                               Text="{Binding TitoloScheda}"
+                               FontFamily="{DynamicResource FontTitoli}"
+                               FontSize="{DynamicResource SzFontTitolo}"
+                               FontWeight="ExtraBold"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding EtichettaSchedaMeta}"
+                               FontSize="12"
+                               Foreground="{DynamicResource TestoAttenuato}"
+                               VerticalAlignment="Center"
+                               Margin="12,0,0,0"/>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- ============================== CORPO SCROLLABILE (UNICO SCROLL VERTICALE) ============================== -->
+        <ScrollViewer x:Name="CorpoScroll"
+                      Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <Border Padding="{DynamicResource SzPaginaMargin}">
+                <StackPanel MaxWidth="980" HorizontalAlignment="Stretch" Spacing="14">
+
+                    <!-- Scenario sopra lo schema -->
+                    <Border Background="{DynamicResource SfondoRialzato}"
+                            BorderBrush="{DynamicResource RigaDebole}"
+                            BorderThickness="1"
+                            Padding="12,10">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{x:Static r:Strings.Lab_Arch_Scenario}"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TestoAttenuato}"/>
+                            <TextBlock Text="{Binding ScenarioScheda}"
+                                       FontSize="13"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TestoPrincipale}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Nome del passo -->
+                    <Border Classes="trattino">
+                        <TextBlock Text="{Binding Sessione.NomePasso}"
+                                   FontSize="16"
+                                   FontWeight="SemiBold"/>
+                    </Border>
+
+                    <!-- Operazione normale da tracciare (passo 1) -->
+                    <Border IsVisible="{Binding IsPassoPrevedi}"
+                            Background="{DynamicResource SfondoRialzato}"
+                            BorderBrush="{DynamicResource RigaDebole}"
+                            BorderThickness="1"
+                            Padding="12,8">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{x:Static r:Strings.Lab_Arch_Operazione}"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TestoAttenuato}"/>
+                            <TextBlock Text="{Binding OperazioneScheda}"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TestoPrincipale}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Istruzione del passo corrente -->
+                    <TextBlock Text="{Binding SuggerimentoPasso}"
+                               FontSize="12"
+                               Foreground="{DynamicResource TestoAttenuato}"
+                               TextWrapping="Wrap"/>
+
+                    <!-- Avviso seconda possibilità + indizio (passo 2 base/media) -->
+                    <Border Background="#FCF4DB"
+                            BorderBrush="{DynamicResource AmbraBrush}"
+                            BorderThickness="1"
+                            Padding="14,10"
+                            IsVisible="{Binding Sessione.SecondaPossibilitaInCorso}">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{x:Static r:Strings.Lab_Arch_SecondaPossibilitaTitolo}"
+                                       FontSize="13"
+                                       FontWeight="Bold"
+                                       TextWrapping="Wrap"
+                                       Foreground="#000000"/>
+                            <TextBlock Text="{Binding Sessione.IndizioCorrente}"
+                                       FontSize="12"
+                                       TextWrapping="Wrap"
+                                       Foreground="#000000"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Schema interattivo (senza ScrollViewer proprio) -->
+                    <c:SchemaArchitettura x:Name="Schema"
+                                          Variante="{Binding Sessione.VarianteCorrente}"
+                                          Interattivo="{Binding SchemaInterattivo}"
+                                          ElementoToccato="OnElementoToccato"/>
+
+                    <!-- PASSO 1 (alta): ordine toccato + Annulla ultimo -->
+                    <Border IsVisible="{Binding MostraBarraOrdinePrevedi}"
+                            Background="{DynamicResource SfondoRialzato}"
+                            BorderBrush="{DynamicResource RigaDebole}"
+                            BorderThickness="1"
+                            Padding="12,10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Static r:Strings.Lab_Arch_PassaggiSelezionati}"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TestoAttenuato}"/>
+                                <TextBlock Text="{Binding OrdinePrevediTesto}"
+                                           FontSize="13"
+                                           TextWrapping="Wrap"
+                                           Foreground="{DynamicResource TestoPrincipale}"/>
+                            </StackPanel>
+                            <Button Grid.Column="1"
+                                    Content="{x:Static r:Strings.Lab_Arch_AnnullaUltimo}"
+                                    IsEnabled="{Binding PuoAnnullareUltimo}"
+                                    Click="OnAnnullaUltimoClick"
+                                    Padding="12,6"
+                                    FontSize="12"
+                                    VerticalAlignment="Center"
+                                    Margin="10,0,0,0"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- PASSO 2 (alta): contatore ed elenco segni sotto lo schema -->
+                    <Border IsVisible="{Binding IsPassoDifettoAlta}"
+                            Background="{DynamicResource SfondoRialzato}"
+                            BorderBrush="{DynamicResource RigaDebole}"
+                            BorderThickness="1"
+                            Padding="14,10">
+                        <StackPanel Spacing="8">
+                            <WrapPanel Orientation="Horizontal" ItemSpacing="12" LineSpacing="4">
+                                <TextBlock Text="{Binding ContatoreSegniAlta}"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TestoPrincipale}"
+                                           VerticalAlignment="Center"/>
+                                <TextBlock Text="{x:Static r:Strings.Lab_Arch_SuggerimentoReviewFalsoAllarme}"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource TestoAttenuato}"
+                                           TextWrapping="Wrap"
+                                           VerticalAlignment="Center"/>
+                            </WrapPanel>
+                            <ItemsControl ItemsSource="{Binding SegniAggiunti}"
+                                          IsVisible="{Binding HaSegniAlta}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="state:SegnoArchItem">
+                                        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+                                            <Button Grid.Column="0"
+                                                    Classes="segnoChip"
+                                                    Classes.selezionata="{Binding IsAttiva}"
+                                                    Classes.corretta="{Binding IsCorretta}"
+                                                    Classes.parziale="{Binding IsParziale}"
+                                                    Classes.sbagliata="{Binding IsSbagliata}"
+                                                    IsHitTestVisible="{Binding Interattivo}"
+                                                    IsTabStop="{Binding Interattivo}"
+                                                    Click="OnSegnoArchClick">
+                                                <TextBlock Classes="segnoChipTesto"
+                                                           Text="{Binding Etichetta}"
+                                                           TextWrapping="Wrap"/>
+                                            </Button>
+                                            <Button Grid.Column="1"
+                                                    Classes="segnoRimuovi"
+                                                    VerticalAlignment="Stretch"
+                                                    IsVisible="{Binding PuoRimuovere}"
+                                                    Content="{x:Static r:Strings.Lab_Arch_Rimuovi}"
+                                                    Click="OnRimuoviSegnoClick"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- PASSO 2 (base dopo elemento trovato, o alta per l'elemento attivo): chip dei 10 TipiDifettoArch -->
+                    <Border IsVisible="{Binding MostraPannelloTipo}"
+                            Background="{DynamicResource SfondoRialzato}"
+                            BorderBrush="{DynamicResource RigaDebole}"
+                            BorderThickness="1"
+                            Padding="14,12">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Grid.Column="0"
+                                           Text="{Binding TitoloPannelloTipo}"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           TextWrapping="Wrap"
+                                           VerticalAlignment="Center"/>
+                                <Button Grid.Column="1"
+                                        Content="{x:Static r:Strings.Lab_RimuoviSegno}"
+                                        IsVisible="{Binding PuoRimuovereElementoAttivo}"
+                                        Click="OnRimuoviSegnoAttivoClick"
+                                        Padding="10,5"
+                                        FontSize="12"
+                                        Margin="10,0,0,0"/>
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding TipiDifettoVoci}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel Orientation="Horizontal"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="state:TipoDifettoItem">
+                                        <Button Classes="tipoChip"
+                                                Classes.selezionata="{Binding IsSelected}"
+                                                Classes.corretta="{Binding IsCorretta}"
+                                                Classes.sbagliata="{Binding IsSbagliata}"
+                                                IsHitTestVisible="{Binding Interattivo}"
+                                                IsTabStop="{Binding Interattivo}"
+                                                Click="OnTipoDifettoClick">
+                                            <TextBlock Classes="tipoChipTesto"
+                                                       Text="{Binding Etichetta}"
+                                                       TextWrapping="Wrap"/>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- PASSO 2 (media, dopo elemento trovato): tre azioni di correzione -->
+                    <Border IsVisible="{Binding MostraPannelloCorrezione}"
+                            Background="{DynamicResource SfondoRialzato}"
+                            BorderBrush="{DynamicResource RigaDebole}"
+                            BorderThickness="1"
+                            Padding="14,12">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="{x:Static r:Strings.Lab_ComeLaCorreggi}"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"/>
+                            <ItemsControl ItemsSource="{Binding CorrezioniArch}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="state:CorrezioneArchItem">
+                                        <Button Classes="correzioneBtn"
+                                                Classes.selezionata="{Binding IsSelected}"
+                                                Classes.corretta="{Binding IsCorretta}"
+                                                Classes.sbagliata="{Binding IsSbagliata}"
+                                                IsHitTestVisible="{Binding Interattivo}"
+                                                IsTabStop="{Binding Interattivo}"
+                                                Click="OnCorrezioneArchClick">
+                                            <TextBlock Classes="testoCorrezione"
+                                                       Text="{Binding TestoVisibile}"
+                                                       FontSize="13"
+                                                       TextWrapping="Wrap"/>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- PASSO 3: eventi candidati -->
+                    <StackPanel IsVisible="{Binding IsPassoRompilo}" Spacing="10">
+                        <ItemsControl ItemsSource="{Binding EventiCandidati}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="state:EventoCandidatoItem">
+                                    <Button Classes="eventoCard"
+                                            Classes.selezionata="{Binding IsSelected}"
+                                            Classes.corretta="{Binding IsCorretta}"
+                                            Classes.sbagliata="{Binding IsSbagliata}"
+                                            IsHitTestVisible="{Binding Interattivo}"
+                                            IsTabStop="{Binding Interattivo}"
+                                            Click="OnEventoCandidatoClick">
+                                        <StackPanel Spacing="8">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <TextBlock Grid.Column="0"
+                                                           Classes="testoEvento"
+                                                           Text="{Binding Testo}"
+                                                           FontSize="13"
+                                                           FontWeight="SemiBold"
+                                                           TextWrapping="Wrap"
+                                                           VerticalAlignment="Center"/>
+                                                <Border Grid.Column="1"
+                                                        Background="{DynamicResource VerdeBrush}"
+                                                        Padding="8,3"
+                                                        Margin="10,0,0,0"
+                                                        VerticalAlignment="Center"
+                                                        IsVisible="{Binding MostraBadgeEspone}">
+                                                    <TextBlock Text="{x:Static r:Strings.Lab_Arch_EsponeBadge}"
+                                                               FontSize="11"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="#000000"/>
+                                                </Border>
+                                            </Grid>
+                                            <StackPanel Spacing="2" IsVisible="{Binding MostraDettaglioEsito}">
+                                                <TextBlock Classes="etichettaEsito"
+                                                           Text="{x:Static r:Strings.Lab_Arch_CosaSuccede}"
+                                                           FontSize="11"
+                                                           FontWeight="SemiBold"/>
+                                                <TextBlock Classes="valoreEsito"
+                                                           Text="{Binding Esito}"
+                                                           FontSize="12"
+                                                           TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- FEEDBACK ESITO -->
+                    <Border Padding="14,12"
+                            BorderThickness="1"
+                            IsVisible="{Binding Sessione.InAttesaDiAvanti}"
+                            Classes.feedbackOk="{Binding Sessione.UltimoEsitoCorretto}"
+                            Classes.feedbackKo="{Binding !Sessione.UltimoEsitoCorretto}">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="{Binding FeedbackTitolo}"
+                                       FontWeight="Bold"
+                                       FontSize="14"
+                                       TextWrapping="Wrap"
+                                       Foreground="#000000"/>
+                            <Border Background="#FFFFFF"
+                                    BorderBrush="{DynamicResource RossoBrush}"
+                                    BorderThickness="1"
+                                    Padding="10,6"
+                                    IsVisible="{Binding MostraPercorsoAtteso}">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="{x:Static r:Strings.Lab_Arch_PercorsoAttesoTitolo}"
+                                               FontSize="11"
+                                               FontWeight="SemiBold"
+                                               Foreground="#8A252C"/>
+                                    <TextBlock Text="{Binding PercorsoAttesoTesto}"
+                                               FontSize="12"
+                                               TextWrapping="Wrap"
+                                               Foreground="#000000"/>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="{Binding FeedbackDettaglio}"
+                                       FontSize="12"
+                                       TextWrapping="Wrap"
+                                       Foreground="#000000"
+                                       IsVisible="{Binding FeedbackDettaglio, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+
+        <!-- ============================== BARRA IN BASSO ============================== -->
+        <Border Grid.Row="2"
+                Background="{DynamicResource SfondoRialzato}"
+                BorderBrush="{DynamicResource RigaDebole}"
+                BorderThickness="0,1,0,0"
+                Padding="20,10">
+            <Grid MaxWidth="980" HorizontalAlignment="Stretch" ColumnDefinitions="Auto,*,Auto">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                    <Button Content="{x:Static r:Strings.Lab_Esci}"
+                            Click="OnEsciClick"
+                            Padding="16,10"
+                            FontSize="13"/>
+                    <Button Content="{x:Static r:Strings.Quiz_Pausa}"
+                            Click="OnPausaClick"
+                            IsVisible="{Binding PuoMettereInPausa}"
+                            Padding="16,10"
+                            FontSize="13"/>
+                </StackPanel>
+
+                <Button Grid.Column="2"
+                        Content="{x:Static r:Strings.Lab_Conferma}"
+                        Click="OnConfermaClick"
+                        IsVisible="{Binding Sessione.InAttesaDiRisposta}"
+                        IsEnabled="{Binding PuoConfermare}"
+                        Classes="accent"
+                        Padding="22,10"
+                        FontSize="14"
+                        FontWeight="SemiBold"/>
+
+                <Button Grid.Column="2"
+                        Content="{Binding EtichettaAvanti}"
+                        Click="OnAvantiClick"
+                        IsVisible="{Binding Sessione.InAttesaDiAvanti}"
+                        Classes="accent"
+                        Padding="22,10"
+                        FontSize="14"
+                        FontWeight="SemiBold"/>
+            </Grid>
+        </Border>
+
+    </Grid>
+
+</UserControl>

@@ -201,6 +201,8 @@ Regole (spec §6.2 punti 1 e 2), tutte in `Verifica`:
 
 ### Task 7: `SessioneArchitettura` e `LaboratorioArchitetturaView`
 
+- [x] Fatto 2026-12-03 (agy): file `wsa.quiz.app/State/SessioneArchitettura.cs`, `wsa.quiz.app/Views/LaboratorioArchitetturaView.axaml`, `wsa.quiz.app/Views/LaboratorioArchitetturaView.axaml.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `wsa.quiz.core/Risorse/Strings.en.resx` — verifica: non eseguita (sessione headless senza shell: `dotnet build Wsa.Quiz.sln` demandato al processo chiamante); file riletti
+
 **Files:**
 - Create: `wsa.quiz.app/State/SessioneArchitettura.cs`
 - Create: `wsa.quiz.app/Views/LaboratorioArchitetturaView.axaml` + `.axaml.cs`

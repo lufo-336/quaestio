@@ -464,4 +464,31 @@
   <data name="GestioneLab_IaTitolo" xml:space="preserve"><value>Generate with AI</value></data>
   <data name="GestioneLab_IaDescrizione" xml:space="preserve"><value>The 'motore-laboratorio.cs' engine runs the exercise code and checks all rules (requires the .NET 10 SDK, Python 3 for Python exercises and g++ for C/C++ ones). The guide explains how to use it with an AI; import the resulting JSON files above.</value></data>
   <data name="Lab_Arch_UnNodo" xml:space="preserve"><value>1 node</value></data>
+  <data name="Lab_Arch_Scenario" xml:space="preserve"><value>Scenario</value></data>
+  <data name="Lab_Arch_Operazione" xml:space="preserve"><value>Operation</value></data>
+  <data name="Lab_Arch_PassoPrevedi" xml:space="preserve"><value>Predict</value></data>
+  <data name="Lab_Arch_PassoDifetto" xml:space="preserve"><value>Find the flaw</value></data>
+  <data name="Lab_Arch_PassoRompilo" xml:space="preserve"><value>Break it</value></data>
+  <data name="Lab_Arch_SuggerimentoPrevediBase" xml:space="preserve"><value>Tap the component on the diagram where the operation saves data (or the final step of the path), then press Confirm.</value></data>
+  <data name="Lab_Arch_SuggerimentoPrevediMedia" xml:space="preserve"><value>Tap all components traversed by the operation (in any order), then press Confirm.</value></data>
+  <data name="Lab_Arch_SuggerimentoPrevediAlta" xml:space="preserve"><value>Tap the components in the exact order the operation traverses them, then press Confirm.</value></data>
+  <data name="Lab_Arch_AnnullaUltimo" xml:space="preserve"><value>Undo last</value></data>
+  <data name="Lab_Arch_PassaggiSelezionati" xml:space="preserve"><value>Selected order:</value></data>
+  <data name="Lab_Arch_NessunElementoToccato" xml:space="preserve"><value>Tap the diagram boxes in order…</value></data>
+  <data name="Lab_Arch_PrevediGiusto" xml:space="preserve"><value>Path predicted correctly!</value></data>
+  <data name="Lab_Arch_PrevediSbagliato" xml:space="preserve"><value>Incorrect path</value></data>
+  <data name="Lab_Arch_PercorsoAttesoTitolo" xml:space="preserve"><value>Expected path:</value></data>
+  <data name="Lab_Arch_SuggerimentoTrovaElemento" xml:space="preserve"><value>Tap the box or arrow with the flaw on the diagram and press Confirm.</value></data>
+  <data name="Lab_Arch_SuggerimentoScegliTipo" xml:space="preserve"><value>Element found! Now choose the flaw type.</value></data>
+  <data name="Lab_Arch_SuggerimentoScegliCorrezione" xml:space="preserve"><value>Element found! Now choose the right fix.</value></data>
+  <data name="Lab_Arch_SuggerimentoReview" xml:space="preserve"><value>Tap the flawed elements (boxes or arrows) and assign a type to each. Marking a healthy element deducts points.</value></data>
+  <data name="Lab_Arch_SuggerimentoReviewFalsoAllarme" xml:space="preserve"><value>Marking a healthy element deducts points.</value></data>
+  <data name="Lab_Arch_SecondaPossibilitaTitolo" xml:space="preserve"><value>Wrong element — second chance</value></data>
+  <data name="Lab_Arch_CheTipoDifetto" xml:space="preserve"><value>What type of flaw?</value></data>
+  <data name="Lab_Arch_ElementoCheTipo" xml:space="preserve"><value>{0} — what type of flaw?</value></data>
+  <data name="Lab_Arch_DifettiSegnatiNDiM" xml:space="preserve"><value>Marks: {0} · flaws: {1}</value></data>
+  <data name="Lab_Arch_Rimuovi" xml:space="preserve"><value>Remove</value></data>
+  <data name="Lab_Arch_SuggerimentoRompilo" xml:space="preserve"><value>Choose the event that exposes a flaw in the architecture.</value></data>
+  <data name="Lab_Arch_EsponeBadge" xml:space="preserve"><value>Exposes the flaw</value></data>
+  <data name="Lab_Arch_CosaSuccede" xml:space="preserve"><value>What happens</value></data>
 </root>
