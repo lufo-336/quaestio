@@ -49,7 +49,7 @@ Quiz | Laboratorio (anche in Gestione contenuti), import/eliminazione di schede 
 (`ContenutiUtente/laboratorio/<ling>/<id>.json`, validate da `ValidatoreImportSchede`) e
 motore autonomo in un solo file (`generazione-laboratorio/motore-laboratorio.cs` con `--verifica`,
 scaricabile dall'app insieme alla guida).
-**Laboratorio di architettura (in corso su `feature/lab-architettura`):** seconda famiglia di schede ("Architettura") nel Laboratorio con schema toccabile su griglia a 3 colonne (`SchemaArchitettura`), 3 schede (una per livello), validatore dedicato (`ValidatoreSchedeArch`) e guida in `generazione-laboratorio/GUIDA_SCHEDE_ARCHITETTURA.md`.
+**Laboratorio di architettura (su `main` dal 3/12):** seconda famiglia di schede ("Architettura") nel Laboratorio con schema toccabile su griglia a 3 colonne (`SchemaArchitettura`), 3 schede (una per livello), validatore dedicato (`ValidatoreSchedeArch`) e guida in `generazione-laboratorio/GUIDA_SCHEDE_ARCHITETTURA.md`.
 Dettagli e storia: `docs/claude/storia-e-roadmap.md`.
 
 ## Stack
