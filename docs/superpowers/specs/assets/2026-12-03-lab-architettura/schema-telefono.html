@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab architettura · come mostrare lo schema</title>
+<style>
+body{margin:0;padding:18px;background:#cfcec9;font-family:Archivo,system-ui,sans-serif;color:#141413}
+h2{margin:0 0 4px}.sub{margin:0 0 16px;color:#3d3c37;max-width:1000px;font-size:14px}
+.cards{display:flex;gap:18px;flex-wrap:wrap}
+.card{width:320px}
+.card h3{margin:10px 0 4px;font-size:15px}.card p{margin:0;font-size:13px;color:#3d3c37}
+.ph{width:320px;height:620px;background:#e8e7e3;border:1px solid #444;display:flex;flex-direction:column;overflow:hidden}
+.ph *{box-sizing:border-box}
+.hdr{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:3px solid #b8693a;font-size:12px}
+.brand{font-weight:800;font-size:20px}.mut{color:#57564f;font-size:11px}
+.body{flex:1;padding:10px 12px;overflow:hidden}
+.passi{display:flex;gap:4px;margin-bottom:8px}.passi span{flex:1;height:5px;background:#d6d5d0}.passi span.on{background:#b8693a}.passi span.ok{background:#40a79b}
+.tt{font-weight:700;font-size:14px;border-left:4px solid #b8693a;padding-left:7px;margin:6px 0}
+.req{font-size:11.5px;color:#57564f;margin:0 0 8px;line-height:1.35}
+.lbl{font-size:12px;font-weight:600;margin:8px 0 4px}
+.cat{display:flex;flex-wrap:wrap;gap:5px}
+.cat span{border:1px solid #141413;padding:4px 7px;font-size:11px;background:#f1f0ec}
+.cat span.on{background:#b8693a;color:#fff;border-color:#b8693a}
+.btn{margin:8px 12px;background:#b8693a;color:#fff;font-weight:600;font-size:14px;padding:10px;text-align:center}
+/* A: diagramma */
+.dia{position:relative;height:270px;background:#f1f0ec;border:1px solid #d6d5d0}
+.box{position:absolute;border:1.5px solid #141413;background:#fff;font-size:11px;padding:5px 4px;text-align:center;line-height:1.2}
+.box small{display:block;color:#57564f;font-size:9.5px}
+.box.sel{background:#b8693a;color:#fff;border-color:#b8693a}.box.sel small{color:#f6e3d6}
+svg.fr{position:absolute;inset:0}
+/* B: strati */
+.strato{border-top:1px solid #d6d5d0;padding:6px 0}
+.strato .nome{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#57564f;margin-bottom:4px}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{border:1.5px solid #141413;background:#fff;padding:5px 8px;font-size:11.5px}
+.chip.sel{background:#b8693a;color:#fff;border-color:#b8693a}
+.coll{font:10.5px/1.5 'JetBrains Mono',monospace;background:#f1f0ec;border:1px solid #d6d5d0;padding:4px 6px}
+/* C: percorso */
+.passo{display:flex;align-items:stretch;gap:8px}
+.passo .linea{width:14px;display:flex;flex-direction:column;align-items:center}
+.passo .pt{width:10px;height:10px;background:#141413;margin-top:9px}
+.passo .vl{flex:1;width:2px;background:#141413}
+.passo .el{flex:1;border:1.5px solid #141413;background:#fff;padding:5px 8px;font-size:11.5px;margin:3px 0}
+.passo .el small{display:block;color:#57564f;font-size:10px}
+.passo .el.sel{background:#b8693a;color:#fff;border-color:#b8693a}.passo .el.sel small{color:#f6e3d6}
+.freccia{font-size:10px;color:#57564f;margin:0 0 0 22px}
+</style></head><body>
+<h2>Lab architettura · Passo 2 «Trova il difetto» (livello base)</h2>
+<p class="sub">Lo stesso scenario in tre forme. <b>Scenario:</b> negozio online, 20.000 ordini al giorno, il sito non deve mai fermarsi. <b>Difetto:</b> c'è un solo database senza replica, quindi è un punto singolo di guasto. In tutte e tre le forme lo trovi toccando il componente e poi scegli il tipo. Cambia solo il modo in cui l'architettura viene mostrata.</p>
+<div class="cards">
+
+<div class="card"><div class="ph">
+ <div class="hdr"><span class="brand">quaestio</span><span class="mut">Architettura · Laboratorio · base</span></div>
+ <div class="body">
+  <div class="passi"><span class="ok"></span><span class="on"></span><span></span></div>
+  <div class="tt">Dov'è il difetto?</div>
+  <div class="req">Negozio online, 20.000 ordini/giorno. Il sito non deve mai fermarsi.</div>
+  <div class="dia">
+   <svg class="fr" viewBox="0 0 294 270"><defs><marker id="m" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7z" fill="#141413"/></marker></defs>
+    <g stroke="#141413" stroke-width="1.5" marker-end="url(#m)">
+     <line x1="147" y1="40" x2="147" y2="68"/>
+     <line x1="125" y1="100" x2="80" y2="132"/><line x1="169" y1="100" x2="214" y2="132"/>
+     <line x1="70" y1="168" x2="128" y2="208"/><line x1="224" y1="168" x2="166" y2="208"/>
+    </g></svg>
+   <div class="box" style="left:107px;top:8px;width:80px">App / Browser</div>
+   <div class="box" style="left:97px;top:70px;width:100px">Load balancer</div>
+   <div class="box" style="left:20px;top:134px;width:100px">Server web<small>istanza 1</small></div>
+   <div class="box" style="left:174px;top:134px;width:100px">Server web<small>istanza 2</small></div>
+   <div class="box sel" style="left:97px;top:210px;width:100px">Database<small>1 nodo</small></div>
+  </div>
+  <div class="lbl">Che tipo di difetto?</div>
+  <div class="cat"><span class="on">Punto singolo di guasto</span><span>Collo di bottiglia</span><span>Manca una coda</span><span>Stato sul nodo</span><span>Esposto su internet</span></div>
+ </div>
+ <div class="btn">Conferma</div>
+</div>
+<h3>A · Diagramma a riquadri e frecce</h3><p>Come lo disegneresti alla lavagna, quindi si legge subito. Tocchi un riquadro o una freccia. Al livello alto, con 8–10 componenti, sul telefono serve lo zoom o lo scorrimento.</p></div>
+
+<div class="card"><div class="ph">
+ <div class="hdr"><span class="brand">quaestio</span><span class="mut">Architettura · Laboratorio · base</span></div>
+ <div class="body">
+  <div class="passi"><span class="ok"></span><span class="on"></span><span></span></div>
+  <div class="tt">Dov'è il difetto?</div>
+  <div class="req">Negozio online, 20.000 ordini/giorno. Il sito non deve mai fermarsi.</div>
+  <div class="strato"><div class="nome">Client</div><div class="chips"><span class="chip">App / Browser</span></div></div>
+  <div class="strato"><div class="nome">Ingresso</div><div class="chips"><span class="chip">Load balancer</span></div></div>
+  <div class="strato"><div class="nome">Applicazione</div><div class="chips"><span class="chip">Server web ×2</span></div></div>
+  <div class="strato"><div class="nome">Dati</div><div class="chips"><span class="chip sel">Database · 1 nodo</span></div></div>
+  <div class="strato"><div class="nome">Collegamenti</div>
+   <div class="coll">App → Load balancer<br>Load balancer → Server web<br>Server web → Database (sincrono)</div></div>
+  <div class="lbl">Che tipo di difetto?</div>
+  <div class="cat"><span class="on">Punto singolo di guasto</span><span>Collo di bottiglia</span><span>Manca una coda</span><span>Stato sul nodo</span></div>
+ </div>
+ <div class="btn">Conferma</div>
+</div>
+<h3>B · Strati a righe</h3><p>Una riga per ogni strato (client, ingresso, applicazione, dati) e i collegamenti scritti sotto. Regge bene su un telefono stretto anche con tanti componenti, ma la forma del sistema non si vede a colpo d'occhio.</p></div>
+
+<div class="card"><div class="ph">
+ <div class="hdr"><span class="brand">quaestio</span><span class="mut">Architettura · Laboratorio · base</span></div>
+ <div class="body">
+  <div class="passi"><span class="ok"></span><span class="on"></span><span></span></div>
+  <div class="tt">Dov'è il difetto?</div>
+  <div class="req">Segui un ordine dal tocco su «Compra» fino al salvataggio.</div>
+  <div class="passo"><div class="linea"><div class="pt"></div><div class="vl"></div></div><div class="el">App / Browser<small>l'utente tocca «Compra»</small></div></div>
+  <div class="passo"><div class="linea"><div class="pt"></div><div class="vl"></div></div><div class="el">Load balancer<small>sceglie un server</small></div></div>
+  <div class="passo"><div class="linea"><div class="pt"></div><div class="vl"></div></div><div class="el">Server web (1 di 2)<small>valida l'ordine</small></div></div>
+  <div class="passo"><div class="linea"><div class="pt"></div><div class="vl" style="background:transparent"></div></div><div class="el sel">Database · 1 nodo<small>scrive l'ordine</small></div></div>
+  <div class="lbl">Che tipo di difetto?</div>
+  <div class="cat"><span class="on">Punto singolo di guasto</span><span>Collo di bottiglia</span><span>Manca una coda</span><span>Stato sul nodo</span></div>
+ </div>
+ <div class="btn">Conferma</div>
+</div>
+<h3>C · Percorso di una richiesta</h3><p>Segui il viaggio di una richiesta, un componente alla volta. Rende bene catene sincrone e attese. Quando il sistema ha rami paralleli (code, worker, cache) va mostrato con più percorsi.</p></div>
+
+</div></body></html>
