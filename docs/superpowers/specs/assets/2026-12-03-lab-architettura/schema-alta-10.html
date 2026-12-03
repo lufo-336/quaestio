@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab architettura · Schema a 10 componenti (livello alta)</title>
+<style>
+  body {
+    margin: 0;
+    padding: 18px;
+    background: #cfcec9;
+    font-family: Archivo, system-ui, sans-serif;
+    color: #141413;
+  }
+  h2 {
+    margin: 0 0 4px;
+    font-size: 20px;
+  }
+  .sub {
+    margin: 0 0 18px;
+    color: #3d3c37;
+    max-width: 720px;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  .cards {
+    display: flex;
+    gap: 22px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .card {
+    width: 320px;
+  }
+  .card h3 {
+    margin: 10px 0 4px;
+    font-size: 15px;
+  }
+  .card p.note {
+    margin: 2px 0;
+    font-size: 12.5px;
+    color: #3d3c37;
+    line-height: 1.38;
+  }
+
+  /* Cornice telefono 320 px */
+  .ph {
+    width: 320px;
+    height: 620px;
+    background: #e8e7e3;
+    border: 1px solid #444;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .ph * {
+    box-sizing: border-box;
+  }
+  .hdr {
+    height: 46px;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    border-bottom: 3px solid #b8693a;
+    font-size: 12px;
+  }
+  .brand {
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+  }
+  .mut {
+    color: #57564f;
+    font-size: 11px;
+  }
+
+  /* Corpo scorrevole solo in verticale */
+  .body {
+    flex: 1 1 auto;
+    padding: 10px 10px 12px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .passi {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .passi span {
+    flex: 1;
+    height: 5px;
+    background: #d6d5d0;
+  }
+  .passi span.on {
+    background: #b8693a;
+  }
+  .passi span.ok {
+    background: #40a79b;
+  }
+  .tt {
+    font-weight: 700;
+    font-size: 14px;
+    border-left: 4px solid #b8693a;
+    padding-left: 7px;
+    margin: 4px 0 6px;
+  }
+  .req {
+    font-size: 11px;
+    color: #57564f;
+    margin: 0 0 8px;
+    line-height: 1.35;
+  }
+  .meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 6px;
+    font-size: 11px;
+    color: #57564f;
+  }
+  .cnt {
+    font-weight: 700;
+    color: #141413;
+    background: #f1f0ec;
+    border: 1px solid #d6d5d0;
+    padding: 2px 6px;
+  }
+
+  /* Area schema */
+  .dia {
+    position: relative;
+    width: 284px;
+    background: #f1f0ec;
+    border: 1px solid #d6d5d0;
+    margin: 0 auto;
+  }
+  .dia.a {
+    height: 388px;
+  }
+  .dia.b {
+    width: 286px;
+    height: 358px;
+  }
+  svg.fr {
+    position: absolute;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+  }
+
+  /* Riquadri componente */
+  .box {
+    position: absolute;
+    border: 1.5px solid #141413;
+    background: #fff;
+    padding: 4px 4px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    line-height: 1.15;
+  }
+  .box .nm {
+    font-weight: 700;
+    font-size: 10px;
+  }
+  .box .dt {
+    color: #57564f;
+    font-size: 8.5px;
+    margin-top: 1px;
+  }
+  .box .ist {
+    margin-top: 2px;
+    font-size: 8.5px;
+    font-weight: 700;
+    color: #141413;
+    background: #e8e7e3;
+    padding: 1px 4px;
+  }
+  .box .ist.uno {
+    background: #f1f0ec;
+    border: 1px solid #8c8a80;
+  }
+  .box.marked {
+    border: 2.5px solid #b8693a;
+    background: #fdf6f1;
+    box-shadow: inset 0 0 0 1px #b8693a;
+  }
+
+  /* Varianti dimensioni riquadri A vs B */
+  .dia.a .box {
+    width: 88px;
+    height: 50px;
+  }
+  .dia.b .box {
+    width: 62px;
+    height: 58px;
+    padding: 3px 2px;
+  }
+  .dia.b .box .nm {
+    font-size: 9px;
+  }
+  .dia.b .box .dt {
+    font-size: 8px;
+  }
+
+  /* Pillole toccabili sulle frecce */
+  .pill {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    background: #fff;
+    border: 1.5px solid #141413;
+    color: #141413;
+    font-size: 9px;
+    font-weight: 600;
+    line-height: 1;
+    padding: 5px 6px;
+    min-height: 20px;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 0 0 2px #f1f0ec;
+  }
+  .dia.b .pill {
+    font-size: 8px;
+    padding: 4px 4px;
+    min-height: 18px;
+  }
+  .pill.marked {
+    border: 2.5px solid #b8693a;
+    background: #fdf6f1;
+    color: #8f471d;
+    font-weight: 700;
+  }
+
+  /* Elenco segni sotto lo schema */
+  .lbl {
+    font-size: 11.5px;
+    font-weight: 700;
+    margin: 10px 0 5px;
+  }
+  .segni {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .segno {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: #fff;
+    border: 1px solid #d6d5d0;
+    border-left: 3px solid #b8693a;
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+  .segno .info {
+    min-width: 0;
+  }
+  .segno .info strong {
+    display: block;
+    font-size: 11px;
+  }
+  .segno .info span {
+    display: block;
+    color: #57564f;
+    font-size: 10px;
+  }
+  .rimuovi {
+    flex: 0 0 auto;
+    border: 1px solid #141413;
+    background: #f1f0ec;
+    color: #141413;
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 5px 8px;
+    cursor: pointer;
+  }
+
+  .btn {
+    flex: 0 0 auto;
+    margin: 8px 12px;
+    background: #b8693a;
+    color: #fff;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 10px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<h2>Lab architettura · Schema a 10 componenti (livello alta)</h2>
+<p class="sub">Confronto fra due instradamenti ortogonali sullo stesso scenario di prenotazioni (10 componenti, passo 2 «Trova i difetti», 2 elementi già segnati su 3). Nessuno scorrimento orizzontale: lo schermo scorre solo in verticale.</p>
+
+<div class="cards">
+
+  <!-- TELEFONO A: CORSIE ORIZZONTALI FRA LE RIGHE -->
+  <div class="card">
+    <div class="ph">
+      <div class="hdr">
+        <span class="brand">quaestio</span>
+        <span class="mut">Architettura · Laboratorio · alta</span>
+      </div>
+      <div class="body">
+        <div class="passi"><span class="ok"></span><span class="on"></span><span></span></div>
+        <div class="tt">Trova i difetti</div>
+        <div class="req">Piattaforma prenotazioni, 50.000 ordini/giorno. Zero doppi addebiti e il sito non deve mai fermarsi.</div>
+        <div class="meta">
+          <span>Tocca riquadri o frecce</span>
+          <span class="cnt">segni 2 · difetti 3</span>
+        </div>
+
+        <div class="dia a">
+          <svg class="fr" width="284" height="388" viewBox="0 0 284 388">
+            <defs>
+              <marker id="mA" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                <path d="M0,0 L7,3.5 L0,7 z" fill="#141413"/>
+              </marker>
+              <marker id="mA-acc" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                <path d="M0,0 L7,3.5 L0,7 z" fill="#b8693a"/>
+              </marker>
+            </defs>
+            <g fill="none" stroke="#141413" stroke-width="1.5" marker-end="url(#mA)">
+              <!-- A1: App/Web (0,0) -> API Gateway (0,1) -->
+              <path d="M44,56 L44,74 L126,74 L126,58"/>
+              <!-- A2: API Gateway (0,1) -> Load balancer (0,2) -->
+              <path d="M158,56 L158,74 L232,74 L232,58"/>
+              <!-- A3: Load balancer (0,2) -> Prenotazioni (1,1) -->
+              <path d="M250,56 L250,102 L142,102 L142,120"/>
+              <!-- A4: Prenotazioni (1,1) -> Cache Redis (1,0) -->
+              <path d="M118,172 L118,190 L44,190 L44,174"/>
+              <!-- A6: Prenotazioni (1,1) -> DB Prenotazioni (2,0) -->
+              <path d="M134,172 L134,218 L44,218 L44,240"/>
+              <!-- A7: Prenotazioni (1,1) -> Coda eventi (2,1) -->
+              <path d="M150,172 L150,240"/>
+              <!-- A8: Pagamenti (1,2) -> DB Pagamenti (2,2) -->
+              <path d="M244,172 L244,240"/>
+              <!-- A9: Coda eventi (2,1) -> Worker Email (3,1) -->
+              <path d="M142,292 L142,330"/>
+            </g>
+            <!-- A5 segnata: Prenotazioni (1,1) -> Pagamenti (1,2) -->
+            <g fill="none" stroke="#b8693a" stroke-width="2.4" marker-end="url(#mA-acc)">
+              <path d="M166,172 L166,190 L236,190 L236,174"/>
+            </g>
+          </svg>
+
+          <!-- Riga 0 -->
+          <div class="box" style="left:0;top:6px"><span class="nm">App / Web</span><span class="dt">client utenti</span></div>
+          <div class="box" style="left:98px;top:6px"><span class="nm">API Gateway</span><span class="dt">TLS · routing</span><span class="ist">×2</span></div>
+          <div class="box" style="left:196px;top:6px"><span class="nm">Load balancer</span><span class="dt">round-robin</span><span class="ist">×2</span></div>
+          <!-- Riga 1 -->
+          <div class="box" style="left:0;top:122px"><span class="nm">Cache Redis</span><span class="dt">disponibilità</span><span class="ist">×2</span></div>
+          <div class="box" style="left:98px;top:122px"><span class="nm">Prenotazioni</span><span class="dt">posti · tariffe</span><span class="ist">×3</span></div>
+          <div class="box" style="left:196px;top:122px"><span class="nm">Pagamenti</span><span class="dt">carte · HTTP</span><span class="ist">×2</span></div>
+          <!-- Riga 2 -->
+          <div class="box marked" style="left:0;top:242px"><span class="nm">DB Prenotazioni</span><span class="dt">PostgreSQL</span><span class="ist uno">1 nodo</span></div>
+          <div class="box" style="left:98px;top:242px"><span class="nm">Coda eventi</span><span class="dt">RabbitMQ</span><span class="ist">×2</span></div>
+          <div class="box" style="left:196px;top:242px"><span class="nm">DB Pagamenti</span><span class="dt">PostgreSQL</span><span class="ist">×2</span></div>
+          <!-- Riga 3 -->
+          <div class="box" style="left:98px;top:332px"><span class="nm">Worker Email</span><span class="dt">conferme · PDF</span><span class="ist">×2</span></div>
+
+          <!-- Pillole al centro delle frecce -->
+          <div class="pill" style="left:85px;top:74px">richiesta</div>
+          <div class="pill" style="left:195px;top:74px">sincrono</div>
+          <div class="pill" style="left:196px;top:102px">sincrono</div>
+          <div class="pill" style="left:81px;top:190px">lettura</div>
+          <div class="pill marked" style="left:201px;top:190px">sincrono</div>
+          <div class="pill" style="left:89px;top:218px">scrittura</div>
+          <div class="pill" style="left:150px;top:218px">coda</div>
+          <div class="pill" style="left:244px;top:218px">scrittura</div>
+          <div class="pill" style="left:142px;top:312px">coda</div>
+        </div>
+
+        <div class="lbl">Segni inseriti (2)</div>
+        <div class="segni">
+          <div class="segno">
+            <div class="info"><strong>DB Prenotazioni</strong><span>Punto singolo di guasto</span></div>
+            <button class="rimuovi" type="button">Rimuovi</button>
+          </div>
+          <div class="segno">
+            <div class="info"><strong>Prenotazioni → Pagamenti</strong><span>Timeout, retry o idempotenza</span></div>
+            <button class="rimuovi" type="button">Rimuovi</button>
+          </div>
+        </div>
+      </div>
+      <div class="btn">Conferma</div>
+    </div>
+    <h3>A · Corsie orizzontali fra le righe</h3>
+    <p class="note"><b>Pro:</b> riquadri larghi (88 px), nomi e dettagli leggibili senza troncare; molto spazio orizzontale per le pillole.</p>
+    <p class="note"><b>Contro:</b> schema più alto (più scorrimento verticale) e tratte a «U» per collegare due riquadri sulla stessa riga.</p>
+  </div>
+
+  <!-- TELEFONO B: CORSIE VERTICALI FRA LE COLONNE -->
+  <div class="card">
+    <div class="ph">
+      <div class="hdr">
+        <span class="brand">quaestio</span>
+        <span class="mut">Architettura · Laboratorio · alta</span>
+      </div>
+      <div class="body">
+        <div class="passi"><span class="ok"></span><span class="on"></span><span></span></div>
+        <div class="tt">Trova i difetti</div>
+        <div class="req">Piattaforma prenotazioni, 50.000 ordini/giorno. Zero doppi addebiti e il sito non deve mai fermarsi.</div>
+        <div class="meta">
+          <span>Tocca riquadri o frecce</span>
+          <span class="cnt">segni 2 · difetti 3</span>
+        </div>
+
+        <div class="dia b">
+          <svg class="fr" width="286" height="358" viewBox="0 0 286 358">
+            <defs>
+              <marker id="mB" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                <path d="M0,0 L7,3.5 L0,7 z" fill="#141413"/>
+              </marker>
+              <marker id="mB-acc" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                <path d="M0,0 L7,3.5 L0,7 z" fill="#b8693a"/>
+              </marker>
+            </defs>
+            <g fill="none" stroke="#141413" stroke-width="1.5" marker-end="url(#mB)">
+              <!-- A1: App/Web (0,0) -> API Gateway (0,1) -->
+              <path d="M62,33 L110,33"/>
+              <!-- A2: API Gateway (0,1) -> Load balancer (0,2) -->
+              <path d="M174,24 L222,24"/>
+              <!-- A3: Load balancer (0,2) -> Prenotazioni (1,1) -->
+              <path d="M224,48 L199,48 L199,110 L176,110"/>
+              <!-- A4: Prenotazioni (1,1) -> Cache Redis (1,0) -->
+              <path d="M112,114 L64,114"/>
+              <!-- A6: Prenotazioni (1,1) -> DB Prenotazioni (2,0) -->
+              <path d="M112,142 L87,142 L87,222 L64,222"/>
+              <!-- A7: Prenotazioni (1,1) -> Coda eventi (2,1) -->
+              <path d="M174,144 L189,144 L189,210 L176,210"/>
+              <!-- A8: Pagamenti (1,2) -> DB Pagamenti (2,2) -->
+              <path d="M224,144 L215,144 L215,216 L199,216 L199,246 L222,246"/>
+              <!-- A9: Coda eventi (2,1) -> Worker Email (3,1) -->
+              <path d="M112,242 L87,242 L87,323 L110,323"/>
+            </g>
+            <!-- A5 segnata: Prenotazioni (1,1) -> Pagamenti (1,2) -->
+            <g fill="none" stroke="#b8693a" stroke-width="2.4" marker-end="url(#mB-acc)">
+              <path d="M174,126 L222,126"/>
+            </g>
+          </svg>
+
+          <!-- Riga 0 -->
+          <div class="box" style="left:0;top:4px"><span class="nm">App / Web</span><span class="dt">client utenti</span></div>
+          <div class="box" style="left:112px;top:4px"><span class="nm">API Gateway</span><span class="dt">TLS · routing</span><span class="ist">×2</span></div>
+          <div class="box" style="left:224px;top:4px"><span class="nm">Load balancer</span><span class="dt">round-robin</span><span class="ist">×2</span></div>
+          <!-- Riga 1 -->
+          <div class="box" style="left:0;top:98px"><span class="nm">Cache Redis</span><span class="dt">disponibilità</span><span class="ist">×2</span></div>
+          <div class="box" style="left:112px;top:98px"><span class="nm">Prenotazioni</span><span class="dt">posti · tariffe</span><span class="ist">×3</span></div>
+          <div class="box" style="left:224px;top:98px"><span class="nm">Pagamenti</span><span class="dt">carte · HTTP</span><span class="ist">×2</span></div>
+          <!-- Riga 2 -->
+          <div class="box marked" style="left:0;top:200px"><span class="nm">DB Prenotazioni</span><span class="dt">PostgreSQL</span><span class="ist uno">1 nodo</span></div>
+          <div class="box" style="left:112px;top:200px"><span class="nm">Coda eventi</span><span class="dt">RabbitMQ</span><span class="ist">×2</span></div>
+          <div class="box" style="left:224px;top:200px"><span class="nm">DB Pagamenti</span><span class="dt">PostgreSQL</span><span class="ist">×2</span></div>
+          <!-- Riga 3 -->
+          <div class="box" style="left:112px;top:294px"><span class="nm">Worker Email</span><span class="dt">conferme · PDF</span><span class="ist">×2</span></div>
+
+          <!-- Pillole al centro delle frecce -->
+          <div class="pill" style="left:87px;top:33px">richiesta</div>
+          <div class="pill" style="left:199px;top:24px">sincrono</div>
+          <div class="pill" style="left:199px;top:79px">sincrono</div>
+          <div class="pill" style="left:87px;top:114px">lettura</div>
+          <div class="pill marked" style="left:199px;top:126px">sincrono</div>
+          <div class="pill" style="left:87px;top:180px">scrittura</div>
+          <div class="pill" style="left:189px;top:175px">coda</div>
+          <div class="pill" style="left:199px;top:232px">scrittura</div>
+          <div class="pill" style="left:87px;top:282px">coda</div>
+        </div>
+
+        <div class="lbl">Segni inseriti (2)</div>
+        <div class="segni">
+          <div class="segno">
+            <div class="info"><strong>DB Prenotazioni</strong><span>Punto singolo di guasto</span></div>
+            <button class="rimuovi" type="button">Rimuovi</button>
+          </div>
+          <div class="segno">
+            <div class="info"><strong>Prenotazioni → Pagamenti</strong><span>Timeout, retry o idempotenza</span></div>
+            <button class="rimuovi" type="button">Rimuovi</button>
+          </div>
+        </div>
+      </div>
+      <div class="btn">Conferma</div>
+    </div>
+    <h3>B · Corsie verticali fra le colonne</h3>
+    <p class="note"><b>Pro:</b> schema più compatto in altezza e collegamenti diretti sulla stessa riga; lettura naturale da sinistra a destra.</p>
+    <p class="note"><b>Contro:</b> riquadri più stretti (62 px) per lasciare 50 px alle corsie verticali; pillole vicine se più frecce scendono fra le stesse colonne.</p>
+  </div>
+
+</div>
+</body>
+</html>
