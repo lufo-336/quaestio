@@ -1,0 +1,109 @@
+{
+  "titolo": "Appointment booking portal",
+  "scenario": "A regional portal handles medical appointment bookings across 40 clinics (120 bookings per minute at peak hours). The service must never stop for maintenance or a node failure, and every patient must retain their in-progress booking from one request to the next.",
+  "operazione": "A patient confirms a medical appointment",
+  "varianti": {
+    "v1": {
+      "spiegazionePercorso": "The request enters through the Load balancer, passes to the Booking API, and saves the appointment in Appointments DB.",
+      "componenti": {
+        "client": {
+          "nome": "Patient browser",
+          "dettaglio": "Web app"
+        },
+        "lb": {
+          "nome": "Load balancer",
+          "dettaglio": "NGINX round-robin"
+        },
+        "api": {
+          "nome": "Booking API",
+          "dettaglio": "stateless"
+        },
+        "cache": {
+          "nome": "Clinics Cache",
+          "dettaglio": "replicated Redis"
+        },
+        "db": {
+          "nome": "Appointments DB",
+          "dettaglio": "single PostgreSQL"
+        }
+      },
+      "collegamenti": {
+        "c-lb": "HTTPS",
+        "lb-api": "forward",
+        "api-cache": "locations",
+        "api-db": "save"
+      },
+      "difetti": [
+        {
+          "indizio": "Ask yourself which component along the write path would bring the portal down during maintenance.",
+          "spiegazione": "Appointments DB runs on a single node: if it restarts or fails, no booking can be saved and the entire service stops."
+        }
+      ],
+      "eventi": [
+        {
+          "testo": "The Appointments DB server stops for a security update.",
+          "esito": "All new bookings fail until the node comes back online."
+        },
+        {
+          "testo": "One of the two Booking API instances crashes.",
+          "esito": "The Load balancer immediately routes requests to the other active instance with no downtime."
+        },
+        {
+          "testo": "One Clinics Cache node is restarted.",
+          "esito": "The other replicated Redis node keeps serving the list of clinic locations without errors."
+        }
+      ]
+    },
+    "v2": {
+      "spiegazionePercorso": "The request enters through the API Gateway, reaches Booking Service, and saves the booking in Appointments DB.",
+      "componenti": {
+        "client": {
+          "nome": "Patient app",
+          "dettaglio": "iOS / Android"
+        },
+        "gw": {
+          "nome": "API Gateway",
+          "dettaglio": "round-robin"
+        },
+        "api": {
+          "nome": "Booking Service",
+          "dettaglio": "drafts in RAM"
+        },
+        "cache": {
+          "nome": "Clinics Cache",
+          "dettaglio": "replicated Redis"
+        },
+        "db": {
+          "nome": "Appointments DB",
+          "dettaglio": "primary + replica"
+        }
+      },
+      "collegamenti": {
+        "c-gw": "HTTPS",
+        "gw-api": "forward",
+        "api-cache": "locations",
+        "api-db": "save"
+      },
+      "difetti": [
+        {
+          "indizio": "Look at where in-progress bookings are held before confirmation.",
+          "spiegazione": "Booking Service keeps booking drafts in local RAM: with two round-robin instances, the next request lands on the other node and loses the state."
+        }
+      ],
+      "eventi": [
+        {
+          "testo": "A patient picks a time slot, and on the next click the API Gateway routes them to the second Booking Service instance.",
+          "esito": "The booking draft does not exist on the second instance, forcing the patient to start over."
+        },
+        {
+          "testo": "The Appointments DB primary node suddenly fails.",
+          "esito": "The replica takes over automatically and confirmations continue without interruption."
+        },
+        {
+          "testo": "One Clinics Cache node restarts.",
+          "esito": "The other replicated Redis node keeps serving the list of clinic locations without errors."
+        }
+      ]
+    }
+  }
+}

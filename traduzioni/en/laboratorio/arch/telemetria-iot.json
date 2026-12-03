@@ -1,0 +1,183 @@
+{
+  "titolo": "IoT telemetry platform",
+  "scenario": "A platform collects readings from 80,000 industrial sensors with peaks of 15,000 messages per second; an internal corporate portal runs 8,000 reads per second on plant status and sends operational commands requiring immediate confirmation within 300 ms. Historical data must never be lost or fall out of sync with alarm events, telemetry must stay isolated from other business domains (such as billing), internal components must not be exposed to the internet, and no batch of faulty sensors must be able to saturate ingestion.",
+  "operazione": "A sensor sends a reading and stores it in history",
+  "varianti": {
+    "v1": {
+      "spiegazionePercorso": "The reading enters through MQTT Ingress, is queued in Telemetry Queue, processed by Rules Service, and saved in Time-Series DB.",
+      "componenti": {
+        "sensori": {
+          "nome": "IoT Sensors",
+          "dettaglio": "80,000 devices"
+        },
+        "gw": {
+          "nome": "MQTT Ingress",
+          "dettaglio": "rate limit 20k/s"
+        },
+        "dash-cli": {
+          "nome": "Internal Portal",
+          "dettaglio": "corporate LAN · 8k/s"
+        },
+        "coda-in": {
+          "nome": "Telemetry Queue",
+          "dettaglio": "Kafka · partitioned"
+        },
+        "cmd": {
+          "nome": "Command Service",
+          "dettaglio": "plant commands"
+        },
+        "query": {
+          "nome": "Portal API",
+          "dettaglio": "LB · cache & commands"
+        },
+        "regole": {
+          "nome": "Rules Service",
+          "dettaglio": "thresholds & alarms"
+        },
+        "cache": {
+          "nome": "Metrics Cache",
+          "dettaglio": "replicated Redis · TTL"
+        },
+        "db-ts": {
+          "nome": "Time-Series DB",
+          "dettaglio": "TimescaleDB replica"
+        },
+        "coda-ev": {
+          "nome": "Alarms Queue",
+          "dettaglio": "Kafka · on internet"
+        }
+      },
+      "collegamenti": {
+        "s-gw": "MQTT",
+        "gw-coda": "enqueue",
+        "coda-reg": "consume",
+        "reg-db": "save data",
+        "reg-coda": "on alarm",
+        "d-qry": "HTTPS",
+        "qry-cache": "status",
+        "cache-db": "cache miss",
+        "qry-cmd": "command",
+        "cmd-reg": "apply"
+      },
+      "difetti": [
+        {
+          "indizio": "Check which infrastructure components are directly reachable from the internet.",
+          "spiegazione": "Alarms Queue is an internal broker exposed to the internet: external actors can read or inject alarm events."
+        },
+        {
+          "indizio": "Look at how Rules Service updates both the historical store and the alarms queue.",
+          "spiegazione": "Rules Service writes to Time-Series DB and publishes to Alarms Queue in two separate operations without an outbox: a failure in between leaves the two systems out of sync."
+        },
+        {
+          "indizio": "Trace the flow of operational commands from the internal portal down to threshold updates.",
+          "spiegazione": "Portal API waits synchronously on Command Service, which in turn waits on Rules Service: a slowdown downstream blocks the entire chain and breaches the 300 ms target."
+        }
+      ],
+      "eventi": [
+        {
+          "testo": "An automated internet scanner discovers the public port of Alarms Queue.",
+          "esito": "Without a private network or ingress filter, external parties can directly access the alarms broker."
+        },
+        {
+          "testo": "Rules Service saves an anomalous reading in Time-Series DB but times out before publishing to Alarms Queue.",
+          "esito": "The reading is persisted in history while no alarm is emitted, leaving the database and event stream out of sync."
+        },
+        {
+          "testo": "Rules Service takes 3 seconds to apply a threshold change while operators send commands from Internal Portal.",
+          "esito": "Chained synchronous calls block Command Service and Portal API past the 300 ms confirmation limit, while Telemetry Queue keeps buffering sensor readings."
+        },
+        {
+          "testo": "One Metrics Cache node restarts while Internal Portal runs 8,000 reads per second.",
+          "esito": "The other replicated Redis node keeps serving Portal API with no errors and no impact on ingestion."
+        }
+      ]
+    },
+    "v2": {
+      "spiegazionePercorso": "The packet enters through MQTT Ingress, passes to Ingest Service, is queued in Telemetry Queue, and is saved by History Worker in Unified DB.",
+      "componenti": {
+        "sensori": {
+          "nome": "IoT Sensors",
+          "dettaglio": "80,000 devices"
+        },
+        "gw": {
+          "nome": "MQTT Ingress",
+          "dettaglio": "no rate limit"
+        },
+        "dash-cli": {
+          "nome": "Internal Portal",
+          "dettaglio": "corporate LAN · 8k/s"
+        },
+        "ingest": {
+          "nome": "Ingest Service",
+          "dettaglio": "stateless · idemp."
+        },
+        "coda": {
+          "nome": "Telemetry Queue",
+          "dettaglio": "Kafka · partitioned"
+        },
+        "query": {
+          "nome": "Dashboard API",
+          "dettaglio": "LB · no cache"
+        },
+        "worker": {
+          "nome": "History Worker",
+          "dettaglio": "consumes & saves"
+        },
+        "db": {
+          "nome": "Unified DB",
+          "dettaglio": "telemetry + billing"
+        },
+        "fatture": {
+          "nome": "Billing Service",
+          "dettaglio": "customer plans"
+        },
+        "db-stato": {
+          "nome": "Plant Status DB",
+          "dettaglio": "PG primary + replica"
+        }
+      },
+      "collegamenti": {
+        "s-gw": "MQTT",
+        "gw-ing": "forward",
+        "ing-coda": "enqueue",
+        "coda-wrk": "consume",
+        "wrk-db": "save",
+        "fat-db": "plans",
+        "d-qry": "HTTPS",
+        "qry-stato": "8,000 req/s"
+      },
+      "difetti": [
+        {
+          "indizio": "Check how MQTT Ingress protects the platform against abnormal traffic spikes.",
+          "spiegazione": "MQTT Ingress applies no rate limit or backpressure: a batch of looping sensors can saturate ingress and ingestion."
+        },
+        {
+          "indizio": "Look at which services from different business domains write to the same database.",
+          "spiegazione": "History Worker (telemetry) and Billing Service (billing) share Unified DB, coupling schemas, locks, and load."
+        },
+        {
+          "indizio": "Look at how Dashboard API handles 8,000 status reads per second.",
+          "spiegazione": "Dashboard API queries Plant Status DB directly at 8,000 reads per second with no caching layer in front."
+        }
+      ],
+      "eventi": [
+        {
+          "testo": "A batch of 500 faulty sensors loops and sends 200,000 packets per second.",
+          "esito": "With no rate limit on MQTT Ingress, the runaway traffic saturates ingress and Ingest Service, blocking healthy sensors too."
+        },
+        {
+          "testo": "Billing Service runs a heavy month-end closing job that saturates connections and I/O on Unified DB.",
+          "esito": "Because the database is shared, History Worker times out and cannot persist new readings until the job finishes."
+        },
+        {
+          "testo": "Internal Portal hits its peak of 8,000 reads per second on plant status.",
+          "esito": "With no cache, every query hits Plant Status DB directly, exhausting connections and degrading response times."
+        },
+        {
+          "testo": "One of the two Ingest Service instances stops during a rolling update.",
+          "esito": "MQTT Ingress routes traffic to the other instance and Telemetry Queue absorbs the stream with no data loss."
+        }
+      ]
+    }
+  }
+}

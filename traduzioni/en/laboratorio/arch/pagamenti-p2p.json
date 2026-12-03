@@ -1,0 +1,129 @@
+{
+  "titolo": "Instant P2P transfers",
+  "scenario": "A peer-to-peer payment app processes up to 1,500 instant transfers per second during evening peaks. No user must ever be charged twice on transient network errors, and on-screen confirmation must arrive within 250 ms; emailing the PDF receipt can happen within a few minutes.",
+  "operazione": "A user sends money to a contact",
+  "varianti": {
+    "v1": {
+      "spiegazionePercorso": "The request starts from the Mobile app, passes through the API Gateway and Transfer Service, and records the transaction in Transactions DB.",
+      "componenti": {
+        "client": {
+          "nome": "Mobile app",
+          "dettaglio": "iOS / Android"
+        },
+        "gw": {
+          "nome": "API Gateway",
+          "dettaglio": "rate limit 3k/s"
+        },
+        "bonifici": {
+          "nome": "Transfer Service",
+          "dettaglio": "no idempotency"
+        },
+        "db-mov": {
+          "nome": "Transactions DB",
+          "dettaglio": "primary + replica"
+        },
+        "report": {
+          "nome": "Report Service",
+          "dettaglio": "monthly statements"
+        },
+        "db-rep": {
+          "nome": "Report DB",
+          "dettaglio": "primary + replica"
+        }
+      },
+      "collegamenti": {
+        "c-gw": "HTTPS",
+        "gw-bonifici": "retry 3x",
+        "bonifici-db": "save",
+        "gw-report": "statements",
+        "report-db": "read"
+      },
+      "difetti": [
+        {
+          "indizio": "Check what happens when the gateway automatically retries a payment call.",
+          "spiegazione": "The API Gateway retries up to 3 times on network errors, but Transfer Service does not check an idempotency key: a lost response triggers a duplicate transfer.",
+          "correzioni": [
+            "Add idempotency key check on Transfer Service",
+            "Scale Transfer Service up to 4 instances",
+            "+ Redis cache in front of Transactions DB"
+          ]
+        }
+      ],
+      "eventi": [
+        {
+          "testo": "A network glitch times out the response between API Gateway and Transfer Service after the transaction is saved, so the gateway retries.",
+          "esito": "Without an idempotency key, Transfer Service executes a second transfer and charges the user twice."
+        },
+        {
+          "testo": "Many users download their monthly statement through Report Service.",
+          "esito": "Read traffic stays isolated on Report DB and does not impact transfers."
+        },
+        {
+          "testo": "One of the two Report Service instances restarts while generating statements.",
+          "esito": "The API Gateway routes new statement requests to the other instance without interruption."
+        }
+      ]
+    },
+    "v2": {
+      "spiegazionePercorso": "The request passes from the API Gateway to Transfer Service and saves the transaction in Transactions DB.",
+      "componenti": {
+        "client": {
+          "nome": "Mobile app",
+          "dettaglio": "iOS / Android"
+        },
+        "gw": {
+          "nome": "API Gateway",
+          "dettaglio": "rate limit 3k/s"
+        },
+        "bonifici": {
+          "nome": "Transfer Service",
+          "dettaglio": "sync PDF gen 900ms"
+        },
+        "db-mov": {
+          "nome": "Transactions DB",
+          "dettaglio": "primary + replica"
+        },
+        "report": {
+          "nome": "Report Service",
+          "dettaglio": "monthly statements"
+        },
+        "db-rep": {
+          "nome": "Report DB",
+          "dettaglio": "primary + replica"
+        }
+      },
+      "collegamenti": {
+        "c-gw": "HTTPS",
+        "gw-bonifici": "idempotent",
+        "bonifici-db": "save",
+        "gw-report": "statements",
+        "report-db": "read"
+      },
+      "difetti": [
+        {
+          "indizio": "Compare the confirmation latency budget with the time needed to build the receipt.",
+          "spiegazione": "Transfer Service generates and emails the PDF receipt synchronously (900 ms) inside the request, breaching the 250 ms budget and saturating workers at peak load.",
+          "correzioni": [
+            "+ event queue and async worker for PDF emails",
+            "+ Redis cache in front of Transactions DB",
+            "Add a second replica to Transactions DB"
+          ]
+        }
+      ],
+      "eventi": [
+        {
+          "testo": "At 20:00, 1,500 transfers per second arrive while building each PDF receipt takes 900 ms.",
+          "esito": "Transfer Service threads saturate waiting on PDFs, and confirmations far exceed the 250 ms target."
+        },
+        {
+          "testo": "Many users download their monthly statement through Report Service.",
+          "esito": "Read traffic stays isolated on Report DB and does not slow down transfers."
+        },
+        {
+          "testo": "The Transactions DB primary node is restarted for maintenance.",
+          "esito": "The replica takes over automatically with no lost transactions."
+        }
+      ]
+    }
+  }
+}
