@@ -788,3 +788,18 @@ sceglie il **livello di fallimento** degli argomenti e gioca solo quelli.
     viste perché una categoria conti (1 su 1 sbagliata = 100%);
   - dove sta in Home (accanto ai filtri tipo/materie, punto 5 roadmap 11/11).
 - Con cronologia vuota o nessuna categoria al livello scelto: messaggio, non partita vuota.
+
+### ✔️ Laboratorio a 15 schede per linguaggio + C/C++ (2026-12-02/03)
+
+Branch `feature/lab-15-schede`. Nuovo linguaggio **C / C++** (`cpp`): esecutore `EsecutoreLab.EseguiCpp` nel
+motore (`g++ -std=c++17`, preambolo fisso con gli header e `using namespace std;`, `main` generata, segnali fatali
+intercettati con un gestore così l'esito è lo stesso anche su Windows/MinGW), voce `("cpp", "C / C++")` in
+`LaboratorioService.Linguaggi`, colonna C/C++ e regola "niente comportamento indefinito" nella guida. Schede scritte
+con Gemini Hydrogen/Sonnet su agy e verificate col motore: 15 C/C++, +6 C# e +6 Python (ora 15 per linguaggio, it/en).
+Ripasso di qualità dopo due review didattiche (Hydrogen XHigh): requisiti non costruiti sul difetto, varietà dei
+difetti, `MutazioneIterazione` solo per "modificare una collezione mentre la si scorre", righe di codice e chiamate
+entro 60 caratteri anche nelle schede vecchie. Trappole viste: in C# `Dictionary.Remove` dentro `foreach` non lancia
+più da .NET Core 3.0 (lancia solo `List` o un'aggiunta al dizionario); in Python una `list` mutata nel ciclo salta
+elementi senza errore, `dict`/`set` danno `RuntimeError`.
+Aperto: il vocabolario dei 10 tipi non classifica i difetti di flusso (`break` mancante, istruzione dimenticata,
+argomento di default mutabile in Python, oggi tipizzato `MutazioneIterazione` in `coda-retry-job` v1).

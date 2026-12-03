@@ -451,5 +451,5 @@
   <data name="GestioneLab_Importate" xml:space="preserve"><value>Exercises imported: {0}.</value></data>
   <data name="GestioneLab_ImportateEScartate" xml:space="preserve"><value>Exercises imported: {0}, skipped: {1}.</value></data>
   <data name="GestioneLab_IaTitolo" xml:space="preserve"><value>Generate with AI</value></data>
-  <data name="GestioneLab_IaDescrizione" xml:space="preserve"><value>The 'motore-laboratorio.cs' engine runs the exercise code and checks all rules (requires the .NET 10 SDK, and Python 3 for Python exercises). The guide explains how to use it with an AI; import the resulting JSON files above.</value></data>
+  <data name="GestioneLab_IaDescrizione" xml:space="preserve"><value>The 'motore-laboratorio.cs' engine runs the exercise code and checks all rules (requires the .NET 10 SDK, Python 3 for Python exercises and g++ for C/C++ ones). The guide explains how to use it with an AI; import the resulting JSON files above.</value></data>
 </root>

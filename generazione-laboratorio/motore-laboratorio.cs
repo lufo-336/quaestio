@@ -335,7 +335,14 @@ static int EseguiBozza(
 
 static List<string>? EseguiConErrore(IEnumerable<string> righe, string chiamata, string ling, string dove, List<string> errori)
 {
-    var (ok, righeOut, err) = EsecutoreLab.Esegui(righe, chiamata, ling);
+    bool ok; List<string> righeOut; string? err;
+    try { (ok, righeOut, err) = EsecutoreLab.Esegui(righe, chiamata, ling); }
+    catch (InvalidOperationException ex)
+    {
+        // timeout, interprete/compilatore mancante, uscita inattesa: errore della scheda, non crash
+        errori.Add($"{dove}: {ex.Message}");
+        return null;
+    }
     if (ok) return righeOut;
     errori.Add($"{dove}: non compila: {err}");
     return null;
@@ -867,7 +874,10 @@ static class EsecutoreLab
     }
 
     // Preambolo fisso delle schede C++: equivale agli using impliciti di C#.
-    // __lab_nome restituisce il nome del tipo di un'eccezione senza il prefisso `std::`.
+    // __lab_nome restituisce il nome del tipo di un'eccezione senza il prefisso `std::`
+    // (anche `std::__1::` di libc++ su macOS). __lab_segnale trasforma un segnale fatale
+    // in `!LAB!SIGxxx` su stderr: così l'esito è lo stesso su Linux, macOS e Windows (MinGW),
+    // dove i codici di uscita dei crash sono diversi.
     private const string PreamboloCpp = """
         #include <iostream>
         #include <iomanip>
@@ -887,6 +897,8 @@ static class EsecutoreLab
         #include <cmath>
         #include <cstdint>
         #include <climits>
+        #include <cstdlib>
+        #include <csignal>
         #include <cxxabi.h>
         #include <typeinfo>
         using namespace std;
@@ -895,8 +907,15 @@ static class EsecutoreLab
             char* p = abi::__cxa_demangle(t.name(), nullptr, nullptr, &status);
             string nome = (status == 0 && p) ? string(p) : string(t.name());
             free(p);
-            if (nome.rfind("std::", 0) == 0) nome = nome.substr(5);
+            if (nome.rfind("std::__1::", 0) == 0) nome = nome.substr(10);
+            else if (nome.rfind("std::", 0) == 0) nome = nome.substr(5);
             return nome;
+        }
+        extern "C" void __lab_segnale(int s) {
+            const char* m = s == SIGSEGV ? "!LAB!SIGSEGV\n"
+                : s == SIGFPE ? "!LAB!SIGFPE\n" : "!LAB!SIGABRT\n";
+            fputs(m, stderr);
+            _Exit(0);
         }
         """;
 
@@ -918,6 +937,9 @@ static class EsecutoreLab
                 int main() {
                     setvbuf(stdout, nullptr, _IONBF, 0);
                     cout << unitbuf;
+                    signal(SIGSEGV, __lab_segnale);
+                    signal(SIGFPE, __lab_segnale);
+                    signal(SIGABRT, __lab_segnale);
                     try {
                         __CHIAMATA__
                     } catch (const exception& e) {
@@ -939,6 +961,8 @@ static class EsecutoreLab
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 UseShellExecute = false,
+                StandardOutputEncoding = Encoding.UTF8,
+                StandardErrorEncoding = Encoding.UTF8,
             };
             foreach (var a in new[] { "-std=c++17", "-O0", "-w", "-o", binario, sorgente })
                 psiCompila.ArgumentList.Add(a);
@@ -959,7 +983,7 @@ static class EsecutoreLab
                 var errCompila = pc.StandardError.ReadToEndAsync();
                 if (!pc.WaitForExit(60_000))
                 {
-                    try { pc.Kill(entireProcessTree: true); } catch { }
+                    try { pc.Kill(entireProcessTree: true); pc.WaitForExit(2000); } catch { }
                     throw new InvalidOperationException("la compilazione C++ non termina entro 60 s");
                 }
                 pc.WaitForExit();
@@ -983,7 +1007,7 @@ static class EsecutoreLab
             var stdoutTask = p.StandardOutput.ReadToEndAsync();
             if (!p.WaitForExit(10_000))
             {
-                try { p.Kill(entireProcessTree: true); } catch { }
+                try { p.Kill(entireProcessTree: true); p.WaitForExit(2000); } catch { }
                 throw new InvalidOperationException("la scheda C++ non termina entro 10 s");
             }
             p.WaitForExit();
@@ -995,6 +1019,7 @@ static class EsecutoreLab
                 .FirstOrDefault(r => r.StartsWith("!LAB!", StringComparison.Ordinal));
             if (rigaLab != null)
                 risultato.Add("!" + rigaLab["!LAB!".Length..].Trim());
+            // ripiego se il gestore non è intervenuto: codici POSIX 128 + segnale
             else if (p.ExitCode == 136) risultato.Add("!SIGFPE");
             else if (p.ExitCode == 139) risultato.Add("!SIGSEGV");
             else if (p.ExitCode == 134) risultato.Add("!SIGABRT");

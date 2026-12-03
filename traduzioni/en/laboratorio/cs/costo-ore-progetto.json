@@ -1,6 +1,6 @@
 {
-  "titolo": "Project hours cost",
-  "requisito": "Receives an array of worked hours as text and an integer hourly rate. Trims and parses each entry as an integer, sums the hours, and returns the total cost as a long (0 if the array is empty). Every entry must be a valid integer (otherwise throws FormatException).",
+  "titolo": "Annual cost of client projects",
+  "requisito": "Receives the hours worked on each project during the year, as text, and the hourly rate in cents. Converts each entry trimming surrounding spaces, sums the hours and returns the total cost in cents (0 if the array is empty): the company total can exceed 2 billion cents. Every entry must be a valid integer (otherwise it throws FormatException).",
   "varianti": {
     "v1": {
       "difetti": [

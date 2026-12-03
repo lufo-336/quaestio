@@ -149,6 +149,7 @@ public class MotoreLaboratorioTests
             gpp.StandardOutput.ReadToEnd();
             gpp.StandardError.ReadToEnd();
             gpp.WaitForExit();
+            if (gpp.ExitCode != 0) return; // es. lo shim di macOS senza strumenti di Xcode
         }
         catch (System.ComponentModel.Win32Exception)
         {

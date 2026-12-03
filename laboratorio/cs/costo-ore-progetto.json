@@ -1,9 +1,9 @@
 {
   "id": "costo-ore-progetto",
-  "titolo": "Costo delle ore di progetto",
+  "titolo": "Costo annuale delle commesse",
   "livello": "base",
-  "requisito": "Riceve un array di ore lavorate espresse come testo e una tariffa oraria intera. Converte ciascuna voce rimuovendo eventuali spazi ai bordi, somma le ore e restituisce il costo totale come long (0 se l'array è vuoto). Ogni voce deve essere un numero intero valido (altrimenti lancia FormatException).",
-  "chiamata": "Console.WriteLine(CostoOre(new[] { \"60000\" }, 40000));",
+  "requisito": "Riceve le ore lavorate su ogni commessa nell'anno, espresse come testo, e la tariffa oraria in centesimi. Converte ciascuna voce rimuovendo eventuali spazi ai bordi, somma le ore e restituisce il costo totale in centesimi (0 se l'array è vuoto): il totale aziendale può superare i 2 miliardi di centesimi. Ogni voce deve essere un numero intero valido (altrimenti lancia FormatException).",
+  "chiamata": "var ore = new[] { \"250000\", \"350000\" };\nConsole.WriteLine(CostoOre(ore, 4500));",
   "codiceSano": [
     "long CostoOre(string[] ore, int tariffa)",
     "{",
@@ -35,12 +35,12 @@
         "}"
       ],
       "output": [
-        "2400000000"
+        "2700000000"
       ],
       "esche": [
-        "-1894967296",
+        "-1594967296",
         "!FormatException",
-        "60000"
+        "600000"
       ],
       "difetti": [
         {
@@ -52,22 +52,22 @@
       ],
       "input": [
         {
-          "chiamata": "Console.WriteLine(CostoOre(new[] { \"8\", \"n/d\" }, 25));",
+          "chiamata": "Console.WriteLine(CostoOre(new[] { \"8\", \"n/d\" }, 2500));",
           "atteso": "!FormatException",
-          "effettivo": "200"
+          "effettivo": "20000"
         },
         {
-          "chiamata": "Console.WriteLine(CostoOre(new[] { \"10\", \"\" }, 15));",
+          "chiamata": "Console.WriteLine(CostoOre(new[] { \"10\", \"\" }, 1500));",
           "atteso": "!FormatException",
-          "effettivo": "150"
+          "effettivo": "15000"
         },
         {
-          "chiamata": "Console.WriteLine(CostoOre(new[] { \" 4 \", \"6\" }, 20));",
-          "atteso": "200",
-          "effettivo": "200"
+          "chiamata": "Console.WriteLine(CostoOre(new[] { \" 4 \", \"6\" }, 2000));",
+          "atteso": "20000",
+          "effettivo": "20000"
         },
         {
-          "chiamata": "Console.WriteLine(CostoOre(Array.Empty<string>(), 50));",
+          "chiamata": "Console.WriteLine(CostoOre(Array.Empty<string>(), 5000));",
           "atteso": "0",
           "effettivo": "0"
         }
@@ -89,10 +89,10 @@
         "}"
       ],
       "output": [
-        "-1894967296"
+        "-1594967296"
       ],
       "esche": [
-        "2400000000",
+        "2700000000",
         "!OverflowException",
         "0"
       ],
@@ -106,22 +106,22 @@
       ],
       "input": [
         {
-          "chiamata": "Console.WriteLine(CostoOre(new[] { \"50000\" }, 50000));",
-          "atteso": "2500000000",
-          "effettivo": "-1794967296"
+          "chiamata": "var ore = new[] { \"400000\", \"200000\" };\nConsole.WriteLine(CostoOre(ore, 6000));",
+          "atteso": "3600000000",
+          "effettivo": "-694967296"
         },
         {
-          "chiamata": "Console.WriteLine(CostoOre(new[] { \"70000\" }, 40000));",
-          "atteso": "2800000000",
-          "effettivo": "-1494967296"
+          "chiamata": "Console.WriteLine(CostoOre(new[] { \"300000\" }, 9000));",
+          "atteso": "2700000000",
+          "effettivo": "-1594967296"
         },
         {
-          "chiamata": "Console.WriteLine(CostoOre(new[] { \"10\", \"5\" }, 30));",
-          "atteso": "450",
-          "effettivo": "450"
+          "chiamata": "Console.WriteLine(CostoOre(new[] { \"10\", \"5\" }, 3000));",
+          "atteso": "45000",
+          "effettivo": "45000"
         },
         {
-          "chiamata": "Console.WriteLine(CostoOre(Array.Empty<string>(), 50));",
+          "chiamata": "Console.WriteLine(CostoOre(Array.Empty<string>(), 5000));",
           "atteso": "0",
           "effettivo": "0"
         }

@@ -5,7 +5,7 @@
     "v1": {
       "difetti": [
         {
-          "indizio": "Look at how the new number of licences is clamped at zero.",
+          "indizio": "Look at how the new number of licenses is clamped at zero.",
           "spiegazione": "Math.Min(0, attuali + delta) always returns 0 or a negative value: every team ends at zero or below and the final cleanup removes it. To avoid going below zero you need Math.Max(0, ...)."
         }
       ]

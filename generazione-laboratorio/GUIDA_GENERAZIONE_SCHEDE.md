@@ -10,7 +10,8 @@
 > **Requisiti:** SDK **.NET 10** (per eseguire `motore-laboratorio.cs` e le schede C# con Roslyn);
 > **Python 3** nel `PATH` (`py -3` su Windows, `python3` su macOS/Linux) se generi schede Python (`py`);
 > **`g++`** con supporto C++17 nel `PATH` se generi schede C/C++ (`cpp`): su Fedora `sudo dnf install gcc-c++`,
-> su macOS gli strumenti da riga di comando di Xcode (`xcode-select --install`).
+> su macOS gli strumenti da riga di comando di Xcode (`xcode-select --install`), su Windows MinGW-w64
+> (per esempio da MSYS2) con la cartella `bin` nel `PATH`.
 >
 > Riferimento completo del formato (dentro il repo): `docs/claude/contenuti-e-dati.md`, sezione "Schede del Laboratorio".
 
@@ -158,7 +159,8 @@ Le 2 varianti di una scheda devono avere difetti di **tipo diverso**.
 
 - Il codice è un programma autonomo e deterministico: solo libreria standard, niente file, rete,
   input da tastiera, casualità o orari.
-- La funzione sta a livello superiore (niente classi o `main` di contorno, se il linguaggio lo permette);
+- La funzione sta a livello superiore (niente classi o `main` di contorno, se il linguaggio lo permette;
+  al livello `alta` è ammessa una piccola classe di dominio, non una classe contenitore tipo `Program`);
   la `chiamata` la invoca e **stampa** il risultato, una riga di output per ogni riga stampata.
 - Eccezione (o errore a runtime) non gestita: righe stampate fino a lì, poi `!NomeEccezione`.
 - Un errore di compilazione o di sintassi è ammesso solo nelle trappole.
@@ -170,12 +172,12 @@ Le 2 varianti di una scheda devono avere difetti di **tipo diverso**.
 
 | | C# (`cs`) | Python (`py`) | C / C++ (`cpp`) |
 |---|---|---|---|
-| Forma del codice | script top-level, using impliciti `System`, `System.Linq`, `System.Collections.Generic`, `System.Text` | modulo con `def` a livello superiore, indentazione a 4 spazi | funzioni libere a livello superiore, niente `main` (la genera il motore); già inclusi `<iostream> <string> <vector> <map> <unordered_map> <set> <algorithm> <numeric> <sstream> <iomanip> <stdexcept> <optional> <cstdio> <cstring> <cmath> <cstdint> <climits>` e `using namespace std;`; stile C (`printf`, array, puntatori) e C++ sono entrambi ammessi |
+| Forma del codice | script top-level, using impliciti `System`, `System.Linq`, `System.Collections.Generic`, `System.Text` | modulo con `def` a livello superiore, indentazione a 4 spazi | funzioni libere a livello superiore, niente `main` (la genera il motore); già inclusi `<iostream> <string> <vector> <map> <unordered_map> <set> <algorithm> <numeric> <sstream> <iomanip> <stdexcept> <optional> <utility> <cstdio> <cstring> <cmath> <cstdint> <climits>` e `using namespace std;`; stile C (`printf`, array, puntatori) e C++ sono entrambi ammessi |
 | Stampa | `Console.WriteLine(...)`, cultura invariante | `print(...)`: `True`, `None`, `90.0` (un float intero ha `.0`), `[1, 2]`, stringhe senza virgolette | `cout << … << endl` o `printf`; `bool` stampa `1`/`0` (o `true`/`false` con `boolalpha`); un `double` intero stampa `90` e non `90.0`; per i decimali `fixed << setprecision(n)` |
-| Eccezione | `!DivideByZeroException` | `!ZeroDivisionError` | `!out_of_range` (nome del tipo senza `std::`); divisione intera per zero = `!SIGFPE`, accesso a memoria non valida = `!SIGSEGV` |
+| Eccezione | `!DivideByZeroException` | `!ZeroDivisionError` | `!out_of_range` (nome del tipo senza `std::`); dereferenza di `nullptr` = `!SIGSEGV`, `abort()` = `!SIGABRT`; un'eccezione che non deriva da `std::exception` = `!eccezione` |
 | "Non compila" | errore di compilazione Roslyn | `SyntaxError` / `IndentationError` | errore di `g++` |
 
-**C++: niente comportamento indefinito** (indice fuori dai limiti con `[]`, variabile non inizializzata, overflow di `int` con segno): l'output cambierebbe fra macchine e compilatori. Per un indice fuori range usa `.at()` (lancia `out_of_range`); per l'overflow usa tipi senza segno (`unsigned`, che fanno il giro in modo definito). Un `!SIGSEGV` è ammesso solo per una dereferenza di `nullptr`.
+**C++: niente comportamento indefinito** (indice fuori dai limiti con `[]`, variabile non inizializzata, overflow di `int` con segno, divisione intera per zero, che su ARM non genera nemmeno un errore): l'output cambierebbe fra macchine e compilatori. Per un indice fuori range usa `.at()` (lancia `out_of_range`); per l'overflow usa tipi senza segno (`unsigned`, che fanno il giro in modo definito). Un `!SIGSEGV` è ammesso solo per una dereferenza di `nullptr`.
 
 ### 6.3 Aggiungere un linguaggio
 
