@@ -174,8 +174,8 @@ Regole (spec §6.2 punti 1 e 2), tutte in `Verifica`:
 - Create: `laboratorio/arch/<id>.json` ×3 (una per livello, 2 varianti ciascuna)
 - Create: `traduzioni/en/laboratorio/arch/<id>.json` ×3
 
-- [ ] **Step 1:** Scrivere la guida: formato JSON completo con un esempio intero, vocabolari con definizione, **confini fra tipi vicini** (spec §5.4) con un esempio giusto e uno contestabile per coppia, regole di plausibilità, dimensioni per livello (spec §5.6), regola "percorso disegnato senza ambiguità", correzioni come azioni sullo schema, eventi legati allo scenario, domini vari, niente tipi ripetuti nel lotto. Indicare che la verifica è `dotnet test wsa.quiz.core.tests --filter Architettura`.
-- [ ] **Step 2:** Bozze del lotto con agy (`--role write`, brief che cita guida e spec; base e media e alta su domini e tipi diversi).
+- [x] **Step 1:** Scrivere la guida: formato JSON completo con un esempio intero, vocabolari con definizione, **confini fra tipi vicini** (spec §5.4) con un esempio giusto e uno contestabile per coppia, regole di plausibilità, dimensioni per livello (spec §5.6), regola "percorso disegnato senza ambiguità", correzioni come azioni sullo schema, eventi legati allo scenario, domini vari, niente tipi ripetuti nel lotto. Indicare che la verifica è `dotnet test wsa.quiz.core.tests --filter Architettura`.
+- [x] **Step 2:** Bozze del lotto con agy (`--role write`, brief che cita guida e spec; base e media e alta su domini e tipi diversi).
 - [ ] **Step 3:** `dotnet test wsa.quiz.core.tests --filter Architettura` → verde (correggere le bozze finché passa).
 - [ ] **Step 4:** Review di un secondo modello su agy con la domanda di spec §6.2.3; riscrivere le schede contestabili; rilanciare i test.
 - [ ] **Step 5:** Traduzioni en (agy, ruolo `doc`); test di allineamento verdi.

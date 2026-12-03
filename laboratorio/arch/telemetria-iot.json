@@ -1,0 +1,475 @@
+{
+  "id": "telemetria-iot",
+  "titolo": "Piattaforma telemetria IoT",
+  "livello": "alta",
+  "scenario": "Una piattaforma raccoglie misure da 80.000 sensori industriali con picchi di 15.000 invii al secondo; un portale aziendale interno esegue 8.000 letture al secondo sullo stato degli impianti e invia comandi operativi che richiedono conferma immediata entro 300 ms. I dati storici non devono andare persi né risultare disallineati rispetto agli eventi di allarme, la telemetria deve restare isolata dagli altri domini aziendali (come la fatturazione), i componenti interni non devono essere esposti su internet, e nessun gruppo di sensori difettosi deve poter saturare l'ingresso.",
+  "operazione": "Un sensore invia una lettura e la salva nello storico",
+  "varianti": [
+    {
+      "id": "v1",
+      "componenti": [
+        {
+          "id": "sensori",
+          "nome": "Sensori IoT",
+          "dettaglio": "80.000 dispositivi",
+          "ruolo": "client",
+          "riga": 0,
+          "colonna": 0,
+          "istanze": 1,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "gw",
+          "nome": "Ingresso MQTT",
+          "dettaglio": "rate limit 20k/s",
+          "ruolo": "ingresso",
+          "riga": 0,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": true
+        },
+        {
+          "id": "dash-cli",
+          "nome": "Portale interno",
+          "dettaglio": "rete aziendale · 8k/s",
+          "ruolo": "client",
+          "riga": 0,
+          "colonna": 2,
+          "istanze": 1,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "coda-in",
+          "nome": "Coda Telemetria",
+          "dettaglio": "Kafka · partizionata",
+          "ruolo": "coda",
+          "riga": 1,
+          "colonna": 0,
+          "istanze": 3,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "cmd",
+          "nome": "Servizio Comandi",
+          "dettaglio": "comandi agli impianti",
+          "ruolo": "servizio",
+          "riga": 1,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "query",
+          "nome": "API Portale",
+          "dettaglio": "LB · cache e comandi",
+          "ruolo": "servizio",
+          "riga": 1,
+          "colonna": 2,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "regole",
+          "nome": "Servizio Regole",
+          "dettaglio": "soglie e allarmi",
+          "ruolo": "servizio",
+          "riga": 2,
+          "colonna": 0,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "cache",
+          "nome": "Cache Metriche",
+          "dettaglio": "Redis replicato · TTL",
+          "ruolo": "cache",
+          "riga": 2,
+          "colonna": 2,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "db-ts",
+          "nome": "DB Serie Storiche",
+          "dettaglio": "TimescaleDB replica",
+          "ruolo": "archivio",
+          "riga": 3,
+          "colonna": 0,
+          "istanze": 2,
+          "conStato": true,
+          "esposto": false
+        },
+        {
+          "id": "coda-ev",
+          "nome": "Coda Allarmi",
+          "dettaglio": "Kafka · su internet",
+          "ruolo": "coda",
+          "riga": 3,
+          "colonna": 1,
+          "istanze": 3,
+          "conStato": false,
+          "esposto": true
+        }
+      ],
+      "collegamenti": [
+        {
+          "id": "s-gw",
+          "da": "sensori",
+          "a": "gw",
+          "etichetta": "MQTT",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "gw-coda",
+          "da": "gw",
+          "a": "coda-in",
+          "etichetta": "accoda",
+          "operazione": "pubblicazione",
+          "sincrono": false
+        },
+        {
+          "id": "coda-reg",
+          "da": "coda-in",
+          "a": "regole",
+          "etichetta": "consuma",
+          "operazione": "richiesta",
+          "sincrono": false
+        },
+        {
+          "id": "reg-db",
+          "da": "regole",
+          "a": "db-ts",
+          "etichetta": "salva dato",
+          "operazione": "scrittura",
+          "sincrono": true
+        },
+        {
+          "id": "reg-coda",
+          "da": "regole",
+          "a": "coda-ev",
+          "etichetta": "se allarme",
+          "operazione": "pubblicazione",
+          "sincrono": false
+        },
+        {
+          "id": "d-qry",
+          "da": "dash-cli",
+          "a": "query",
+          "etichetta": "HTTPS",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "qry-cache",
+          "da": "query",
+          "a": "cache",
+          "etichetta": "stato",
+          "operazione": "lettura",
+          "sincrono": true
+        },
+        {
+          "id": "cache-db",
+          "da": "cache",
+          "a": "db-ts",
+          "etichetta": "miss DB",
+          "operazione": "lettura",
+          "sincrono": true
+        },
+        {
+          "id": "qry-cmd",
+          "da": "query",
+          "a": "cmd",
+          "etichetta": "comando",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "cmd-reg",
+          "da": "cmd",
+          "a": "regole",
+          "etichetta": "applica",
+          "operazione": "richiesta",
+          "sincrono": true
+        }
+      ],
+      "percorso": ["sensori", "gw", "coda-in", "regole", "db-ts"],
+      "spiegazionePercorso": "La lettura entra dall'Ingresso MQTT, viene accodata in Coda Telemetria, elaborata da Servizio Regole e salvata in DB Serie Storiche.",
+      "difetti": [
+        {
+          "elementi": ["coda-ev"],
+          "tipo": "InternoEsposto",
+          "indizio": "Controlla quali componenti di infrastruttura risultano raggiungibili direttamente da internet.",
+          "spiegazione": "Coda Allarmi è un broker interno esposto su internet: chiunque dall'esterno può leggere o iniettare eventi di allarme."
+        },
+        {
+          "elementi": ["regole", "reg-db", "reg-coda"],
+          "tipo": "DoppiaScrittura",
+          "indizio": "Guarda come Servizio Regole aggiorna lo storico e la coda degli allarmi.",
+          "spiegazione": "Servizio Regole scrive su DB Serie Storiche e pubblica su Coda Allarmi in due operazioni separate senza outbox: un errore fra le due lascia i sistemi disallineati."
+        },
+        {
+          "elementi": ["query", "qry-cmd", "cmd", "cmd-reg"],
+          "tipo": "ChiamateSincroneCatena",
+          "indizio": "Segui il flusso dei comandi operativi dal portale interno fino alle soglie.",
+          "spiegazione": "API Portale attende in modo sincrono Servizio Comandi che a sua volta attende Servizio Regole: un rallentamento in fondo blocca tutta la catena e supera i 300 ms richiesti."
+        }
+      ],
+      "eventi": [
+        {
+          "testo": "Uno scanner automatico su internet individua la porta pubblica di Coda Allarmi.",
+          "esito": "Senza rete privata o filtro d'ingresso, soggetti esterni possono accedere direttamente al broker degli allarmi.",
+          "espone": true
+        },
+        {
+          "testo": "Servizio Regole salva una lettura anomala su DB Serie Storiche ma va in timeout prima di pubblicare su Coda Allarmi.",
+          "esito": "La misura resta nello storico ma l'allarme non parte: archivio e stream eventi sono disallineati.",
+          "espone": true
+        },
+        {
+          "testo": "Servizio Regole impiega 3 secondi per applicare un cambio soglia mentre gli operatori inviano comandi dal Portale interno.",
+          "esito": "Le chiamate sincrone a catena bloccano Servizio Comandi e API Portale facendo scadere la conferma entro 300 ms, mentre Coda Telemetria continua ad assorbire le letture dei sensori.",
+          "espone": true
+        },
+        {
+          "testo": "Un nodo della Cache Metriche si riavvia mentre il Portale interno esegue 8.000 letture al secondo.",
+          "esito": "L'altro nodo Redis replicato continua a servire API Portale senza errori né impatti sull'ingestione.",
+          "espone": false
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "componenti": [
+        {
+          "id": "sensori",
+          "nome": "Sensori IoT",
+          "dettaglio": "80.000 dispositivi",
+          "ruolo": "client",
+          "riga": 0,
+          "colonna": 0,
+          "istanze": 1,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "gw",
+          "nome": "Ingresso MQTT",
+          "dettaglio": "nessun rate limit",
+          "ruolo": "ingresso",
+          "riga": 0,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": true
+        },
+        {
+          "id": "dash-cli",
+          "nome": "Portale interno",
+          "dettaglio": "rete aziendale · 8k/s",
+          "ruolo": "client",
+          "riga": 0,
+          "colonna": 2,
+          "istanze": 1,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "ingest",
+          "nome": "Servizio Ingest",
+          "dettaglio": "stateless · idemp.",
+          "ruolo": "servizio",
+          "riga": 1,
+          "colonna": 0,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "coda",
+          "nome": "Coda Telemetria",
+          "dettaglio": "Kafka · partizionata",
+          "ruolo": "coda",
+          "riga": 1,
+          "colonna": 1,
+          "istanze": 3,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "query",
+          "nome": "API Dashboard",
+          "dettaglio": "LB · nessuna cache",
+          "ruolo": "servizio",
+          "riga": 1,
+          "colonna": 2,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "worker",
+          "nome": "Worker Storico",
+          "dettaglio": "consuma e salva",
+          "ruolo": "servizio",
+          "riga": 2,
+          "colonna": 0,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "db",
+          "nome": "DB Unico",
+          "dettaglio": "telemetria + fatture",
+          "ruolo": "archivio",
+          "riga": 2,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": true,
+          "esposto": false
+        },
+        {
+          "id": "fatture",
+          "nome": "Servizio Fatture",
+          "dettaglio": "piani clienti",
+          "ruolo": "servizio",
+          "riga": 2,
+          "colonna": 2,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "db-stato",
+          "nome": "DB Stato Impianti",
+          "dettaglio": "PG primario + replica",
+          "ruolo": "archivio",
+          "riga": 3,
+          "colonna": 2,
+          "istanze": 2,
+          "conStato": true,
+          "esposto": false
+        }
+      ],
+      "collegamenti": [
+        {
+          "id": "s-gw",
+          "da": "sensori",
+          "a": "gw",
+          "etichetta": "MQTT",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "gw-ing",
+          "da": "gw",
+          "a": "ingest",
+          "etichetta": "inoltra",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "ing-coda",
+          "da": "ingest",
+          "a": "coda",
+          "etichetta": "accoda",
+          "operazione": "pubblicazione",
+          "sincrono": false
+        },
+        {
+          "id": "coda-wrk",
+          "da": "coda",
+          "a": "worker",
+          "etichetta": "consuma",
+          "operazione": "richiesta",
+          "sincrono": false
+        },
+        {
+          "id": "wrk-db",
+          "da": "worker",
+          "a": "db",
+          "etichetta": "salva",
+          "operazione": "scrittura",
+          "sincrono": true
+        },
+        {
+          "id": "fat-db",
+          "da": "fatture",
+          "a": "db",
+          "etichetta": "piani",
+          "operazione": "scrittura",
+          "sincrono": true
+        },
+        {
+          "id": "d-qry",
+          "da": "dash-cli",
+          "a": "query",
+          "etichetta": "HTTPS",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "qry-stato",
+          "da": "query",
+          "a": "db-stato",
+          "etichetta": "8.000 req/s",
+          "operazione": "lettura",
+          "sincrono": true
+        }
+      ],
+      "percorso": ["sensori", "gw", "ingest", "coda", "worker", "db"],
+      "spiegazionePercorso": "Il pacchetto entra dall'Ingresso MQTT, passa a Servizio Ingest, viene accodato in Coda Telemetria e salvato da Worker Storico in DB Unico.",
+      "difetti": [
+        {
+          "elementi": ["gw", "s-gw"],
+          "tipo": "NessunLimiteTraffico",
+          "indizio": "Controlla come l'Ingresso MQTT protegge la piattaforma dai picchi anomali.",
+          "spiegazione": "Ingresso MQTT non applica alcun rate limit o contropressione: un gruppo di sensori in loop può saturare ingresso e ingestione."
+        },
+        {
+          "elementi": ["db", "wrk-db", "fat-db"],
+          "tipo": "DatabaseCondiviso",
+          "indizio": "Osserva quali servizi di domini diversi scrivono nello stesso database.",
+          "spiegazione": "Worker Storico (telemetria) e Servizio Fatture (fatturazione) condividono DB Unico, accoppiando schemi, blocchi e carico."
+        },
+        {
+          "elementi": ["query", "qry-stato", "db-stato"],
+          "tipo": "Cache",
+          "indizio": "Guarda come API Dashboard regge le 8.000 letture al secondo sullo stato.",
+          "spiegazione": "API Dashboard interroga direttamente DB Stato Impianti a 8.000 letture al secondo senza alcuna cache davanti."
+        }
+      ],
+      "eventi": [
+        {
+          "testo": "Un lotto di 500 sensori difettosi invia 200.000 pacchetti al secondo in loop.",
+          "esito": "Senza rate limit sull'Ingresso MQTT, il traffico anomalo satura ingresso e Servizio Ingest bloccando anche i sensori sani.",
+          "espone": true
+        },
+        {
+          "testo": "Servizio Fatture lancia una chiusura contabile massiva che satura connessioni e I/O di DB Unico.",
+          "esito": "Poiché l'archivio è condiviso, Worker Storico va in timeout e non riesce a salvare le nuove letture fino al termine.",
+          "espone": true
+        },
+        {
+          "testo": "Il Portale interno raggiunge il picco di 8.000 letture al secondo sullo stato degli impianti.",
+          "esito": "Senza cache, tutte le query colpiscono direttamente DB Stato Impianti saturandone connessioni e tempi di risposta.",
+          "espone": true
+        },
+        {
+          "testo": "Una delle due istanze di Servizio Ingest si arresta durante un aggiornamento.",
+          "esito": "L'Ingresso MQTT dirotta il traffico sull'altra istanza e Coda Telemetria assorbe il flusso senza perdita di dati.",
+          "espone": false
+        }
+      ]
+    }
+  ]
+}

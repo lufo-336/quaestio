@@ -1,0 +1,251 @@
+{
+  "id": "prenotazione-visite",
+  "titolo": "Portale prenotazione visite",
+  "livello": "base",
+  "scenario": "Un portale regionale gestisce le prenotazioni di visite mediche per 40 cliniche (120 prenotazioni al minuto nelle ore di punta). Il servizio non deve mai fermarsi per manutenzione o guasti a un nodo e ogni paziente deve ritrovare la propria prenotazione in corso passando da una richiesta all'altra.",
+  "operazione": "Un paziente conferma una visita medica",
+  "varianti": [
+    {
+      "id": "v1",
+      "componenti": [
+        {
+          "id": "client",
+          "nome": "Browser paziente",
+          "dettaglio": "Web app",
+          "ruolo": "client",
+          "riga": 0,
+          "colonna": 0,
+          "istanze": 1,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "lb",
+          "nome": "Load balancer",
+          "dettaglio": "NGINX round-robin",
+          "ruolo": "ingresso",
+          "riga": 0,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": true
+        },
+        {
+          "id": "api",
+          "nome": "API Prenotazioni",
+          "dettaglio": "stateless",
+          "ruolo": "servizio",
+          "riga": 1,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "cache",
+          "nome": "Cache Cliniche",
+          "dettaglio": "Redis replicato",
+          "ruolo": "cache",
+          "riga": 1,
+          "colonna": 2,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "db",
+          "nome": "DB Visite",
+          "dettaglio": "PostgreSQL singolo",
+          "ruolo": "archivio",
+          "riga": 2,
+          "colonna": 1,
+          "istanze": 1,
+          "conStato": true,
+          "esposto": false
+        }
+      ],
+      "collegamenti": [
+        {
+          "id": "c-lb",
+          "da": "client",
+          "a": "lb",
+          "etichetta": "HTTPS",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "lb-api",
+          "da": "lb",
+          "a": "api",
+          "etichetta": "inoltra",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "api-cache",
+          "da": "api",
+          "a": "cache",
+          "etichetta": "sedi",
+          "operazione": "lettura",
+          "sincrono": true
+        },
+        {
+          "id": "api-db",
+          "da": "api",
+          "a": "db",
+          "etichetta": "salva",
+          "operazione": "scrittura",
+          "sincrono": true
+        }
+      ],
+      "percorso": ["client", "lb", "api", "db"],
+      "spiegazionePercorso": "La richiesta entra dal load balancer, passa all'API Prenotazioni e salva l'appuntamento sul DB Visite.",
+      "difetti": [
+        {
+          "elementi": ["db"],
+          "tipo": "PuntoSingoloGuasto",
+          "indizio": "Chiediti quale componente sul percorso di salvataggio fermerebbe il portale durante una manutenzione.",
+          "spiegazione": "Il DB Visite gira su un solo nodo: se si riavvia o si guasta, nessuna prenotazione può essere salvata e il servizio si ferma."
+        }
+      ],
+      "eventi": [
+        {
+          "testo": "Il server del DB Visite si ferma per un aggiornamento di sicurezza.",
+          "esito": "Tutte le nuove prenotazioni falliscono finché il nodo non torna online.",
+          "espone": true
+        },
+        {
+          "testo": "Una delle due istanze di API Prenotazioni va in errore.",
+          "esito": "Il load balancer dirotta subito le richieste sull'altra istanza attiva senza interruzioni.",
+          "espone": false
+        },
+        {
+          "testo": "Un nodo della Cache Cliniche viene riavviato.",
+          "esito": "L'altro nodo Redis replicato continua a rispondere con l'elenco delle sedi senza errori.",
+          "espone": false
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "componenti": [
+        {
+          "id": "client",
+          "nome": "App paziente",
+          "dettaglio": "iOS / Android",
+          "ruolo": "client",
+          "riga": 0,
+          "colonna": 0,
+          "istanze": 1,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "gw",
+          "nome": "API Gateway",
+          "dettaglio": "round-robin",
+          "ruolo": "ingresso",
+          "riga": 0,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": true
+        },
+        {
+          "id": "api",
+          "nome": "Servizio Visite",
+          "dettaglio": "bozze in RAM",
+          "ruolo": "servizio",
+          "riga": 1,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": true,
+          "esposto": false
+        },
+        {
+          "id": "cache",
+          "nome": "Cache Cliniche",
+          "dettaglio": "Redis replicato",
+          "ruolo": "cache",
+          "riga": 1,
+          "colonna": 2,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "db",
+          "nome": "DB Visite",
+          "dettaglio": "primario + replica",
+          "ruolo": "archivio",
+          "riga": 2,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": true,
+          "esposto": false
+        }
+      ],
+      "collegamenti": [
+        {
+          "id": "c-gw",
+          "da": "client",
+          "a": "gw",
+          "etichetta": "HTTPS",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "gw-api",
+          "da": "gw",
+          "a": "api",
+          "etichetta": "inoltra",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "api-cache",
+          "da": "api",
+          "a": "cache",
+          "etichetta": "sedi",
+          "operazione": "lettura",
+          "sincrono": true
+        },
+        {
+          "id": "api-db",
+          "da": "api",
+          "a": "db",
+          "etichetta": "salva",
+          "operazione": "scrittura",
+          "sincrono": true
+        }
+      ],
+      "percorso": ["client", "gw", "api", "db"],
+      "spiegazionePercorso": "La richiesta entra dall'API Gateway, passa al Servizio Visite e salva la prenotazione sul DB Visite.",
+      "difetti": [
+        {
+          "elementi": ["api"],
+          "tipo": "StatoSulNodo",
+          "indizio": "Osserva dove vengono tenute le prenotazioni in corso prima della conferma.",
+          "spiegazione": "Il Servizio Visite conserva le bozze di prenotazione nella RAM locale: con due istanze in round-robin la richiesta successiva finisce sull'altro nodo e perde i dati."
+        }
+      ],
+      "eventi": [
+        {
+          "testo": "Un paziente sceglie l'orario e al clic successivo l'API Gateway lo instrada sulla seconda istanza di Servizio Visite.",
+          "esito": "La bozza della visita non esiste sulla seconda istanza e il paziente deve ricominciare.",
+          "espone": true
+        },
+        {
+          "testo": "Il nodo primario del DB Visite si guasta improvvisamente.",
+          "esito": "La replica subentra automaticamente e le conferme continuano senza interruzioni.",
+          "espone": false
+        },
+        {
+          "testo": "Un nodo della Cache Cliniche si riavvia.",
+          "esito": "L'altro nodo Redis replicato continua a servire l'elenco delle sedi senza errori.",
+          "espone": false
+        }
+      ]
+    }
+  ]
+}
