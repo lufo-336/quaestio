@@ -809,4 +809,33 @@ public class LaboratorioServiceTests
         Assert.Empty(LaboratorioService.CoppieDaId(schede, new[] { "lab:cs:sparita:v1:output" }));
         Assert.Empty(LaboratorioService.CoppieDaId(schede, Array.Empty<string>()));
     }
+
+    [Fact]
+    public void TipiDifetto_CoincideConMotoreEdHaEtichette()
+    {
+        // Il motore file-based ha una copia del vocabolario: deve restare identica a quella del core.
+        string motore = File.ReadAllText(Path.Combine(
+            LaboratorioCoerenzaTests.Radice(), "generazione-laboratorio", "motore-laboratorio.cs"));
+        var blocco = System.Text.RegularExpressions.Regex.Match(
+            motore, @"TipiDifetto\s*=\s*\[(.*?)\];", System.Text.RegularExpressions.RegexOptions.Singleline);
+        Assert.True(blocco.Success, "blocco TipiDifetto non trovato nel motore");
+        var tipiMotore = System.Text.RegularExpressions.Regex.Matches(blocco.Groups[1].Value, "\"(\\w+)\"")
+            .Select(m => m.Groups[1].Value)
+            .ToArray();
+        Assert.Equal(TipiDifetto.Tutti, tipiMotore);
+
+        Assert.Contains(TipiDifetto.FlussoControllo, TipiDifetto.Tutti);
+        Assert.DoesNotContain("RisorsaNonChiusa", TipiDifetto.Tutti);
+        // Etichetta presente in entrambi i .resx (GetString ripiegherebbe sull'italiano se mancasse quella inglese).
+        string risorse = Path.Combine(LaboratorioCoerenzaTests.Radice(), "wsa.quiz.core", "Risorse");
+        foreach (var file in new[] { "Strings.resx", "Strings.en.resx" })
+        {
+            string testo = File.ReadAllText(Path.Combine(risorse, file));
+            foreach (var id in TipiDifetto.Tutti)
+                Assert.Contains($"name=\"Lab_Difetto_{id}\"", testo);
+        }
+        Assert.Equal("Flusso di controllo", TipiDifetto.EtichettaCanonica(TipiDifetto.FlussoControllo));
+        Assert.Equal("Control flow", Strings.ResourceManager.GetString(
+            "Lab_Difetto_FlussoControllo", System.Globalization.CultureInfo.GetCultureInfo("en")));
+    }
 }

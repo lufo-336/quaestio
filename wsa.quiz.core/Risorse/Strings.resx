@@ -318,7 +318,7 @@
   <data name="Lab_Difetto_ConfrontoStringhe" xml:space="preserve"><value>Confronto di stringhe</value></data>
   <data name="Lab_Difetto_MutazioneIterazione" xml:space="preserve"><value>Collezione modificata durante il ciclo</value></data>
   <data name="Lab_Difetto_EccezioneInghiottita" xml:space="preserve"><value>Eccezione inghiottita</value></data>
-  <data name="Lab_Difetto_RisorsaNonChiusa" xml:space="preserve"><value>Risorsa non chiusa</value></data>
+  <data name="Lab_Difetto_FlussoControllo" xml:space="preserve"><value>Flusso di controllo</value></data>
   <data name="Lab_ModoQuiz" xml:space="preserve"><value>Quiz</value></data>
   <data name="Lab_ModoLaboratorio" xml:space="preserve"><value>Laboratorio</value></data>
   <data name="Lab_Linguaggio" xml:space="preserve"><value>Linguaggio</value></data>

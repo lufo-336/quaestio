@@ -202,13 +202,19 @@ uno strumento esterno, come fa Python: va solo documentato qui cosa installare.
 **Il difetto**
 - Usa uno dei 10 tipi di `TipiDifetto`: `Confine`, `DivisioneIntera`, `NullVuoto`,
   `CondizioneInvertita`, `Overflow`, `OperandoSbagliato`, `ConfrontoStringhe`,
-  `MutazioneIterazione`, `EccezioneInghiottita`, `RisorsaNonChiusa`.
+  `MutazioneIterazione`, `EccezioneInghiottita`, `FlussoControllo`.
+- `MutazioneIterazione` è SOLO "modificare una collezione mentre la si scorre". `FlussoControllo` è sbagliata
+  l'istruzione eseguita, non la condizione: un'istruzione manca, è di troppo o sta nel posto sbagliato, oppure
+  un'inizializzazione avviene una volta sola invece che a ogni chiamata o giro. Esempi: C# `return` dentro il
+  ciclo invece che dopo, accumulatore non azzerato a ogni giro; Python argomento di default mutabile
+  (`def f(x, acc=[])`); C/C++ `break` mancante in uno `switch`, variabile `static` che conserva il valore.
+  Se il bug è la condizione di un `if` o di un ciclo, il tipo è `CondizioneInvertita` o `Confine`.
 - Sfrutta gli errori tipici del linguaggio, non tradurre una scheda da un altro. Esempi:
   - C#: divisione fra `int`, `==` su stringhe con maiuscole diverse, overflow di `int`, `catch` vuoto;
   - Python: rimuovere da una lista mentre la si scorre, argomento di default mutabile, `is` al
     posto di `==`, `//` al posto di `/`, `except` che inghiotte l'errore.
 - Non tutti i tipi valgono ovunque: `Overflow` non esiste in Python (gli int sono illimitati);
-  `RisorsaNonChiusa` solo se dimostrabile senza file veri.
+  `FlussoControllo` deve comunque cambiare l'output su almeno un input.
 - La riga del difetto non può essere vuota, una sola parentesi `{`/`}`, né identica (dopo trim) a
   una riga di `codiceSano`.
 - **Ogni riga che cambia rispetto a `codiceSano` deve far parte di un difetto dichiarato.** Al

@@ -103,7 +103,7 @@
       "difetti": [
         {
           "riga": 1,
-          "tipo": "MutazioneIterazione",
+          "tipo": "FlussoControllo",
           "indizio": "Controlla i valori predefiniti nella firma della funzione esegui_coda.",
           "spiegazione": "L'argomento di default mutabile scarti=[] viene condiviso tra chiamate successive che omettono il parametro: i lavori falliti delle chiamate precedenti restano accumulati nella lista."
         },
