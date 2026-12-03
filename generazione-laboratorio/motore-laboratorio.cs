@@ -423,7 +423,7 @@ static class MotoreConfig
         "ConfrontoStringhe",
         "MutazioneIterazione",
         "EccezioneInghiottita",
-        "RisorsaNonChiusa",
+        "FlussoControllo",
     ];
 
     public static bool LinguaggioSupportato(string? id) =>

@@ -18,7 +18,7 @@ public static class TipiDifetto
     public const string ConfrontoStringhe = "ConfrontoStringhe";
     public const string MutazioneIterazione = "MutazioneIterazione";
     public const string EccezioneInghiottita = "EccezioneInghiottita";
-    public const string RisorsaNonChiusa = "RisorsaNonChiusa";
+    public const string FlussoControllo = "FlussoControllo";
 
     private static readonly CultureInfo CulturaCanonica = new("it");
 
@@ -34,7 +34,7 @@ public static class TipiDifetto
         ConfrontoStringhe,
         MutazioneIterazione,
         EccezioneInghiottita,
-        RisorsaNonChiusa,
+        FlussoControllo,
     };
 
     /// <summary>True se <paramref name="id"/> appartiene al vocabolario.</summary>

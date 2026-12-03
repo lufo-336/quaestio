@@ -801,5 +801,8 @@ difetti, `MutazioneIterazione` solo per "modificare una collezione mentre la si 
 entro 60 caratteri anche nelle schede vecchie. Trappole viste: in C# `Dictionary.Remove` dentro `foreach` non lancia
 più da .NET Core 3.0 (lancia solo `List` o un'aggiunta al dizionario); in Python una `list` mutata nel ciclo salta
 elementi senza errore, `dict`/`set` danno `RuntimeError`.
-Aperto: il vocabolario dei 10 tipi non classifica i difetti di flusso (`break` mancante, istruzione dimenticata,
-argomento di default mutabile in Python, oggi tipizzato `MutazioneIterazione` in `coda-retry-job` v1).
+Chiuso il 2026-12-03: il tipo `RisorsaNonChiusa` (mai usato, quasi impossibile da rendere visibile nell'output)
+è stato sostituito da `FlussoControllo` ("Flusso di controllo" / "Control flow"): istruzione mancante, di troppo o
+fuori posto, inizializzazione fatta una volta sola (`break` mancante, default mutabile in Python, che in
+`coda-retry-job` v1 era tipizzato `MutazioneIterazione`). Un test confronta il vocabolario del core con la copia
+del motore e controlla le etichette nei due `.resx`. Spec: `docs/superpowers/specs/2026-12-03-tipo-difetto-flusso-controllo-design.md`.

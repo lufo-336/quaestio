@@ -160,7 +160,7 @@ correzione e 2 trappole; `alta` 30+ righe e 2–3 difetti per la review completa
   - `input`: 3–4 oggetti `InputLab` per il passo 3 (*Rompi la funzione*), con `chiamata` distinte, `atteso` (output di `codiceSano`) ed `effettivo` (output di `righe`). `Espone` (`[JsonIgnore]`, `Atteso != Effettivo`) deve essere vero per almeno un input e falso per almeno uno.
 - **`DifettoLab` e `TipiDifetto` (`TipiDifetto.cs`)**:
   - `riga`: indice 1-based in `righe` (un solo difetto per riga; la riga non può essere vuota, una sola parentesi `{`/`}` né comparire identica in `codiceSano`);
-  - `tipo`: uno dei 10 id fissi di `TipiDifetto.Tutti` (`Confine`, `DivisioneIntera`, `NullVuoto`, `CondizioneInvertita`, `Overflow`, `OperandoSbagliato`, `ConfrontoStringhe`, `MutazioneIterazione`, `EccezioneInghiottita`, `RisorsaNonChiusa`), localizzati in `Strings*.resx` con prefisso `Lab_Difetto_`;
+  - `tipo`: uno dei 10 id fissi di `TipiDifetto.Tutti` (`Confine`, `DivisioneIntera`, `NullVuoto`, `CondizioneInvertita`, `Overflow`, `OperandoSbagliato`, `ConfrontoStringhe`, `MutazioneIterazione`, `EccezioneInghiottita`, `FlussoControllo`), localizzati in `Strings*.resx` con prefisso `Lab_Difetto_`;
   - `indizio`: indica dove guardare senza svelare il difetto (usato nella seconda possibilità di `base`/`media`);
   - `spiegazione`: spiegazione didattica mostrata all'esito e salvata nel dettaglio;
   - `correzione` e `trappole`: obbligatori a livello `media` (`correzione` sostituisce `riga`; `trappole` contiene esattamente 2 righe sbagliate ma plausibili, diverse fra loro, dalla `correzione` e dalla riga difettosa).
