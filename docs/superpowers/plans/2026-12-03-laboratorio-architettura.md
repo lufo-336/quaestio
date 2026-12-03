@@ -45,6 +45,8 @@
 
 ### Task 1: Modelli, vocabolari, etichette
 
+- [x] Fatto 2026-12-03 (agy): file `wsa.quiz.core/Models/Laboratorio/Architettura/SchedaArch.cs`, `VocabolariArch.cs`, `TraduzioneSchedaArch.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `Strings.en.resx`, `wsa.quiz.core.tests/ArchitetturaModelliTests.cs` — verifica: non eseguita (sessione headless senza shell: `dotnet build` e `dotnet test` demandati al processo chiamante); file riletti
+
 **Files:**
 - Create: `wsa.quiz.core/Models/Laboratorio/Architettura/SchedaArch.cs` (classi `SchedaArch`, `VarianteArch`, `ComponenteArch`, `CollegamentoArch`, `DifettoArch`, `CorrezioneArch`, `EventoArch`)
 - Create: `wsa.quiz.core/Models/Laboratorio/Architettura/VocabolariArch.cs` (`TipiDifettoArch`, `RuoliArch`, `OperazioniArch`)
@@ -86,6 +88,8 @@
 
 ### Task 2: Validatore delle schede (coerenza + plausibilità)
 
+- [x] Fatto 2026-12-03 (agy): file `wsa.quiz.core/Services/ValidatoreSchedeArch.cs`, `wsa.quiz.core.tests/Dati/SchedeArch/` (3 valide + 31 rotte), `wsa.quiz.core.tests/ValidatoreSchedeArchTests.cs`, `wsa.quiz.core.tests/Wsa.Quiz.Core.Tests.csproj` — verifica: non eseguita (sessione headless senza shell: `dotnet build` e `dotnet test` demandati al processo chiamante); file riletti
+
 **Files:**
 - Create: `wsa.quiz.core/Services/ValidatoreSchedeArch.cs`
 - Create: `wsa.quiz.core.tests/Dati/SchedeArch/` (una scheda valida per livello + una rotta per ogni regola)
@@ -109,6 +113,8 @@ Regole (spec §6.2 punti 1 e 2), tutte in `Verifica`:
 - [ ] **Step 5:** Commit `feat(arch): validatore di coerenza e plausibilità`.
 
 ### Task 3: `ArchitetturaService` (caricamento, correzione, sessioni) + isolamento dei test esistenti
+
+- [x] Fatto 2026-12-03 (agy): file `wsa.quiz.core/Services/ArchitetturaService.cs`, `wsa.quiz.core/Services/LaboratorioService.cs`, `wsa.quiz.core.tests/LaboratorioCoerenzaTests.cs`, `wsa.quiz.core.tests/MotoreLaboratorioTests.cs`, `wsa.quiz.core.tests/ArchitetturaCoerenzaTests.cs`, `wsa.quiz.core.tests/ArchitetturaServiceTests.cs` — verifica: non eseguita (sessione headless senza shell: `dotnet build` e `dotnet test` demandati al processo chiamante); file riletti
 
 **Files:**
 - Create: `wsa.quiz.core/Services/ArchitetturaService.cs`
@@ -149,6 +155,8 @@ Regole (spec §6.2 punti 1 e 2), tutte in `Verifica`:
 
 ### Task 4: Etichette in archivio (Statistiche, Cronologia, Sospesi)
 
+- [x] Fatto 2026-12-03 (agy): file `wsa.quiz.core/Services/EtichetteContenuti.cs`, `wsa.quiz.app/State/SessioneSospesaItem.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `wsa.quiz.core/Risorse/Strings.en.resx`, `wsa.quiz.core.tests/EtichetteArchTests.cs` — verifica: non eseguita (sessione headless senza shell: `dotnet build Wsa.Quiz.sln` e `dotnet test wsa.quiz.core.tests` demandati al processo chiamante); file riletti
+
 **Files:**
 - Modify: `wsa.quiz.core/Services/EtichetteContenuti.cs` (`Materia`, `Categoria`)
 - Modify: `wsa.quiz.app/State/SessioneSospesaItem.cs:100`
@@ -166,14 +174,16 @@ Regole (spec §6.2 punti 1 e 2), tutte in `Verifica`:
 - Create: `laboratorio/arch/<id>.json` ×3 (una per livello, 2 varianti ciascuna)
 - Create: `traduzioni/en/laboratorio/arch/<id>.json` ×3
 
-- [ ] **Step 1:** Scrivere la guida: formato JSON completo con un esempio intero, vocabolari con definizione, **confini fra tipi vicini** (spec §5.4) con un esempio giusto e uno contestabile per coppia, regole di plausibilità, dimensioni per livello (spec §5.6), regola "percorso disegnato senza ambiguità", correzioni come azioni sullo schema, eventi legati allo scenario, domini vari, niente tipi ripetuti nel lotto. Indicare che la verifica è `dotnet test wsa.quiz.core.tests --filter Architettura`.
-- [ ] **Step 2:** Bozze del lotto con agy (`--role write`, brief che cita guida e spec; base e media e alta su domini e tipi diversi).
+- [x] **Step 1:** Scrivere la guida: formato JSON completo con un esempio intero, vocabolari con definizione, **confini fra tipi vicini** (spec §5.4) con un esempio giusto e uno contestabile per coppia, regole di plausibilità, dimensioni per livello (spec §5.6), regola "percorso disegnato senza ambiguità", correzioni come azioni sullo schema, eventi legati allo scenario, domini vari, niente tipi ripetuti nel lotto. Indicare che la verifica è `dotnet test wsa.quiz.core.tests --filter Architettura`.
+- [x] **Step 2:** Bozze del lotto con agy (`--role write`, brief che cita guida e spec; base e media e alta su domini e tipi diversi).
 - [ ] **Step 3:** `dotnet test wsa.quiz.core.tests --filter Architettura` → verde (correggere le bozze finché passa).
 - [ ] **Step 4:** Review di un secondo modello su agy con la domanda di spec §6.2.3; riscrivere le schede contestabili; rilanciare i test.
 - [ ] **Step 5:** Traduzioni en (agy, ruolo `doc`); test di allineamento verdi.
 - [ ] **Step 6:** Commit `feat(arch): guida di generazione e primo lotto di schede`.
 
 ### Task 6: Controllo `SchemaArchitettura`
+
+- [x] Fatto 2026-12-03 (agy): file `wsa.quiz.app/Controls/SchemaArchitettura.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `wsa.quiz.core/Risorse/Strings.en.resx` — verifica: non eseguita (sessione headless senza shell: `dotnet build Wsa.Quiz.sln` demandato al processo chiamante); file riletti
 
 **Files:**
 - Create: `wsa.quiz.app/Controls/SchemaArchitettura.cs` (controllo in codice, nessun binding complesso)
@@ -190,6 +200,8 @@ Regole (spec §6.2 punti 1 e 2), tutte in `Verifica`:
 - [ ] **Step 3:** Commit `feat(arch): controllo che disegna lo schema toccabile`.
 
 ### Task 7: `SessioneArchitettura` e `LaboratorioArchitetturaView`
+
+- [x] Fatto 2026-12-03 (agy): file `wsa.quiz.app/State/SessioneArchitettura.cs`, `wsa.quiz.app/Views/LaboratorioArchitetturaView.axaml`, `wsa.quiz.app/Views/LaboratorioArchitetturaView.axaml.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `wsa.quiz.core/Risorse/Strings.en.resx` — verifica: non eseguita (sessione headless senza shell: `dotnet build Wsa.Quiz.sln` demandato al processo chiamante); file riletti
 
 **Files:**
 - Create: `wsa.quiz.app/State/SessioneArchitettura.cs`
@@ -211,6 +223,8 @@ Comportamento della vista (spec §5.2): intestazione e barra dei passi come `Lab
 - [ ] **Step 4:** Commit `feat(arch): sessione e vista del Laboratorio di architettura`.
 
 ### Task 8: Ingresso e smistamenti (Home, MainView, Gestione contenuti)
+
+- [x] Fatto 2026-12-03 (agy): file `wsa.quiz.core/Models/PreferenzeUtente.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `wsa.quiz.core/Risorse/Strings.en.resx`, `wsa.quiz.app/Views/HomeView.axaml.cs`, `wsa.quiz.app/MainView.axaml.cs`, `wsa.quiz.app/Views/GestioneContenutiView.axaml.cs` — verifica: non eseguita (sessione headless senza shell: `dotnet build Wsa.Quiz.sln` e `dotnet test wsa.quiz.core.tests` demandati al processo chiamante); file riletti
 
 **Files:**
 - Modify: `wsa.quiz.app/Views/HomeView.axaml.cs` (≈ righe 420–440, 598, avvio ≈ 789)

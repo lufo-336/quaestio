@@ -12,6 +12,7 @@ using Avalonia.Threading;
 using Wsa.Quiz.App.State;
 using Wsa.Quiz.Core.Models;
 using Wsa.Quiz.Core.Models.Laboratorio;
+using Wsa.Quiz.Core.Models.Laboratorio.Architettura;
 using Wsa.Quiz.Core.Services;
 using Wsa.Quiz.Core.Risorse;
 
@@ -38,6 +39,7 @@ public partial class GestioneContenutiView : TabellaViewBase<MateriaListItem>
     private List<Domanda> _tutteDomande = new();
     private ISet<(string, string)> _sezioniEscluse = new HashSet<(string, string)>();
     private IReadOnlyList<SchedaLab> _schedeLab = Array.Empty<SchedaLab>();
+    private IReadOnlyList<SchedaArch> _schedeArch = Array.Empty<SchedaArch>();
 
     private bool _laboratorio;
     /// <summary>True in modalità Laboratorio, false in modalità Quiz.</summary>
@@ -95,12 +97,24 @@ public partial class GestioneContenutiView : TabellaViewBase<MateriaListItem>
         ISet<(string, string)> sezioniEscluse,
         IReadOnlyList<SchedaLab> schedeLab,
         bool laboratorio)
+        => Inizializza(storage, contenutiUtente, materie, tutteDomande, sezioniEscluse, schedeLab, Array.Empty<SchedaArch>(), laboratorio);
+
+    public void Inizializza(
+        StorageService storage,
+        ContenutiUtenteService contenutiUtente,
+        List<Materia> materie,
+        List<Domanda> tutteDomande,
+        ISet<(string, string)> sezioniEscluse,
+        IReadOnlyList<SchedaLab> schedeLab,
+        IReadOnlyList<SchedaArch> schedeArch,
+        bool laboratorio)
     {
         _contenutiUtente = contenutiUtente;
         _materie = materie;
         _tutteDomande = tutteDomande;
         _sezioniEscluse = sezioniEscluse;
         _schedeLab = schedeLab;
+        _schedeArch = schedeArch ?? Array.Empty<SchedaArch>();
         _laboratorio = laboratorio;
         Raise(nameof(Laboratorio));
         base.Inizializza(storage); // TabellaViewBase.Inizializza: setta _storage e chiama Ricarica()
@@ -141,6 +155,12 @@ public partial class GestioneContenutiView : TabellaViewBase<MateriaListItem>
                 .ToList();
             LinguaggiSchede.Add(new LinguaggioSchedeItem(id, nome, incluse, proprie));
         }
+        LinguaggiSchede.Add(new LinguaggioSchedeItem(
+            ArchitetturaService.IdTema,
+            Strings.Lab_Arch_Nome,
+            _schedeArch.Count,
+            Array.Empty<SchedaPropriaListItem>(),
+            soloIncluse: true));
     }
 
     // ---------------------------------------------------------------- SEZIONI (nascondi/ripristina)
@@ -190,9 +210,10 @@ public partial class GestioneContenutiView : TabellaViewBase<MateriaListItem>
     {
         if (_laboratorio)
         {
-            return _schedeLab.Count == 0
+            int totaleLab = _schedeLab.Count + _schedeArch.Count;
+            return totaleLab == 0
                 ? Strings.GestioneLab_NessunaScheda
-                : string.Format(Strings.GestioneLab_SchedeDisponibili, _schedeLab.Count);
+                : string.Format(Strings.GestioneLab_SchedeDisponibili, totaleLab);
         }
 
         return count == 0
@@ -582,11 +603,18 @@ public sealed class LinguaggioSchedeItem
     public IReadOnlyList<SchedaPropriaListItem> Proprie { get; }
     public bool HaProprie => Proprie.Count > 0;
 
-    public LinguaggioSchedeItem(string id, string nome, int incluse, IReadOnlyList<SchedaPropriaListItem> proprie)
+    public LinguaggioSchedeItem(
+        string id,
+        string nome,
+        int incluse,
+        IReadOnlyList<SchedaPropriaListItem> proprie,
+        bool soloIncluse = false)
     {
         Id = id;
         Nome = nome;
-        ConteggioEtichetta = string.Format(Strings.GestioneLab_ConteggioLinguaggio, incluse, proprie.Count);
+        ConteggioEtichetta = soloIncluse
+            ? string.Format(Strings.GestioneLab_ConteggioSoloIncluse, incluse)
+            : string.Format(Strings.GestioneLab_ConteggioLinguaggio, incluse, proprie.Count);
         Proprie = proprie;
     }
 }

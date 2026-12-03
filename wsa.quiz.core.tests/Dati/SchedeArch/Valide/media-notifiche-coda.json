@@ -1,0 +1,330 @@
+{
+  "id": "media-notifiche-coda",
+  "titolo": "Conferma prenotazione e invio email",
+  "livello": "media",
+  "scenario": "Una piattaforma di prenotazioni riceve picchi di 300 richieste al secondo all'apertura delle vendite e deve rispondere entro 300 ms.",
+  "operazione": "Un utente conferma la prenotazione",
+  "varianti": [
+    {
+      "id": "v1",
+      "componenti": [
+        {
+          "id": "client",
+          "nome": "Browser",
+          "dettaglio": "SPA",
+          "ruolo": "client",
+          "riga": 0,
+          "colonna": 0,
+          "istanze": 1,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "gw",
+          "nome": "API Gateway",
+          "dettaglio": "TLS + routing",
+          "ruolo": "ingresso",
+          "riga": 0,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": true
+        },
+        {
+          "id": "cache",
+          "nome": "Cache Posti",
+          "dettaglio": "Redis",
+          "ruolo": "cache",
+          "riga": 1,
+          "colonna": 0,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "prenotazioni",
+          "nome": "Servizio Prenotazioni",
+          "dettaglio": "stateless",
+          "ruolo": "servizio",
+          "riga": 1,
+          "colonna": 1,
+          "istanze": 3,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "email",
+          "nome": "Servizio Email",
+          "dettaglio": "invio SMTP",
+          "ruolo": "servizio",
+          "riga": 1,
+          "colonna": 2,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "db",
+          "nome": "DB Prenotazioni",
+          "dettaglio": "primario + replica",
+          "ruolo": "archivio",
+          "riga": 2,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": true,
+          "esposto": false
+        }
+      ],
+      "collegamenti": [
+        {
+          "id": "c-gw",
+          "da": "client",
+          "a": "gw",
+          "etichetta": "HTTPS",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "gw-pren",
+          "da": "gw",
+          "a": "prenotazioni",
+          "etichetta": "inoltro",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "pren-cache",
+          "da": "prenotazioni",
+          "a": "cache",
+          "etichetta": "disponibilità",
+          "operazione": "lettura",
+          "sincrono": true
+        },
+        {
+          "id": "pren-db",
+          "da": "prenotazioni",
+          "a": "db",
+          "etichetta": "salva",
+          "operazione": "scrittura",
+          "sincrono": true
+        },
+        {
+          "id": "pren-email",
+          "da": "prenotazioni",
+          "a": "email",
+          "etichetta": "invia ricevuta",
+          "operazione": "richiesta",
+          "sincrono": true
+        }
+      ],
+      "percorso": ["client", "gw", "prenotazioni", "db"],
+      "spiegazionePercorso": "La richiesta attraversa il gateway, raggiunge il Servizio Prenotazioni e salva sul database.",
+      "difetti": [
+        {
+          "elementi": ["pren-email"],
+          "tipo": "MancaCoda",
+          "indizio": "Guarda l'operazione verso il Servizio Email dentro la richiesta di conferma.",
+          "spiegazione": "L'invio dell'email è eseguito in modo sincrono durante la conferma, bloccando la risposta al cliente.",
+          "correzioni": [
+            {
+              "testo": "Inserisci una coda fra Prenotazioni ed Email per inviare la ricevuta in modo asincrono",
+              "giusta": true
+            },
+            {
+              "testo": "Aggiungi una cache Redis davanti al Servizio Email",
+              "giusta": false
+            },
+            {
+              "testo": "Porta a 6 le istanze di DB Prenotazioni",
+              "giusta": false
+            }
+          ]
+        }
+      ],
+      "eventi": [
+        {
+          "testo": "Il server SMTP esterno impiegato dal Servizio Email rallenta a 10 secondi per risposta.",
+          "esito": "Anche il Servizio Prenotazioni resta bloccato 10 secondi per ogni conferma e supera il limite di 300 ms.",
+          "espone": true
+        },
+        {
+          "testo": "Una delle 3 istanze del Servizio Prenotazioni si riavvia.",
+          "esito": "Le altre 2 istanze gestiscono il traffico residuo senza errori.",
+          "espone": false
+        },
+        {
+          "testo": "Il nodo primario del DB Prenotazioni va in manutenzione programmata.",
+          "esito": "La replica promossa gestisce le scritture con interruzione trascurabile.",
+          "espone": false
+        },
+        {
+          "testo": "Un nodo di Cache Posti viene svuotato.",
+          "esito": "Le letture successive ricaricano i dati aggiornati dal DB.",
+          "espone": false
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "componenti": [
+        {
+          "id": "client",
+          "nome": "Browser",
+          "dettaglio": "SPA",
+          "ruolo": "client",
+          "riga": 0,
+          "colonna": 0,
+          "istanze": 1,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "gw",
+          "nome": "API Gateway",
+          "dettaglio": "routing",
+          "ruolo": "ingresso",
+          "riga": 0,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": true
+        },
+        {
+          "id": "cache",
+          "nome": "Cache Catalogo",
+          "dettaglio": "Redis",
+          "ruolo": "cache",
+          "riga": 0,
+          "colonna": 2,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "prenotazioni",
+          "nome": "Servizio Prenotazioni",
+          "dettaglio": "dominio ordini",
+          "ruolo": "servizio",
+          "riga": 1,
+          "colonna": 0,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "fatturazione",
+          "nome": "Servizio Fatture",
+          "dettaglio": "dominio contabile",
+          "ruolo": "servizio",
+          "riga": 1,
+          "colonna": 2,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "db",
+          "nome": "DB Unico",
+          "dettaglio": "PostgreSQL condiviso",
+          "ruolo": "archivio",
+          "riga": 2,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": true,
+          "esposto": false
+        }
+      ],
+      "collegamenti": [
+        {
+          "id": "c-gw",
+          "da": "client",
+          "a": "gw",
+          "etichetta": "HTTPS",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "gw-pren",
+          "da": "gw",
+          "a": "prenotazioni",
+          "etichetta": "prenota",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "gw-fatt",
+          "da": "gw",
+          "a": "fatturazione",
+          "etichetta": "fattura",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "pren-cache",
+          "da": "prenotazioni",
+          "a": "cache",
+          "etichetta": "posti",
+          "operazione": "lettura",
+          "sincrono": true
+        },
+        {
+          "id": "pren-db",
+          "da": "prenotazioni",
+          "a": "db",
+          "etichetta": "scrive tabelle",
+          "operazione": "scrittura",
+          "sincrono": true
+        },
+        {
+          "id": "fatt-db",
+          "da": "fatturazione",
+          "a": "db",
+          "etichetta": "scrive tabelle",
+          "operazione": "scrittura",
+          "sincrono": true
+        }
+      ],
+      "percorso": ["client", "gw", "prenotazioni", "db"],
+      "spiegazionePercorso": "Il client passa dal gateway al Servizio Prenotazioni, che scrive sul database.",
+      "difetti": [
+        {
+          "elementi": ["db", "pren-db", "fatt-db"],
+          "tipo": "DatabaseCondiviso",
+          "indizio": "Osserva quali servizi scrivono sullo stesso archivio.",
+          "spiegazione": "Prenotazioni e Fatture condividono le stesse tabelle sul DB Unico: una migrazione o un lock di un dominio blocca l'altro.",
+          "correzioni": [
+            {
+              "testo": "Separa gli archivi per dominio lasciando che Fatture legga eventi o API di Prenotazioni",
+              "giusta": true
+            },
+            {
+              "testo": "Sposta i due servizi sulla stessa istanza per ridurre la latenza di rete",
+              "giusta": false
+            },
+            {
+              "testo": "Aumenta le istanze dell'API Gateway da 2 a 4",
+              "giusta": false
+            }
+          ]
+        }
+      ],
+      "eventi": [
+        {
+          "testo": "Il Servizio Fatture lancia una migrazione con lock sulla tabella condivisa durante il picco serale.",
+          "esito": "Anche il Servizio Prenotazioni va in timeout perché non riesce a scrivere sul database.",
+          "espone": true
+        },
+        {
+          "testo": "Una delle due istanze di API Gateway viene aggiornata.",
+          "esito": "La seconda istanza continua a smistare le richieste.",
+          "espone": false
+        },
+        {
+          "testo": "Un nodo della Cache Catalogo viene riavviato.",
+          "esito": "Il traffico in lettura si appoggia temporaneamente al secondo nodo cache.",
+          "espone": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,407 @@
+{
+  "id": "alta-streaming-review",
+  "titolo": "Piattaforma video multi-servizio",
+  "livello": "alta",
+  "scenario": "Una piattaforma di streaming serve 50.000 utenti simultanei e pubblica eventi di riproduzione senza interruzioni né perdita di dati contabili.",
+  "operazione": "Un abbonato avvia la riproduzione di un film",
+  "varianti": [
+    {
+      "id": "v1",
+      "componenti": [
+        {
+          "id": "client",
+          "nome": "Smart TV",
+          "dettaglio": "app client",
+          "ruolo": "client",
+          "riga": 0,
+          "colonna": 0,
+          "istanze": 1,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "gw",
+          "nome": "API Gateway",
+          "dettaglio": "ingress",
+          "ruolo": "ingresso",
+          "riga": 0,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": true
+        },
+        {
+          "id": "catalogo",
+          "nome": "Servizio Catalogo",
+          "dettaglio": "metadati",
+          "ruolo": "servizio",
+          "riga": 1,
+          "colonna": 0,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "player",
+          "nome": "Servizio Player",
+          "dettaglio": "sessioni stream",
+          "ruolo": "servizio",
+          "riga": 1,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "licenze",
+          "nome": "Servizio Licenze",
+          "dettaglio": "DRM + audit",
+          "ruolo": "servizio",
+          "riga": 1,
+          "colonna": 2,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "cache",
+          "nome": "Cache Catalogo",
+          "dettaglio": "Redis",
+          "ruolo": "cache",
+          "riga": 2,
+          "colonna": 0,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "db-video",
+          "nome": "DB Video",
+          "dettaglio": "PostgreSQL",
+          "ruolo": "archivio",
+          "riga": 2,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": true,
+          "esposto": false
+        },
+        {
+          "id": "db-audit",
+          "nome": "DB Audit",
+          "dettaglio": "IP pubblico attivo",
+          "ruolo": "archivio",
+          "riga": 2,
+          "colonna": 2,
+          "istanze": 2,
+          "conStato": true,
+          "esposto": true
+        },
+        {
+          "id": "coda",
+          "nome": "Coda Fatturazione",
+          "dettaglio": "Kafka",
+          "ruolo": "coda",
+          "riga": 3,
+          "colonna": 2,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        }
+      ],
+      "collegamenti": [
+        {
+          "id": "c-gw",
+          "da": "client",
+          "a": "gw",
+          "etichetta": "HTTPS",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "gw-cat",
+          "da": "gw",
+          "a": "catalogo",
+          "etichetta": "avvia",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "cat-cache",
+          "da": "catalogo",
+          "a": "cache",
+          "etichetta": "titoli",
+          "operazione": "lettura",
+          "sincrono": true
+        },
+        {
+          "id": "cat-play",
+          "da": "catalogo",
+          "a": "player",
+          "etichetta": "prepara",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "play-db",
+          "da": "player",
+          "a": "db-video",
+          "etichetta": "manifest",
+          "operazione": "lettura",
+          "sincrono": true
+        },
+        {
+          "id": "play-lic",
+          "da": "player",
+          "a": "licenze",
+          "etichetta": "verifica DRM",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "lic-audit",
+          "da": "licenze",
+          "a": "db-audit",
+          "etichetta": "salva log",
+          "operazione": "scrittura",
+          "sincrono": true
+        },
+        {
+          "id": "lic-coda",
+          "da": "licenze",
+          "a": "coda",
+          "etichetta": "evento uso",
+          "operazione": "pubblicazione",
+          "sincrono": false
+        }
+      ],
+      "percorso": ["client", "gw", "catalogo", "player", "licenze", "db-audit"],
+      "spiegazionePercorso": "La richiesta entra nel gateway, passa in catena per Catalogo, Player e Licenze, che registra l'accesso in DB Audit.",
+      "difetti": [
+        {
+          "elementi": ["cat-play", "play-lic"],
+          "tipo": "ChiamateSincroneCatena",
+          "indizio": "Segui la sequenza di chiamate sincrone fra i tre servizi.",
+          "spiegazione": "Catalogo chiama in modo sincrono Player che chiama in modo sincrono Licenze: la latenza si somma e il guasto di uno blocca tutta la catena."
+        },
+        {
+          "elementi": ["db-audit"],
+          "tipo": "InternoEsposto",
+          "indizio": "Controlla quali componenti hanno accesso diretto dall'esterno.",
+          "spiegazione": "DB Audit ha un endpoint esposto su internet invece di essere raggiungibile solo dalla rete interna."
+        },
+        {
+          "elementi": ["licenze", "lic-audit", "lic-coda"],
+          "tipo": "DoppiaScrittura",
+          "indizio": "Osserva le due scritture eseguite dal Servizio Licenze.",
+          "spiegazione": "Servizio Licenze scrive su DB Audit e pubblica su Coda Fatturazione senza pattern outbox: un guasto a metà lascia i due sistemi incoerenti."
+        }
+      ],
+      "eventi": [
+        {
+          "testo": "Il Servizio Licenze va in crash subito dopo aver scritto su DB Audit e prima di pubblicare su Coda Fatturazione.",
+          "esito": "La riproduzione risulta registrata nell'audit ma l'evento di fatturazione viene perso.",
+          "espone": true
+        },
+        {
+          "testo": "Uno scanner automatico su internet individua la porta aperta di DB Audit.",
+          "esito": "L'archivio interno riceve tentativi di accesso diretto aggirando l'API Gateway.",
+          "espone": true
+        },
+        {
+          "testo": "Un nodo della Cache Catalogo viene riavviato.",
+          "esito": "La seconda istanza della cache continua a servire i metadati.",
+          "espone": false
+        },
+        {
+          "testo": "Una delle due istanze del Servizio Catalogo viene aggiornata.",
+          "esito": "Il traffico passa sull'altra istanza senza interrompere lo streaming.",
+          "espone": false
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "componenti": [
+        {
+          "id": "client",
+          "nome": "Smart TV",
+          "dettaglio": "app client",
+          "ruolo": "client",
+          "riga": 0,
+          "colonna": 0,
+          "istanze": 1,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "gw",
+          "nome": "API Gateway",
+          "dettaglio": "ingress",
+          "ruolo": "ingresso",
+          "riga": 0,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": true
+        },
+        {
+          "id": "streaming",
+          "nome": "Servizio Stream",
+          "dettaglio": "token in RAM locale",
+          "ruolo": "servizio",
+          "riga": 1,
+          "colonna": 1,
+          "istanze": 3,
+          "conStato": true,
+          "esposto": false
+        },
+        {
+          "id": "auth",
+          "nome": "Servizio Auth",
+          "dettaglio": "JWT",
+          "ruolo": "servizio",
+          "riga": 1,
+          "colonna": 2,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "cache",
+          "nome": "Cache Sessioni",
+          "dettaglio": "Redis",
+          "ruolo": "cache",
+          "riga": 2,
+          "colonna": 0,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "db",
+          "nome": "DB Riprodotti",
+          "dettaglio": "PostgreSQL",
+          "ruolo": "archivio",
+          "riga": 2,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": true,
+          "esposto": false
+        },
+        {
+          "id": "coda",
+          "nome": "Coda Eventi",
+          "dettaglio": "broker singolo",
+          "ruolo": "coda",
+          "riga": 2,
+          "colonna": 2,
+          "istanze": 1,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "fatturazione",
+          "nome": "Worker Fatture",
+          "dettaglio": "consumatore",
+          "ruolo": "servizio",
+          "riga": 3,
+          "colonna": 2,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        }
+      ],
+      "collegamenti": [
+        {
+          "id": "c-gw",
+          "da": "client",
+          "a": "gw",
+          "etichetta": "HTTPS",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "gw-stream",
+          "da": "gw",
+          "a": "streaming",
+          "etichetta": "riproduci",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "stream-auth",
+          "da": "streaming",
+          "a": "auth",
+          "etichetta": "verifica",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "stream-cache",
+          "da": "streaming",
+          "a": "cache",
+          "etichetta": "preferenze",
+          "operazione": "lettura",
+          "sincrono": true
+        },
+        {
+          "id": "stream-db",
+          "da": "streaming",
+          "a": "db",
+          "etichetta": "avanzamento",
+          "operazione": "scrittura",
+          "sincrono": true
+        },
+        {
+          "id": "stream-coda",
+          "da": "streaming",
+          "a": "coda",
+          "etichetta": "evento uso",
+          "operazione": "pubblicazione",
+          "sincrono": false
+        },
+        {
+          "id": "coda-fatt",
+          "da": "coda",
+          "a": "fatturazione",
+          "etichetta": "elabora",
+          "operazione": "richiesta",
+          "sincrono": false
+        }
+      ],
+      "percorso": ["client", "gw", "streaming", "db"],
+      "spiegazionePercorso": "Il gateway inoltra la richiesta al Servizio Stream, che registra l'avanzamento su DB Riprodotti.",
+      "difetti": [
+        {
+          "elementi": ["coda"],
+          "tipo": "PuntoSingoloGuasto",
+          "indizio": "Controlla la ridondanza del broker di messaggistica.",
+          "spiegazione": "La Coda Eventi gira su una sola istanza: se si ferma, gli eventi di fatturazione si bloccano."
+        },
+        {
+          "elementi": ["streaming"],
+          "tipo": "StatoSulNodo",
+          "indizio": "Osserva dove il Servizio Stream mantiene i token di riproduzione.",
+          "spiegazione": "Il Servizio Stream salva stato nella memoria locale del nodo pur avendo 3 istanze."
+        }
+      ],
+      "eventi": [
+        {
+          "testo": "Il broker della Coda Eventi si arresta per guasto hardware.",
+          "esito": "Nessun evento di fatturazione può essere pubblicato finché il broker non riparte.",
+          "espone": true
+        },
+        {
+          "testo": "Il gateway sposta la richiesta successiva di un utente su un'altra istanza di Servizio Stream.",
+          "esito": "Il token locale non è presente sulla nuova istanza e lo stream viene interrotto.",
+          "espone": true
+        },
+        {
+          "testo": "Una delle due istanze del Servizio Auth viene riavviata.",
+          "esito": "La seconda istanza verifica i token senza causare errori.",
+          "espone": false
+        }
+      ]
+    }
+  ]
+}

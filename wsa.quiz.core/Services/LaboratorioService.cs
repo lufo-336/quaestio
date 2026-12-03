@@ -501,7 +501,7 @@ public static class LaboratorioService
         return (coppie, indice, nomeLinguaggio);
     }
 
-    private static Dictionary<(string Ling, string SchedaId, string VarianteId), (DateTime DataOra, bool Sbagliata)>
+    internal static Dictionary<(string Ling, string SchedaId, string VarianteId), (DateTime DataOra, bool Sbagliata)>
         EstraiStoricoVarianti(IEnumerable<RisultatoQuiz>? cronologia)
     {
         var storico = new Dictionary<(string Ling, string SchedaId, string VarianteId), (DateTime DataOra, bool Sbagliata)>();

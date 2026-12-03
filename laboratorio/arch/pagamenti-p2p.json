@@ -1,0 +1,299 @@
+{
+  "id": "pagamenti-p2p",
+  "titolo": "Trasferimenti istantanei P2P",
+  "livello": "media",
+  "scenario": "Un'app di pagamenti tra privati elabora fino a 1.500 bonifici istantanei al secondo nei picchi serali. Nessun utente deve mai subire un doppio addebito in caso di errori temporanei di rete e la conferma a schermo deve arrivare entro 250 ms; l'invio della ricevuta PDF via email può avvenire entro qualche minuto.",
+  "operazione": "Un utente invia denaro a un contatto",
+  "varianti": [
+    {
+      "id": "v1",
+      "componenti": [
+        {
+          "id": "client",
+          "nome": "App mobile",
+          "dettaglio": "iOS / Android",
+          "ruolo": "client",
+          "riga": 0,
+          "colonna": 0,
+          "istanze": 1,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "gw",
+          "nome": "API Gateway",
+          "dettaglio": "rate limit 3k/s",
+          "ruolo": "ingresso",
+          "riga": 0,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": true
+        },
+        {
+          "id": "bonifici",
+          "nome": "Servizio Bonifici",
+          "dettaglio": "senza idempotenza",
+          "ruolo": "servizio",
+          "riga": 1,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "db-mov",
+          "nome": "DB Movimenti",
+          "dettaglio": "primario + replica",
+          "ruolo": "archivio",
+          "riga": 2,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": true,
+          "esposto": false
+        },
+        {
+          "id": "report",
+          "nome": "Servizio Report",
+          "dettaglio": "estratti mensili",
+          "ruolo": "servizio",
+          "riga": 1,
+          "colonna": 2,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "db-rep",
+          "nome": "DB Report",
+          "dettaglio": "primario + replica",
+          "ruolo": "archivio",
+          "riga": 2,
+          "colonna": 2,
+          "istanze": 2,
+          "conStato": true,
+          "esposto": false
+        }
+      ],
+      "collegamenti": [
+        {
+          "id": "c-gw",
+          "da": "client",
+          "a": "gw",
+          "etichetta": "HTTPS",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "gw-bonifici",
+          "da": "gw",
+          "a": "bonifici",
+          "etichetta": "retry 3x",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "bonifici-db",
+          "da": "bonifici",
+          "a": "db-mov",
+          "etichetta": "salva",
+          "operazione": "scrittura",
+          "sincrono": true
+        },
+        {
+          "id": "gw-report",
+          "da": "gw",
+          "a": "report",
+          "etichetta": "estratti",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "report-db",
+          "da": "report",
+          "a": "db-rep",
+          "etichetta": "leggi",
+          "operazione": "lettura",
+          "sincrono": true
+        }
+      ],
+      "percorso": ["client", "gw", "bonifici", "db-mov"],
+      "spiegazionePercorso": "La richiesta parte dall'App mobile, attraversa l'API Gateway e Servizio Bonifici e registra l'operazione su DB Movimenti.",
+      "difetti": [
+        {
+          "elementi": ["gw-bonifici", "bonifici"],
+          "tipo": "TimeoutRetryIdempotenza",
+          "indizio": "Controlla cosa succede quando il gateway ripete automaticamente una chiamata di pagamento.",
+          "spiegazione": "L'API Gateway riprova fino a 3 volte su errore di rete ma Servizio Bonifici non verifica una chiave di idempotenza: una risposta persa provoca un secondo bonifico.",
+          "correzioni": [
+            { "testo": "Aggiungi chiave di idempotenza su Servizio Bonifici", "giusta": true },
+            { "testo": "Aumenta le istanze di Servizio Bonifici a 4", "giusta": false },
+            { "testo": "+ cache Redis davanti a DB Movimenti", "giusta": false }
+          ]
+        }
+      ],
+      "eventi": [
+        {
+          "testo": "Un calo di rete fa scadere la risposta tra API Gateway e Servizio Bonifici dopo che il movimento è stato salvato: il gateway riprova.",
+          "esito": "Senza chiave di idempotenza, Servizio Bonifici esegue un secondo bonifico e l'utente viene addebitato due volte.",
+          "espone": true
+        },
+        {
+          "testo": "Molti utenti scaricano l'estratto conto mensile tramite Servizio Report.",
+          "esito": "Il traffico in lettura resta isolato su DB Report e non impatta i bonifici.",
+          "espone": false
+        },
+        {
+          "testo": "Una delle due istanze di Servizio Report si riavvia durante l'elaborazione degli estratti.",
+          "esito": "L'API Gateway instrada le nuove richieste di estratto conto sull'altra istanza senza interruzioni.",
+          "espone": false
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "componenti": [
+        {
+          "id": "client",
+          "nome": "App mobile",
+          "dettaglio": "iOS / Android",
+          "ruolo": "client",
+          "riga": 0,
+          "colonna": 0,
+          "istanze": 1,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "gw",
+          "nome": "API Gateway",
+          "dettaglio": "rate limit 3k/s",
+          "ruolo": "ingresso",
+          "riga": 0,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": true
+        },
+        {
+          "id": "bonifici",
+          "nome": "Servizio Bonifici",
+          "dettaglio": "crea PDF sync 900ms",
+          "ruolo": "servizio",
+          "riga": 1,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "db-mov",
+          "nome": "DB Movimenti",
+          "dettaglio": "primario + replica",
+          "ruolo": "archivio",
+          "riga": 2,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": true,
+          "esposto": false
+        },
+        {
+          "id": "report",
+          "nome": "Servizio Report",
+          "dettaglio": "estratti mensili",
+          "ruolo": "servizio",
+          "riga": 1,
+          "colonna": 2,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "db-rep",
+          "nome": "DB Report",
+          "dettaglio": "primario + replica",
+          "ruolo": "archivio",
+          "riga": 2,
+          "colonna": 2,
+          "istanze": 2,
+          "conStato": true,
+          "esposto": false
+        }
+      ],
+      "collegamenti": [
+        {
+          "id": "c-gw",
+          "da": "client",
+          "a": "gw",
+          "etichetta": "HTTPS",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "gw-bonifici",
+          "da": "gw",
+          "a": "bonifici",
+          "etichetta": "idempotente",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "bonifici-db",
+          "da": "bonifici",
+          "a": "db-mov",
+          "etichetta": "salva",
+          "operazione": "scrittura",
+          "sincrono": true
+        },
+        {
+          "id": "gw-report",
+          "da": "gw",
+          "a": "report",
+          "etichetta": "estratti",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "report-db",
+          "da": "report",
+          "a": "db-rep",
+          "etichetta": "leggi",
+          "operazione": "lettura",
+          "sincrono": true
+        }
+      ],
+      "percorso": ["client", "gw", "bonifici", "db-mov"],
+      "spiegazionePercorso": "La richiesta passa dall'API Gateway a Servizio Bonifici e salva l'operazione su DB Movimenti.",
+      "difetti": [
+        {
+          "elementi": ["bonifici"],
+          "tipo": "MancaCoda",
+          "indizio": "Confronta il limite di latenza della conferma con il tempo richiesto per la ricevuta.",
+          "spiegazione": "Servizio Bonifici genera e invia la ricevuta PDF in modo sincrono (900 ms) dentro la chiamata, violando il limite di 250 ms e saturando i worker sotto picco.",
+          "correzioni": [
+            { "testo": "+ coda eventi e worker asincrono per PDF email", "giusta": true },
+            { "testo": "+ cache Redis davanti a DB Movimenti", "giusta": false },
+            { "testo": "Aggiungi una seconda replica a DB Movimenti", "giusta": false }
+          ]
+        }
+      ],
+      "eventi": [
+        {
+          "testo": "Alle 20:00 arrivano 1.500 bonifici al secondo mentre la creazione di ogni ricevuta PDF impiega 900 ms.",
+          "esito": "I thread di Servizio Bonifici si saturano in attesa dei PDF e le conferme superano di gran lunga i 250 ms.",
+          "espone": true
+        },
+        {
+          "testo": "Molti utenti scaricano l'estratto conto mensile tramite Servizio Report.",
+          "esito": "Il traffico in lettura resta isolato su DB Report e non rallenta i bonifici.",
+          "espone": false
+        },
+        {
+          "testo": "Il nodo primario di DB Movimenti viene riavviato per manutenzione.",
+          "esito": "La replica subentra automaticamente senza perdere movimenti.",
+          "espone": false
+        }
+      ]
+    }
+  ]
+}

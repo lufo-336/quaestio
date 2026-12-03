@@ -1,0 +1,55 @@
+{
+  "id": "esposto-su-ingresso",
+  "titolo": "InternoEsposto assegnato al ruolo ingresso",
+  "livello": "base",
+  "scenario": "Scenario di prova per verificare che InternoEsposto non sia ammesso sul ruolo ingresso.",
+  "operazione": "Un client invia una richiesta",
+  "varianti": [
+    {
+      "id": "v1",
+      "componenti": [
+        { "id": "client", "nome": "Browser", "dettaglio": "web", "ruolo": "client", "riga": 0, "colonna": 0, "istanze": 1, "conStato": false, "esposto": false },
+        { "id": "gw", "nome": "API Gateway", "dettaglio": "pubblico", "ruolo": "ingresso", "riga": 0, "colonna": 1, "istanze": 2, "conStato": false, "esposto": true },
+        { "id": "api", "nome": "API", "dettaglio": "REST", "ruolo": "servizio", "riga": 1, "colonna": 1, "istanze": 2, "conStato": false, "esposto": false },
+        { "id": "db", "nome": "Database", "dettaglio": "PostgreSQL", "ruolo": "archivio", "riga": 2, "colonna": 1, "istanze": 2, "conStato": true, "esposto": false }
+      ],
+      "collegamenti": [
+        { "id": "c-gw", "da": "client", "a": "gw", "etichetta": "HTTPS", "operazione": "richiesta", "sincrono": true },
+        { "id": "gw-api", "da": "gw", "a": "api", "etichetta": "inoltro", "operazione": "richiesta", "sincrono": true },
+        { "id": "api-db", "da": "api", "a": "db", "etichetta": "salva", "operazione": "scrittura", "sincrono": true }
+      ],
+      "percorso": ["client", "gw", "api", "db"],
+      "spiegazionePercorso": "Il gateway riceve da internet ed è fatto apposta per essere esposto.",
+      "difetti": [
+        { "elementi": ["gw"], "tipo": "InternoEsposto", "indizio": "Guarda cosa è esposto.", "spiegazione": "Un ingresso pubblico non è un componente interno esposto." }
+      ],
+      "eventi": [
+        { "testo": "Traffico pubblico sul gateway.", "esito": "Il gateway filtra e inoltra.", "espone": true },
+        { "testo": "Una istanza API cade.", "esito": "L'altra risponde.", "espone": false },
+        { "testo": "Il primario DB cade.", "esito": "La replica subentra.", "espone": false }
+      ]
+    },
+    {
+      "id": "v2",
+      "componenti": [
+        { "id": "client", "nome": "Browser", "dettaglio": "web", "ruolo": "client", "riga": 0, "colonna": 0, "istanze": 1, "conStato": false, "esposto": false },
+        { "id": "api", "nome": "API", "dettaglio": "REST", "ruolo": "servizio", "riga": 1, "colonna": 1, "istanze": 2, "conStato": false, "esposto": true },
+        { "id": "db", "nome": "Database", "dettaglio": "PostgreSQL", "ruolo": "archivio", "riga": 2, "colonna": 1, "istanze": 1, "conStato": true, "esposto": false }
+      ],
+      "collegamenti": [
+        { "id": "c-api", "da": "client", "a": "api", "etichetta": "HTTPS", "operazione": "richiesta", "sincrono": true },
+        { "id": "api-db", "da": "api", "a": "db", "etichetta": "salva", "operazione": "scrittura", "sincrono": true }
+      ],
+      "percorso": ["client", "api", "db"],
+      "spiegazionePercorso": "L'API salva sul DB.",
+      "difetti": [
+        { "elementi": ["db"], "tipo": "PuntoSingoloGuasto", "indizio": "Guarda il DB.", "spiegazione": "Singola istanza." }
+      ],
+      "eventi": [
+        { "testo": "Il DB si riavvia.", "esito": "Scritture bloccate.", "espone": true },
+        { "testo": "Una istanza API cade.", "esito": "L'altra risponde.", "espone": false },
+        { "testo": "Carico normale.", "esito": "Tutto ok.", "espone": false }
+      ]
+    }
+  ]
+}

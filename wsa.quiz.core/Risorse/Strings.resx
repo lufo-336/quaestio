@@ -319,8 +319,19 @@
   <data name="Lab_Difetto_MutazioneIterazione" xml:space="preserve"><value>Collezione modificata durante il ciclo</value></data>
   <data name="Lab_Difetto_EccezioneInghiottita" xml:space="preserve"><value>Eccezione inghiottita</value></data>
   <data name="Lab_Difetto_FlussoControllo" xml:space="preserve"><value>Flusso di controllo</value></data>
+  <data name="Lab_DifettoArch_PuntoSingoloGuasto" xml:space="preserve"><value>Punto singolo di guasto</value></data>
+  <data name="Lab_DifettoArch_ChiamateSincroneCatena" xml:space="preserve"><value>Chiamate sincrone a catena fra servizi</value></data>
+  <data name="Lab_DifettoArch_DatabaseCondiviso" xml:space="preserve"><value>Database condiviso fra servizi</value></data>
+  <data name="Lab_DifettoArch_MancaCoda" xml:space="preserve"><value>Manca una coda (lavoro asincrono)</value></data>
+  <data name="Lab_DifettoArch_StatoSulNodo" xml:space="preserve"><value>Stato sul singolo nodo</value></data>
+  <data name="Lab_DifettoArch_Cache" xml:space="preserve"><value>Cache assente, mal posizionata o non invalidata</value></data>
+  <data name="Lab_DifettoArch_TimeoutRetryIdempotenza" xml:space="preserve"><value>Timeout, retry o idempotenza mancanti</value></data>
+  <data name="Lab_DifettoArch_DoppiaScrittura" xml:space="preserve"><value>Doppia scrittura incoerente</value></data>
+  <data name="Lab_DifettoArch_InternoEsposto" xml:space="preserve"><value>Componente interno esposto su internet</value></data>
+  <data name="Lab_DifettoArch_NessunLimiteTraffico" xml:space="preserve"><value>Nessun limite di traffico / contropressione</value></data>
   <data name="Lab_ModoQuiz" xml:space="preserve"><value>Quiz</value></data>
   <data name="Lab_ModoLaboratorio" xml:space="preserve"><value>Laboratorio</value></data>
+  <data name="Lab_Arch_Nome" xml:space="preserve"><value>Architettura</value></data>
   <data name="Lab_Linguaggio" xml:space="preserve"><value>Linguaggio</value></data>
   <data name="Lab_Livello" xml:space="preserve"><value>Livello</value></data>
   <data name="Lab_Livello_Base" xml:space="preserve"><value>Base</value></data>
@@ -439,6 +450,7 @@
   <data name="GestioneLab_SchedeDisponibili" xml:space="preserve"><value>{0} schede disponibili.</value></data>
   <data name="GestioneLab_LeTueSchedeTitolo" xml:space="preserve"><value>Le tue schede</value></data>
   <data name="GestioneLab_ConteggioLinguaggio" xml:space="preserve"><value>{0} incluse · {1} tue</value></data>
+  <data name="GestioneLab_ConteggioSoloIncluse" xml:space="preserve"><value>{0} incluse</value></data>
   <data name="GestioneLab_SchedaEliminata" xml:space="preserve"><value>Scheda "{0}" eliminata.</value></data>
   <data name="GestioneLab_ImportaTitolo" xml:space="preserve"><value>Importa schede</value></data>
   <data name="GestioneLab_ImportaDescrizione" xml:space="preserve"><value>Seleziona uno o più file .json generati dal motore del Laboratorio. Una scheda propria con lo stesso id e linguaggio sostituisce quella esistente.</value></data>
@@ -452,4 +464,33 @@
   <data name="GestioneLab_ImportateEScartate" xml:space="preserve"><value>Schede importate: {0}, scartate: {1}.</value></data>
   <data name="GestioneLab_IaTitolo" xml:space="preserve"><value>Genera con l'IA</value></data>
   <data name="GestioneLab_IaDescrizione" xml:space="preserve"><value>Il motore 'motore-laboratorio.cs' esegue il codice delle schede e ne verifica i vincoli (richiede l'SDK .NET 10, Python 3 per le schede Python e g++ per quelle C/C++). La guida spiega come usarlo insieme a un'IA; i file JSON prodotti si importano qui sopra.</value></data>
+  <data name="Lab_Arch_UnNodo" xml:space="preserve"><value>1 nodo</value></data>
+  <data name="Lab_Arch_Pubblico" xml:space="preserve"><value>pubblico</value></data>
+  <data name="Lab_Arch_Scenario" xml:space="preserve"><value>Scenario</value></data>
+  <data name="Lab_Arch_Operazione" xml:space="preserve"><value>Operazione</value></data>
+  <data name="Lab_Arch_PassoPrevedi" xml:space="preserve"><value>Prevedi</value></data>
+  <data name="Lab_Arch_PassoDifetto" xml:space="preserve"><value>Trova il difetto</value></data>
+  <data name="Lab_Arch_PassoRompilo" xml:space="preserve"><value>Rompilo</value></data>
+  <data name="Lab_Arch_SuggerimentoPrevediBase" xml:space="preserve"><value>Tocca sullo schema il componente dove l'operazione salva il dato (o il punto finale del percorso), poi premi Conferma.</value></data>
+  <data name="Lab_Arch_SuggerimentoPrevediMedia" xml:space="preserve"><value>Tocca tutti i componenti attraversati dall'operazione (in qualsiasi ordine), poi premi Conferma.</value></data>
+  <data name="Lab_Arch_SuggerimentoPrevediAlta" xml:space="preserve"><value>Tocca i componenti nell'ordine esatto in cui l'operazione li attraversa, poi premi Conferma.</value></data>
+  <data name="Lab_Arch_AnnullaUltimo" xml:space="preserve"><value>Annulla ultimo</value></data>
+  <data name="Lab_Arch_PassaggiSelezionati" xml:space="preserve"><value>Ordine scelto:</value></data>
+  <data name="Lab_Arch_NessunElementoToccato" xml:space="preserve"><value>Tocca i riquadri dello schema nell'ordine…</value></data>
+  <data name="Lab_Arch_PrevediGiusto" xml:space="preserve"><value>Percorso previsto correttamente!</value></data>
+  <data name="Lab_Arch_PrevediSbagliato" xml:space="preserve"><value>Percorso non esatto</value></data>
+  <data name="Lab_Arch_PercorsoAttesoTitolo" xml:space="preserve"><value>Percorso atteso:</value></data>
+  <data name="Lab_Arch_SuggerimentoTrovaElemento" xml:space="preserve"><value>Tocca sullo schema il riquadro o la freccia con il difetto e premi Conferma.</value></data>
+  <data name="Lab_Arch_SuggerimentoScegliTipo" xml:space="preserve"><value>Elemento individuato! Ora scegli il tipo di difetto.</value></data>
+  <data name="Lab_Arch_SuggerimentoScegliCorrezione" xml:space="preserve"><value>Elemento individuato! Ora scegli la correzione giusta.</value></data>
+  <data name="Lab_Arch_SuggerimentoReview" xml:space="preserve"><value>Tocca gli elementi con un difetto (riquadri o frecce) e assegna il tipo a ciascuno. Un segno su un elemento sano toglie punti.</value></data>
+  <data name="Lab_Arch_SuggerimentoReviewFalsoAllarme" xml:space="preserve"><value>Un segno su un elemento sano toglie punti.</value></data>
+  <data name="Lab_Arch_SecondaPossibilitaTitolo" xml:space="preserve"><value>Elemento sbagliato — seconda possibilità</value></data>
+  <data name="Lab_Arch_CheTipoDifetto" xml:space="preserve"><value>Che tipo di difetto?</value></data>
+  <data name="Lab_Arch_ElementoCheTipo" xml:space="preserve"><value>{0} — che tipo di difetto?</value></data>
+  <data name="Lab_Arch_DifettiSegnatiNDiM" xml:space="preserve"><value>Segni: {0} · difetti: {1}</value></data>
+  <data name="Lab_Arch_Rimuovi" xml:space="preserve"><value>Rimuovi</value></data>
+  <data name="Lab_Arch_SuggerimentoRompilo" xml:space="preserve"><value>Scegli l'evento che fa emergere un difetto dell'architettura.</value></data>
+  <data name="Lab_Arch_EsponeBadge" xml:space="preserve"><value>Espone il difetto</value></data>
+  <data name="Lab_Arch_CosaSuccede" xml:space="preserve"><value>Cosa succede</value></data>
 </root>

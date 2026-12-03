@@ -1,0 +1,48 @@
+{
+  "id": "eventi-pochi",
+  "titolo": "Meno di tre eventi",
+  "livello": "base",
+  "scenario": "Scenario di prova con meno di 3 eventi.",
+  "operazione": "Un client salva un dato",
+  "varianti": [
+    {
+      "id": "v1",
+      "componenti": [
+        { "id": "client", "nome": "Browser", "dettaglio": "web", "ruolo": "client", "riga": 0, "colonna": 0, "istanze": 1, "conStato": false, "esposto": false },
+        { "id": "api", "nome": "API", "dettaglio": "REST", "ruolo": "servizio", "riga": 1, "colonna": 1, "istanze": 2, "conStato": false, "esposto": true },
+        { "id": "db", "nome": "Database", "dettaglio": "PostgreSQL", "ruolo": "archivio", "riga": 2, "colonna": 1, "istanze": 1, "conStato": true, "esposto": false }
+      ],
+      "collegamenti": [
+        { "id": "c-api", "da": "client", "a": "api", "etichetta": "HTTPS", "operazione": "richiesta", "sincrono": true },
+        { "id": "api-db", "da": "api", "a": "db", "etichetta": "salva", "operazione": "scrittura", "sincrono": true }
+      ],
+      "percorso": ["client", "api", "db"],
+      "spiegazionePercorso": "L'API salva sul DB.",
+      "difetti": [{ "elementi": ["db"], "tipo": "PuntoSingoloGuasto", "indizio": "Guarda il DB.", "spiegazione": "Singola istanza." }],
+      "eventi": [
+        { "testo": "DB fermo.", "esito": "Ordini fermi.", "espone": true },
+        { "testo": "Istanza API giù.", "esito": "L'altra risponde.", "espone": false }
+      ]
+    },
+    {
+      "id": "v2",
+      "componenti": [
+        { "id": "client", "nome": "Browser", "dettaglio": "web", "ruolo": "client", "riga": 0, "colonna": 0, "istanze": 1, "conStato": false, "esposto": false },
+        { "id": "api", "nome": "API", "dettaglio": "REST", "ruolo": "servizio", "riga": 1, "colonna": 1, "istanze": 2, "conStato": false, "esposto": true },
+        { "id": "db", "nome": "Database", "dettaglio": "PostgreSQL", "ruolo": "archivio", "riga": 2, "colonna": 1, "istanze": 1, "conStato": true, "esposto": false }
+      ],
+      "collegamenti": [
+        { "id": "c-api", "da": "client", "a": "api", "etichetta": "HTTPS", "operazione": "richiesta", "sincrono": true },
+        { "id": "api-db", "da": "api", "a": "db", "etichetta": "salva", "operazione": "scrittura", "sincrono": true }
+      ],
+      "percorso": ["client", "api", "db"],
+      "spiegazionePercorso": "L'API salva sul DB.",
+      "difetti": [{ "elementi": ["db"], "tipo": "PuntoSingoloGuasto", "indizio": "Guarda il DB.", "spiegazione": "Singola istanza." }],
+      "eventi": [
+        { "testo": "DB fermo.", "esito": "Ordini fermi.", "espone": true },
+        { "testo": "Istanza API giù.", "esito": "L'altra risponde.", "espone": false },
+        { "testo": "Traffico normale.", "esito": "Tutto ok.", "espone": false }
+      ]
+    }
+  ]
+}
