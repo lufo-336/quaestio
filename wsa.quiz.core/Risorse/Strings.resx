@@ -319,6 +319,16 @@
   <data name="Lab_Difetto_MutazioneIterazione" xml:space="preserve"><value>Collezione modificata durante il ciclo</value></data>
   <data name="Lab_Difetto_EccezioneInghiottita" xml:space="preserve"><value>Eccezione inghiottita</value></data>
   <data name="Lab_Difetto_FlussoControllo" xml:space="preserve"><value>Flusso di controllo</value></data>
+  <data name="Lab_DifettoArch_PuntoSingoloGuasto" xml:space="preserve"><value>Punto singolo di guasto</value></data>
+  <data name="Lab_DifettoArch_ChiamateSincroneCatena" xml:space="preserve"><value>Chiamate sincrone a catena fra servizi</value></data>
+  <data name="Lab_DifettoArch_DatabaseCondiviso" xml:space="preserve"><value>Database condiviso fra servizi</value></data>
+  <data name="Lab_DifettoArch_MancaCoda" xml:space="preserve"><value>Manca una coda (lavoro asincrono)</value></data>
+  <data name="Lab_DifettoArch_StatoSulNodo" xml:space="preserve"><value>Stato sul singolo nodo</value></data>
+  <data name="Lab_DifettoArch_Cache" xml:space="preserve"><value>Cache assente, mal posizionata o non invalidata</value></data>
+  <data name="Lab_DifettoArch_TimeoutRetryIdempotenza" xml:space="preserve"><value>Timeout, retry o idempotenza mancanti</value></data>
+  <data name="Lab_DifettoArch_DoppiaScrittura" xml:space="preserve"><value>Doppia scrittura incoerente</value></data>
+  <data name="Lab_DifettoArch_InternoEsposto" xml:space="preserve"><value>Componente interno esposto su internet</value></data>
+  <data name="Lab_DifettoArch_NessunLimiteTraffico" xml:space="preserve"><value>Nessun limite di traffico / contropressione</value></data>
   <data name="Lab_ModoQuiz" xml:space="preserve"><value>Quiz</value></data>
   <data name="Lab_ModoLaboratorio" xml:space="preserve"><value>Laboratorio</value></data>
   <data name="Lab_Linguaggio" xml:space="preserve"><value>Linguaggio</value></data>

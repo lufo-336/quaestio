@@ -319,6 +319,16 @@
   <data name="Lab_Difetto_MutazioneIterazione" xml:space="preserve"><value>Collection modified while iterating</value></data>
   <data name="Lab_Difetto_EccezioneInghiottita" xml:space="preserve"><value>Swallowed exception</value></data>
   <data name="Lab_Difetto_FlussoControllo" xml:space="preserve"><value>Control flow</value></data>
+  <data name="Lab_DifettoArch_PuntoSingoloGuasto" xml:space="preserve"><value>Single point of failure</value></data>
+  <data name="Lab_DifettoArch_ChiamateSincroneCatena" xml:space="preserve"><value>Chained synchronous service calls</value></data>
+  <data name="Lab_DifettoArch_DatabaseCondiviso" xml:space="preserve"><value>Shared database across services</value></data>
+  <data name="Lab_DifettoArch_MancaCoda" xml:space="preserve"><value>Missing queue (asynchronous work)</value></data>
+  <data name="Lab_DifettoArch_StatoSulNodo" xml:space="preserve"><value>State on a single node</value></data>
+  <data name="Lab_DifettoArch_Cache" xml:space="preserve"><value>Missing, misplaced, or stale cache</value></data>
+  <data name="Lab_DifettoArch_TimeoutRetryIdempotenza" xml:space="preserve"><value>Missing timeout, retry, or idempotency</value></data>
+  <data name="Lab_DifettoArch_DoppiaScrittura" xml:space="preserve"><value>Inconsistent dual write</value></data>
+  <data name="Lab_DifettoArch_InternoEsposto" xml:space="preserve"><value>Internal component exposed to the internet</value></data>
+  <data name="Lab_DifettoArch_NessunLimiteTraffico" xml:space="preserve"><value>No rate limiting / backpressure</value></data>
   <data name="Lab_ModoQuiz" xml:space="preserve"><value>Quiz</value></data>
   <data name="Lab_ModoLaboratorio" xml:space="preserve"><value>Lab</value></data>
   <data name="Lab_Linguaggio" xml:space="preserve"><value>Language</value></data>
