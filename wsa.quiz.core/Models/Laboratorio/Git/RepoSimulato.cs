@@ -31,6 +31,16 @@ public enum OperazioneGit
 }
 
 /// <summary>
+/// Scelta di risoluzione per un blocco in conflitto.
+/// </summary>
+public enum SceltaBlocco
+{
+    Nostro,
+    Loro,
+    Entrambi
+}
+
+/// <summary>
 /// Simulatore puro del repository git locale.
 /// Parte già inizializzato sul branch <c>main</c> senza commit.
 /// </summary>
@@ -45,11 +55,16 @@ public sealed class RepoSimulato
     private readonly Dictionary<string, string> _branch = new(StringComparer.Ordinal);
     private readonly Dictionary<string, IReadOnlyList<string>> _lavoro = new(StringComparer.Ordinal);
     private readonly Dictionary<string, IReadOnlyList<string>> _indice = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, object> _fileInConflitto = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, IReadOnlyList<BloccoFusione>> _fileInConflitto = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _fileConflittoMerge = new(StringComparer.Ordinal);
     private readonly List<(string Etichetta, string Azione)> _vociReflog = new();
     private readonly List<string> _reflogFormattato = new();
 
     private string? _headStaccatoCommit;
+    private string? _mergeTargetBranch;
+    private string? _mergeTargetCommit;
+    private Dictionary<string, IReadOnlyList<string>>? _preMergeIndice;
+    private Dictionary<string, IReadOnlyList<string>>? _preMergeLavoro;
     private int _prossimoNumeroCommit = 1;
     private int _prossimoOrdine = 1;
     private int _contatoreModifiche;
@@ -64,6 +79,7 @@ public sealed class RepoSimulato
         Branch = new ReadOnlyDictionary<string, string>(_branch);
         Lavoro = new ReadOnlyDictionary<string, IReadOnlyList<string>>(_lavoro);
         Indice = new ReadOnlyDictionary<string, IReadOnlyList<string>>(_indice);
+        FileInConflitto = new ReadOnlyDictionary<string, IReadOnlyList<BloccoFusione>>(_fileInConflitto);
         Reflog = _reflogFormattato.AsReadOnly();
     }
 
@@ -94,8 +110,95 @@ public sealed class RepoSimulato
     /// <summary>Voci del reflog di HEAD dalla più recente (<c>HEAD@{0}</c>) alla più vecchia.</summary>
     public IReadOnlyList<string> Reflog { get; }
 
+    /// <summary>File attualmente in conflitto con i rispettivi blocchi di fusione.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<BloccoFusione>> FileInConflitto { get; }
+
+    /// <summary>Etichetta del lato nostro/base per i conflitti dell'operazione corrente.</summary>
+    public string EtichettaLatoNostro => Operazione switch
+    {
+        OperazioneGit.Merge => HeadStaccato
+            ? Strings.Git_Conflitto_LatoNostro_MergeStaccato
+            : string.Format(Strings.Git_Conflitto_LatoNostro_MergeBranch, HeadBranch ?? "main"),
+        OperazioneGit.Rebase => string.Format(
+            Strings.Git_Conflitto_LatoNostro_Rebase,
+            HeadBranch ?? HeadCommit ?? "HEAD"),
+        OperazioneGit.CherryPick => Strings.Git_Conflitto_LatoNostro_CherryPick,
+        _ => string.Empty
+    };
+
+    /// <summary>Etichetta del lato loro/commit applicato per i conflitti dell'operazione corrente.</summary>
+    public string EtichettaLatoLoro => Operazione switch
+    {
+        OperazioneGit.Merge => string.Format(
+            Strings.Git_Conflitto_LatoLoro_Merge,
+            _mergeTargetBranch ?? _mergeTargetCommit ?? string.Empty),
+        OperazioneGit.Rebase => string.Format(
+            Strings.Git_Conflitto_LatoLoro_Rebase,
+            string.Empty),
+        OperazioneGit.CherryPick => string.Format(
+            Strings.Git_Conflitto_LatoLoro_CherryPick,
+            string.Empty),
+        _ => string.Empty
+    };
+
     /// <summary>Eventuale operazione multi-passo in corso (merge, rebase, cherry-pick).</summary>
     public OperazioneGit Operazione { get; private set; }
+
+    /// <summary>
+    /// Risolve un singolo blocco in conflitto di <paramref name="file"/>.
+    /// Quando tutti i blocchi del file sono risolti, scrive il risultato nella working directory.
+    /// </summary>
+    public bool RisolviBlocco(string file, int indiceBlocco, SceltaBlocco scelta)
+    {
+        if (string.IsNullOrWhiteSpace(file) || !NormalizzaPercorso(file, out var norm))
+            return false;
+
+        if (!_fileInConflitto.TryGetValue(norm, out var blocchi))
+            return false;
+
+        if (indiceBlocco < 0 || indiceBlocco >= blocchi.Count)
+            return false;
+
+        var blocco = blocchi[indiceBlocco];
+        if (!blocco.EConflitto)
+            return false;
+
+        IReadOnlyList<string> righeScelte;
+        switch (scelta)
+        {
+            case SceltaBlocco.Nostro:
+                righeScelte = blocco.Nostro ?? Array.Empty<string>();
+                break;
+            case SceltaBlocco.Loro:
+                righeScelte = blocco.Loro ?? Array.Empty<string>();
+                break;
+            case SceltaBlocco.Entrambi:
+                var unite = new List<string>();
+                if (blocco.Nostro != null) unite.AddRange(blocco.Nostro);
+                if (blocco.Loro != null) unite.AddRange(blocco.Loro);
+                righeScelte = Array.AsReadOnly(unite.ToArray());
+                break;
+            default:
+                return false;
+        }
+
+        var nuoviBlocchi = blocchi.ToArray();
+        nuoviBlocchi[indiceBlocco] = new BloccoFusione(CopiaLinee(righeScelte), null, null);
+        _fileInConflitto[norm] = Array.AsReadOnly(nuoviBlocchi);
+
+        if (!nuoviBlocchi.Any(b => b.EConflitto))
+        {
+            var righeFinali = new List<string>();
+            foreach (var b in nuoviBlocchi)
+            {
+                if (b.Comune != null)
+                    righeFinali.AddRange(b.Comune);
+            }
+            _lavoro[norm] = Array.AsReadOnly(righeFinali.ToArray());
+        }
+
+        return true;
+    }
 
     /// <summary>
     /// Esegue una riga di comando (git o finto comando sui file) senza lanciare eccezioni.
@@ -117,6 +220,10 @@ public sealed class RepoSimulato
             "commit" => EseguiCommit(cmd),
             "log" => EseguiLog(cmd),
             "diff" => EseguiDiff(cmd),
+            "branch" => EseguiBranch(cmd),
+            "switch" => EseguiSwitch(cmd),
+            "checkout" => EseguiCheckout(cmd),
+            "merge" => EseguiMerge(cmd),
             _ => new EsitoComando(false, string.Format(Strings.Git_Msg_ComandoSconosciuto, cmd.Verbo), false)
         };
     }
@@ -212,30 +319,6 @@ public sealed class RepoSimulato
         return visitati
             .OrderByDescending(id => _ordineCommit.GetValueOrDefault(id, 0))
             .ToArray();
-    }
-
-    /// <summary>
-    /// Helper interno per i test: registra un commit sintetico su un branch senza anticipare i comandi dello stage 2.
-    /// </summary>
-    internal string AggiungiCommitSuBranchPerTest(
-        string branch,
-        string messaggio,
-        IReadOnlyDictionary<string, IReadOnlyList<string>>? file = null,
-        params string[] genitori)
-    {
-        string etichetta = $"C{_prossimoNumeroCommit++}";
-        var istantanea = file ?? AlberoVuoto;
-        var commit = new CommitSim(
-            etichetta,
-            messaggio,
-            genitori,
-            new Dictionary<string, IReadOnlyList<string>>(istantanea, StringComparer.Ordinal),
-            new[] { etichetta });
-
-        _commit[etichetta] = commit;
-        _ordineCommit[etichetta] = _prossimoOrdine++;
-        _branch[branch] = etichetta;
-        return etichetta;
     }
 
     private EsitoComando EseguiCrea(ComandoGit cmd)
@@ -506,6 +589,12 @@ public sealed class RepoSimulato
 
     private EsitoComando EseguiCommit(ComandoGit cmd)
     {
+        if (Operazione == OperazioneGit.Rebase)
+            return new EsitoComando(false, Strings.Git_Msg_CommitDuranteRebase, false);
+
+        if (_fileInConflitto.Count > 0)
+            return new EsitoComando(false, Strings.Git_Msg_CommitFileInConflitto, false);
+
         bool haM = false;
         foreach (string opz in cmd.Opzioni)
         {
@@ -516,6 +605,55 @@ public sealed class RepoSimulato
             }
 
             return new EsitoComando(false, string.Format(Strings.Git_Msg_OpzioneSconosciuta, cmd.Verbo, opz), false);
+        }
+
+        if (Operazione == OperazioneGit.Merge)
+        {
+            string messaggioMerge;
+            if (haM)
+            {
+                if (cmd.Argomenti.Count == 0)
+                    return new EsitoComando(false, Strings.Git_Msg_CommitMessaggioMancante, false);
+                if (cmd.Argomenti.Count > 1)
+                    return new EsitoComando(false, string.Format(Strings.Git_Msg_ArgomentiNonValidi, cmd.Verbo), false);
+                messaggioMerge = cmd.Argomenti[0];
+                if (string.IsNullOrWhiteSpace(messaggioMerge))
+                    return new EsitoComando(false, Strings.Git_Msg_CommitMessaggioVuoto, false);
+            }
+            else
+            {
+                if (cmd.Argomenti.Count > 0)
+                    return new EsitoComando(false, string.Format(Strings.Git_Msg_ArgomentiNonValidi, cmd.Verbo), false);
+
+                messaggioMerge = _mergeTargetBranch != null
+                    ? $"Merge branch '{_mergeTargetBranch}'"
+                    : $"Merge commit '{_mergeTargetCommit}'";
+            }
+
+            string etichettaMerge = $"C{_prossimoNumeroCommit++}";
+            var genitoriMerge = new[] { HeadCommit!, _mergeTargetCommit! };
+            var modificheMerge = CalcolaModificheCommitMerge(etichettaMerge, HeadCommit!, _mergeTargetCommit!);
+            var commitMerge = new CommitSim(
+                etichettaMerge,
+                messaggioMerge,
+                genitoriMerge,
+                _indice,
+                modificheMerge);
+
+            _commit[etichettaMerge] = commitMerge;
+            _ordineCommit[etichettaMerge] = _prossimoOrdine++;
+            AggiornaHead(etichettaMerge);
+            RegistraReflog(etichettaMerge, $"commit (merge): {messaggioMerge}");
+
+            Operazione = OperazioneGit.Nessuna;
+            _mergeTargetBranch = null;
+            _mergeTargetCommit = null;
+            _preMergeIndice = null;
+            _preMergeLavoro = null;
+            _fileConflittoMerge.Clear();
+
+            string prefissoMerge = HeadStaccato ? "detached HEAD" : (HeadBranch ?? "main");
+            return new EsitoComando(true, $"[{prefissoMerge} {etichettaMerge}] {messaggioMerge}", true);
         }
 
         if (!haM)
@@ -549,11 +687,7 @@ public sealed class RepoSimulato
 
         _commit[etichetta] = commit;
         _ordineCommit[etichetta] = _prossimoOrdine++;
-
-        if (!HeadStaccato && HeadBranch != null)
-            _branch[HeadBranch] = etichetta;
-        else
-            _headStaccatoCommit = etichetta;
+        AggiornaHead(etichetta);
 
         string azioneReflog = genitori.Length == 0
             ? $"commit (initial): {messaggio}"
@@ -715,6 +849,439 @@ public sealed class RepoSimulato
         return new EsitoComando(true, sb.ToString().TrimEnd(), false);
     }
 
+    private EsitoComando EseguiBranch(ComandoGit cmd)
+    {
+        bool eliminaDolce = false;
+        bool eliminaForzata = false;
+
+        foreach (string opz in cmd.Opzioni)
+        {
+            if (string.Equals(opz, "-d", StringComparison.Ordinal))
+                eliminaDolce = true;
+            else if (string.Equals(opz, "-D", StringComparison.Ordinal))
+                eliminaForzata = true;
+            else
+                return new EsitoComando(false, string.Format(Strings.Git_Msg_OpzioneSconosciuta, cmd.Verbo, opz), false);
+        }
+
+        if (eliminaDolce && eliminaForzata)
+            return new EsitoComando(false, string.Format(Strings.Git_Msg_OpzioneSconosciuta, cmd.Verbo, "-D"), false);
+
+        if (!eliminaDolce && !eliminaForzata)
+        {
+            if (cmd.Argomenti.Count == 0)
+            {
+                if (_branch.Count == 0)
+                    return new EsitoComando(true, Strings.Git_Msg_BranchNessunCommit, false);
+
+                var sb = new StringBuilder();
+                if (HeadStaccato && HeadCommit != null)
+                    sb.Append("* (HEAD detached at ").Append(HeadCommit).AppendLine(")");
+
+                foreach (string b in _branch.Keys.OrderBy(k => k, StringComparer.Ordinal))
+                {
+                    string prefisso = !HeadStaccato && string.Equals(HeadBranch, b, StringComparison.Ordinal) ? "* " : "  ";
+                    sb.Append(prefisso).AppendLine(b);
+                }
+
+                return new EsitoComando(true, sb.ToString().TrimEnd(), false);
+            }
+
+            if (cmd.Argomenti.Count > 1)
+                return new EsitoComando(false, string.Format(Strings.Git_Msg_ArgomentiNonValidi, cmd.Verbo), false);
+
+            if (HeadCommit == null)
+                return new EsitoComando(false, Strings.Git_Msg_BranchNessunCommit, false);
+
+            string nuovoNome = cmd.Argomenti[0];
+            if (!NomeBranchValido(nuovoNome))
+                return new EsitoComando(false, string.Format(Strings.Git_Msg_BranchNomeNonValido, nuovoNome), false);
+
+            if (_branch.ContainsKey(nuovoNome))
+                return new EsitoComando(false, string.Format(Strings.Git_Msg_BranchGiaEsistente, nuovoNome), false);
+
+            _branch[nuovoNome] = HeadCommit;
+            return new EsitoComando(true, string.Format(Strings.Git_Msg_BranchCreato, nuovoNome, HeadCommit), true);
+        }
+
+        if (cmd.Argomenti.Count != 1)
+            return new EsitoComando(false, string.Format(Strings.Git_Msg_ArgomentiNonValidi, cmd.Verbo), false);
+
+        string daEliminare = cmd.Argomenti[0];
+        if (!HeadStaccato && string.Equals(HeadBranch, daEliminare, StringComparison.Ordinal))
+            return new EsitoComando(false, string.Format(Strings.Git_Msg_BranchCorrenteNonEliminabile, daEliminare), false);
+
+        if (!_branch.TryGetValue(daEliminare, out var targetCommit))
+            return new EsitoComando(false, string.Format(Strings.Git_Msg_BranchNonTrovato, daEliminare), false);
+
+        if (!eliminaForzata)
+        {
+            bool unito = HeadCommit != null &&
+                         Raggiungibili("HEAD").Contains(targetCommit, StringComparer.Ordinal);
+            if (!unito)
+                return new EsitoComando(false, string.Format(Strings.Git_Msg_BranchNonUnito, daEliminare), false);
+        }
+
+        _branch.Remove(daEliminare);
+        return new EsitoComando(true, string.Format(Strings.Git_Msg_BranchEliminato, daEliminare, targetCommit), true);
+    }
+
+    private EsitoComando EseguiSwitch(ComandoGit cmd)
+    {
+        bool crea = false;
+        foreach (string opz in cmd.Opzioni)
+        {
+            if (string.Equals(opz, "-c", StringComparison.Ordinal))
+                crea = true;
+            else
+                return new EsitoComando(false, string.Format(Strings.Git_Msg_OpzioneSconosciuta, cmd.Verbo, opz), false);
+        }
+
+        return EseguiCambioBranch(cmd, crea);
+    }
+
+    private EsitoComando EseguiCheckout(ComandoGit cmd)
+    {
+        bool crea = false;
+        foreach (string opz in cmd.Opzioni)
+        {
+            if (string.Equals(opz, "-b", StringComparison.Ordinal))
+                crea = true;
+            else
+                return new EsitoComando(false, string.Format(Strings.Git_Msg_OpzioneSconosciuta, cmd.Verbo, opz), false);
+        }
+
+        return EseguiCambioBranch(cmd, crea);
+    }
+
+    private EsitoComando EseguiCambioBranch(ComandoGit cmd, bool crea)
+    {
+        if (Operazione != OperazioneGit.Nessuna)
+            return new EsitoComando(false, string.Format(Strings.Git_Msg_OperazioneInCorso, cmd.Verbo), false);
+
+        if (cmd.Argomenti.Count != 1)
+            return new EsitoComando(false, string.Format(Strings.Git_Msg_ArgomentiNonValidi, cmd.Verbo), false);
+
+        string target = cmd.Argomenti[0];
+
+        if (crea)
+        {
+            if (!NomeBranchValido(target))
+                return new EsitoComando(false, string.Format(Strings.Git_Msg_BranchNomeNonValido, target), false);
+
+            if (HeadCommit == null)
+            {
+                if (string.Equals(HeadBranch, target, StringComparison.Ordinal))
+                    return new EsitoComando(false, string.Format(Strings.Git_Msg_BranchGiaEsistente, target), false);
+
+                HeadBranch = target;
+                HeadStaccato = false;
+                return new EsitoComando(true, string.Format(Strings.Git_Msg_SwitchNuovoBranch, target), true);
+            }
+
+            if (_branch.ContainsKey(target))
+                return new EsitoComando(false, string.Format(Strings.Git_Msg_BranchGiaEsistente, target), false);
+
+            string commitHead = HeadCommit;
+            string da = HeadStaccato ? commitHead : (HeadBranch ?? "main");
+            _branch[target] = commitHead;
+            HeadBranch = target;
+            HeadStaccato = false;
+            _headStaccatoCommit = null;
+            RegistraReflog(commitHead, $"checkout: moving from {da} to {target}");
+
+            return new EsitoComando(true, string.Format(Strings.Git_Msg_SwitchNuovoBranch, target), true);
+        }
+
+        if (!HeadStaccato && string.Equals(HeadBranch, target, StringComparison.Ordinal))
+            return new EsitoComando(true, string.Format(Strings.Git_Msg_SwitchGiaSulBranch, target), false);
+
+        if (!_branch.TryGetValue(target, out var targetCommit))
+            return new EsitoComando(false, string.Format(Strings.Git_Msg_BranchNonTrovato, target), false);
+
+        if (!VerificaEPermutaAlberi(
+                HeadCommit,
+                targetCommit,
+                perMerge: false,
+                out var erroreSwitch,
+                out var nuovoIndice,
+                out var nuovoLavoro))
+        {
+            return new EsitoComando(false, erroreSwitch!, false);
+        }
+
+        string origine = HeadStaccato ? (HeadCommit ?? "HEAD") : (HeadBranch ?? "main");
+        ApplicaIndiceELavoro(nuovoIndice!, nuovoLavoro!);
+        HeadBranch = target;
+        HeadStaccato = false;
+        _headStaccatoCommit = null;
+        RegistraReflog(targetCommit, $"checkout: moving from {origine} to {target}");
+
+        return new EsitoComando(true, string.Format(Strings.Git_Msg_SwitchEseguito, target), true);
+    }
+
+    private EsitoComando EseguiMerge(ComandoGit cmd)
+    {
+        bool abort = false;
+        foreach (string opz in cmd.Opzioni)
+        {
+            if (string.Equals(opz, "--abort", StringComparison.Ordinal))
+                abort = true;
+            else
+                return new EsitoComando(false, string.Format(Strings.Git_Msg_OpzioneSconosciuta, cmd.Verbo, opz), false);
+        }
+
+        if (abort)
+        {
+            if (cmd.Argomenti.Count > 0)
+                return new EsitoComando(false, string.Format(Strings.Git_Msg_ArgomentiNonValidi, cmd.Verbo), false);
+
+            if (Operazione != OperazioneGit.Merge)
+                return new EsitoComando(false, Strings.Git_Msg_MergeNessunMergeDaAnnullare, false);
+
+            var headAlbero = HeadCommit != null && _commit.TryGetValue(HeadCommit, out var h)
+                ? h.File
+                : AlberoVuoto;
+
+            ApplicaIndiceELavoro(
+                _preMergeIndice ?? CopiaDizionario(headAlbero),
+                _preMergeLavoro ?? CopiaDizionario(headAlbero));
+
+            _fileInConflitto.Clear();
+            _fileConflittoMerge.Clear();
+            Operazione = OperazioneGit.Nessuna;
+            _mergeTargetBranch = null;
+            _mergeTargetCommit = null;
+            _preMergeIndice = null;
+            _preMergeLavoro = null;
+
+            return new EsitoComando(true, Strings.Git_Msg_MergeAnnullato, true);
+        }
+
+        if (Operazione != OperazioneGit.Nessuna)
+            return new EsitoComando(false, string.Format(Strings.Git_Msg_OperazioneInCorso, cmd.Verbo), false);
+
+        if (cmd.Argomenti.Count != 1)
+            return new EsitoComando(false, string.Format(Strings.Git_Msg_ArgomentiNonValidi, cmd.Verbo), false);
+
+        if (HeadCommit == null)
+            return new EsitoComando(false, Strings.Git_Msg_MergeNessunCommit, false);
+
+        string targetNome = cmd.Argomenti[0];
+        string? targetCommit = Risolvi(targetNome);
+        if (targetCommit == null)
+            return new EsitoComando(false, string.Format(Strings.Git_Msg_MergeRiferimentoNonValido, targetNome), false);
+
+        if (string.Equals(HeadCommit, targetCommit, StringComparison.Ordinal) ||
+            Raggiungibili(HeadCommit).Contains(targetCommit, StringComparer.Ordinal))
+        {
+            return new EsitoComando(true, Strings.Git_Msg_MergeGiaAggiornato, false);
+        }
+
+        if (Raggiungibili(targetCommit).Contains(HeadCommit, StringComparer.Ordinal))
+        {
+            if (!VerificaEPermutaAlberi(
+                    HeadCommit,
+                    targetCommit,
+                    perMerge: true,
+                    out var erroreFf,
+                    out var ffIndice,
+                    out var ffLavoro))
+            {
+                return new EsitoComando(false, erroreFf!, false);
+            }
+
+            string vecchioHead = HeadCommit;
+            ApplicaIndiceELavoro(ffIndice!, ffLavoro!);
+            AggiornaHead(targetCommit);
+            RegistraReflog(targetCommit, $"merge {targetNome}: Fast-forward");
+
+            return new EsitoComando(true, string.Format(Strings.Git_Msg_MergeFastForward, vecchioHead, targetCommit), true);
+        }
+
+        string? baseCommit = TrovaAntenatoComune(HeadCommit, targetCommit);
+        if (baseCommit == null)
+            return new EsitoComando(false, Strings.Git_Msg_MergeStorieNonCorrelate, false);
+
+        var baseFiles = _commit[baseCommit].File;
+        var oursFiles = _commit[HeadCommit].File;
+        var theirsFiles = _commit[targetCommit].File;
+
+        if (!VerificaModificheLocaliPerMerge(baseFiles, oursFiles, theirsFiles, out var erroreMerge))
+            return new EsitoComando(false, erroreMerge!, false);
+
+        var tuttiFile = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var k in baseFiles.Keys) tuttiFile.Add(k);
+        foreach (var k in oursFiles.Keys) tuttiFile.Add(k);
+        foreach (var k in theirsFiles.Keys) tuttiFile.Add(k);
+
+        var puliti = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+        var eliminati = new HashSet<string>(StringComparer.Ordinal);
+        var conflitti = new Dictionary<string, IReadOnlyList<BloccoFusione>>(StringComparer.Ordinal);
+
+        foreach (string f in tuttiFile)
+        {
+            bool inB = baseFiles.TryGetValue(f, out var bLinee);
+            bool inH = oursFiles.TryGetValue(f, out var hLinee);
+            bool inT = theirsFiles.TryGetValue(f, out var tLinee);
+
+            if (inH && inT && LineeUguali(hLinee!, tLinee!))
+            {
+                puliti[f] = CopiaLinee(hLinee!);
+                continue;
+            }
+
+            if (!inH && !inT)
+            {
+                eliminati.Add(f);
+                continue;
+            }
+
+            if (inB)
+            {
+                if (inH && LineeUguali(bLinee!, hLinee!))
+                {
+                    if (inT)
+                        puliti[f] = CopiaLinee(tLinee!);
+                    else
+                        eliminati.Add(f);
+                    continue;
+                }
+
+                if (inT && LineeUguali(bLinee!, tLinee!))
+                {
+                    if (inH)
+                        puliti[f] = CopiaLinee(hLinee!);
+                    else
+                        eliminati.Add(f);
+                    continue;
+                }
+
+                if (!inH && inT)
+                {
+                    conflitti[f] = Array.AsReadOnly(new[]
+                    {
+                        new BloccoFusione(null, Array.Empty<string>(), CopiaLinee(tLinee!))
+                    });
+                    continue;
+                }
+
+                if (inH && !inT)
+                {
+                    conflitti[f] = Array.AsReadOnly(new[]
+                    {
+                        new BloccoFusione(null, CopiaLinee(hLinee!), Array.Empty<string>())
+                    });
+                    continue;
+                }
+
+                var res = FusioneRighe.Fondi(bLinee!, hLinee!, tLinee!);
+                if (!res.Conflitto)
+                {
+                    puliti[f] = EstraiLineeComuni(res.Blocchi);
+                }
+                else
+                {
+                    conflitti[f] = res.Blocchi;
+                }
+            }
+            else
+            {
+                if (inH && !inT)
+                {
+                    puliti[f] = CopiaLinee(hLinee!);
+                }
+                else if (!inH && inT)
+                {
+                    puliti[f] = CopiaLinee(tLinee!);
+                }
+                else
+                {
+                    var res = FusioneRighe.Fondi(Array.Empty<string>(), hLinee!, tLinee!);
+                    conflitti[f] = res.Blocchi;
+                }
+            }
+        }
+
+        if (conflitti.Count == 0)
+        {
+            var nuovoIndice = new Dictionary<string, IReadOnlyList<string>>(_indice, StringComparer.Ordinal);
+            var nuovoLavoro = new Dictionary<string, IReadOnlyList<string>>(_lavoro, StringComparer.Ordinal);
+
+            foreach (var (f, righe) in puliti)
+            {
+                bool lavoroModificato = _indice.TryGetValue(f, out var idxR) != _lavoro.TryGetValue(f, out var lavR) ||
+                                        (idxR != null && lavR != null && !LineeUguali(idxR, lavR));
+
+                nuovoIndice[f] = CopiaLinee(righe);
+                if (!lavoroModificato)
+                    nuovoLavoro[f] = CopiaLinee(righe);
+            }
+
+            foreach (string f in eliminati)
+            {
+                nuovoIndice.Remove(f);
+                nuovoLavoro.Remove(f);
+            }
+
+            ApplicaIndiceELavoro(nuovoIndice, nuovoLavoro);
+
+            string etichetta = $"C{_prossimoNumeroCommit++}";
+            string messaggio = _branch.ContainsKey(targetNome)
+                ? $"Merge branch '{targetNome}'"
+                : $"Merge commit '{targetNome}'";
+            var commit = new CommitSim(
+                etichetta,
+                messaggio,
+                new[] { HeadCommit, targetCommit },
+                _indice,
+                Array.Empty<string>());
+
+            _commit[etichetta] = commit;
+            _ordineCommit[etichetta] = _prossimoOrdine++;
+            AggiornaHead(etichetta);
+            RegistraReflog(etichetta, $"merge {targetNome}: Merge made by the 'ort' strategy.");
+
+            return new EsitoComando(true, string.Format(Strings.Git_Msg_MergeRiuscito, etichetta), true);
+        }
+
+        _preMergeIndice = CopiaDizionario(_indice);
+        _preMergeLavoro = CopiaDizionario(_lavoro);
+        Operazione = OperazioneGit.Merge;
+        _mergeTargetBranch = _branch.ContainsKey(targetNome) ? targetNome : null;
+        _mergeTargetCommit = targetCommit;
+
+        foreach (var (f, righe) in puliti)
+        {
+            bool lavoroModificato = _indice.TryGetValue(f, out var idxR) != _lavoro.TryGetValue(f, out var lavR) ||
+                                    (idxR != null && lavR != null && !LineeUguali(idxR, lavR));
+
+            _indice[f] = CopiaLinee(righe);
+            if (!lavoroModificato)
+                _lavoro[f] = CopiaLinee(righe);
+        }
+
+        foreach (string f in eliminati)
+        {
+            _indice.Remove(f);
+            _lavoro.Remove(f);
+        }
+
+        _fileInConflitto.Clear();
+        _fileConflittoMerge.Clear();
+        string etichettaNostro = EtichettaLatoNostro;
+        string etichettaLoro = EtichettaLatoLoro;
+
+        foreach (var (f, blocchi) in conflitti)
+        {
+            _fileInConflitto[f] = blocchi;
+            _fileConflittoMerge.Add(f);
+            _lavoro[f] = FormattaConflittoInLavoro(blocchi, etichettaNostro, etichettaLoro);
+        }
+
+        return new EsitoComando(true, string.Format(Strings.Git_Msg_MergeConflitto, conflitti.Count), true);
+    }
+
     private string FormattaDecorazione(string etichetta)
     {
         var voci = new List<string>();
@@ -845,6 +1412,306 @@ public sealed class RepoSimulato
 
         normalizzato = string.Join('/', segmenti);
         return true;
+    }
+
+    private static bool NomeBranchValido(string nome)
+    {
+        if (string.IsNullOrWhiteSpace(nome) || !string.Equals(nome, nome.Trim(), StringComparison.Ordinal))
+            return false;
+
+        if (string.Equals(nome, "HEAD", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        if (nome.StartsWith('-') ||
+            nome.StartsWith('/') ||
+            nome.EndsWith('/') ||
+            nome.StartsWith('.') ||
+            nome.EndsWith('.') ||
+            nome.EndsWith(".lock", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        if (nome.Contains("..", StringComparison.Ordinal) ||
+            nome.Contains("//", StringComparison.Ordinal) ||
+            nome.Contains("@{", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        foreach (char c in nome)
+        {
+            if (char.IsWhiteSpace(c) || char.IsControl(c) ||
+                c is '~' or '^' or ':' or '?' or '*' or '[' or '\\')
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private void AggiornaHead(string etichetta)
+    {
+        if (!HeadStaccato && HeadBranch != null)
+            _branch[HeadBranch] = etichetta;
+        else
+            _headStaccatoCommit = etichetta;
+    }
+
+    private void ApplicaIndiceELavoro(
+        Dictionary<string, IReadOnlyList<string>> nuovoIndice,
+        Dictionary<string, IReadOnlyList<string>> nuovoLavoro)
+    {
+        _indice.Clear();
+        foreach (var (k, v) in nuovoIndice)
+            _indice[k] = CopiaLinee(v);
+
+        _lavoro.Clear();
+        foreach (var (k, v) in nuovoLavoro)
+            _lavoro[k] = CopiaLinee(v);
+    }
+
+    private bool VerificaEPermutaAlberi(
+        string? daCommit,
+        string aCommit,
+        bool perMerge,
+        out string? errore,
+        out Dictionary<string, IReadOnlyList<string>>? nuovoIndice,
+        out Dictionary<string, IReadOnlyList<string>>? nuovoLavoro)
+    {
+        errore = null;
+        var headFiles = daCommit != null && _commit.TryGetValue(daCommit, out var h)
+            ? h.File
+            : AlberoVuoto;
+        var targetFiles = _commit[aCommit].File;
+
+        nuovoIndice = new Dictionary<string, IReadOnlyList<string>>(_indice, StringComparer.Ordinal);
+        nuovoLavoro = new Dictionary<string, IReadOnlyList<string>>(_lavoro, StringComparer.Ordinal);
+
+        var tuttiFile = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var k in headFiles.Keys) tuttiFile.Add(k);
+        foreach (var k in _indice.Keys) tuttiFile.Add(k);
+        foreach (var k in _lavoro.Keys) tuttiFile.Add(k);
+        foreach (var k in targetFiles.Keys) tuttiFile.Add(k);
+
+        foreach (string f in tuttiFile)
+        {
+            bool inH = headFiles.TryGetValue(f, out var hLinee);
+            bool inI = _indice.TryGetValue(f, out var iLinee);
+            bool inL = _lavoro.TryGetValue(f, out var lLinee);
+            bool inT = targetFiles.TryGetValue(f, out var tLinee);
+
+            if (!inH && !inI && inL)
+            {
+                if (inT)
+                {
+                    errore = string.Format(
+                        perMerge ? Strings.Git_Msg_MergeNonTracciati : Strings.Git_Msg_NonTracciatiSovrascrittiSwitch,
+                        f);
+                    return false;
+                }
+                continue;
+            }
+
+            bool htUguali = inH == inT && (!inH || LineeUguali(hLinee!, tLinee!));
+            if (htUguali)
+                continue;
+
+            bool hiUguali = inH == inI && (!inH || LineeUguali(hLinee!, iLinee!));
+            bool ilUguali = inI == inL && (!inI || LineeUguali(iLinee!, lLinee!));
+            bool itUguali = inI == inT && (!inI || LineeUguali(iLinee!, tLinee!));
+
+            if (hiUguali && ilUguali)
+            {
+                if (inT)
+                {
+                    nuovoIndice[f] = CopiaLinee(tLinee!);
+                    nuovoLavoro[f] = CopiaLinee(tLinee!);
+                }
+                else
+                {
+                    nuovoIndice.Remove(f);
+                    nuovoLavoro.Remove(f);
+                }
+                continue;
+            }
+
+            if (itUguali && ilUguali)
+                continue;
+
+            errore = string.Format(
+                perMerge ? Strings.Git_Msg_MergeModificheLocali : Strings.Git_Msg_ModificheSovrascritteSwitch,
+                f);
+            return false;
+        }
+
+        return true;
+    }
+
+    private bool VerificaModificheLocaliPerMerge(
+        IReadOnlyDictionary<string, IReadOnlyList<string>> baseFiles,
+        IReadOnlyDictionary<string, IReadOnlyList<string>> oursFiles,
+        IReadOnlyDictionary<string, IReadOnlyList<string>> theirsFiles,
+        out string? errore)
+    {
+        errore = null;
+        var tuttiFile = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var k in baseFiles.Keys) tuttiFile.Add(k);
+        foreach (var k in oursFiles.Keys) tuttiFile.Add(k);
+        foreach (var k in theirsFiles.Keys) tuttiFile.Add(k);
+        foreach (var k in _indice.Keys) tuttiFile.Add(k);
+        foreach (var k in _lavoro.Keys) tuttiFile.Add(k);
+
+        foreach (string f in tuttiFile)
+        {
+            bool inB = baseFiles.TryGetValue(f, out var bLinee);
+            bool inH = oursFiles.TryGetValue(f, out var hLinee);
+            bool inT = theirsFiles.TryGetValue(f, out var tLinee);
+            bool inI = _indice.TryGetValue(f, out var iLinee);
+            bool inL = _lavoro.TryGetValue(f, out var lLinee);
+
+            if (!inH && !inI && inL)
+            {
+                if (inT)
+                {
+                    errore = string.Format(Strings.Git_Msg_MergeNonTracciati, f);
+                    return false;
+                }
+                continue;
+            }
+
+            bool hiUguali = inH == inI && (!inH || LineeUguali(hLinee!, iLinee!));
+            if (!hiUguali)
+            {
+                errore = string.Format(Strings.Git_Msg_MergeModificheLocali, f);
+                return false;
+            }
+
+            bool ilUguali = inI == inL && (!inI || LineeUguali(iLinee!, lLinee!));
+            if (!ilUguali)
+            {
+                bool btUguali = inB == inT && (!inB || LineeUguali(bLinee!, tLinee!));
+                if (!btUguali)
+                {
+                    errore = string.Format(Strings.Git_Msg_MergeModificheLocali, f);
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private string? TrovaAntenatoComune(string commitA, string commitB)
+    {
+        var antenatiA = new HashSet<string>(Raggiungibili(commitA), StringComparer.Ordinal);
+        var comuni = new HashSet<string>(
+            Raggiungibili(commitB).Where(antenatiA.Contains),
+            StringComparer.Ordinal);
+
+        if (comuni.Count == 0)
+            return null;
+
+        var antenatiDiAltriComuni = new HashSet<string>(StringComparer.Ordinal);
+        foreach (string c in comuni)
+        {
+            if (!_commit.TryGetValue(c, out var commit))
+                continue;
+
+            foreach (string g in commit.Genitori)
+            {
+                foreach (string ant in Raggiungibili(g))
+                    antenatiDiAltriComuni.Add(ant);
+            }
+        }
+
+        string? migliore = null;
+        int ordineMigliore = -1;
+        foreach (string c in comuni)
+        {
+            if (antenatiDiAltriComuni.Contains(c))
+                continue;
+
+            int ordine = _ordineCommit.GetValueOrDefault(c, 0);
+            if (ordine > ordineMigliore)
+            {
+                ordineMigliore = ordine;
+                migliore = c;
+            }
+        }
+
+        return migliore;
+    }
+
+    private IEnumerable<string> CalcolaModificheCommitMerge(
+        string etichettaMerge,
+        string commitNostro,
+        string commitLoro)
+    {
+        var fileNostro = _commit[commitNostro].File;
+        var fileLoro = _commit[commitLoro].File;
+
+        foreach (string f in _fileConflittoMerge)
+        {
+            bool inIdx = _indice.TryGetValue(f, out var idxLinee);
+            bool inH = fileNostro.TryGetValue(f, out var hLinee);
+            bool inT = fileLoro.TryGetValue(f, out var tLinee);
+
+            bool ugualeANostro = inIdx == inH && (!inIdx || LineeUguali(idxLinee!, hLinee!));
+            bool ugualeALoro = inIdx == inT && (!inIdx || LineeUguali(idxLinee!, tLinee!));
+
+            if (!ugualeANostro && !ugualeALoro)
+                return new[] { etichettaMerge };
+        }
+
+        return Array.Empty<string>();
+    }
+
+    private static IReadOnlyList<string> EstraiLineeComuni(IReadOnlyList<BloccoFusione> blocchi)
+    {
+        var righe = new List<string>();
+        foreach (var b in blocchi)
+        {
+            if (b.Comune != null)
+                righe.AddRange(b.Comune);
+        }
+        return Array.AsReadOnly(righe.ToArray());
+    }
+
+    private static IReadOnlyList<string> FormattaConflittoInLavoro(
+        IReadOnlyList<BloccoFusione> blocchi,
+        string etichettaNostro,
+        string etichettaLoro)
+    {
+        var righe = new List<string>();
+        foreach (var b in blocchi)
+        {
+            if (!b.EConflitto)
+            {
+                righe.AddRange(b.Comune!);
+            }
+            else
+            {
+                righe.Add($"<<<<<<< {etichettaNostro}");
+                if (b.Nostro != null)
+                    righe.AddRange(b.Nostro);
+                righe.Add("=======");
+                if (b.Loro != null)
+                    righe.AddRange(b.Loro);
+                righe.Add($">>>>>>> {etichettaLoro}");
+            }
+        }
+        return Array.AsReadOnly(righe.ToArray());
+    }
+
+    private static Dictionary<string, IReadOnlyList<string>> CopiaDizionario(
+        IReadOnlyDictionary<string, IReadOnlyList<string>> sorgente)
+    {
+        var copia = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+        foreach (var (k, v) in sorgente)
+            copia[k] = CopiaLinee(v);
+        return copia;
     }
 
     private static IReadOnlyList<string> CopiaLinee(IReadOnlyList<string> righe) =>

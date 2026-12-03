@@ -531,4 +531,38 @@
   <data name="Git_Msg_LogNessunCommit" xml:space="preserve"><value>Il branch '{0}' non ha ancora alcun commit.</value></data>
   <data name="Git_Msg_LogVuoto" xml:space="preserve"><value>Nessun commit presente nel repository.</value></data>
   <data name="Git_Msg_DiffNessunaDifferenza" xml:space="preserve"><value>Nessuna differenza.</value></data>
+  <data name="Git_Msg_BranchNessunCommit" xml:space="preserve"><value>Nessun branch creato (esegui prima un commit).</value></data>
+  <data name="Git_Msg_BranchNomeNonValido" xml:space="preserve"><value>Nome di branch non valido: '{0}'.</value></data>
+  <data name="Git_Msg_BranchGiaEsistente" xml:space="preserve"><value>Esiste già un branch chiamato '{0}'.</value></data>
+  <data name="Git_Msg_BranchCreato" xml:space="preserve"><value>Creato il branch '{0}' su {1}.</value></data>
+  <data name="Git_Msg_BranchNonTrovato" xml:space="preserve"><value>Branch '{0}' non trovato.</value></data>
+  <data name="Git_Msg_BranchCorrenteNonEliminabile" xml:space="preserve"><value>Impossibile eliminare il branch '{0}' perché è attualmente attivo.</value></data>
+  <data name="Git_Msg_BranchNonUnito" xml:space="preserve"><value>Il branch '{0}' non è unito nel branch corrente. Usa 'git branch -D {0}' per forzare l'eliminazione.</value></data>
+  <data name="Git_Msg_BranchEliminato" xml:space="preserve"><value>Eliminato il branch '{0}' (era su {1}).</value></data>
+  <data name="Git_Msg_SwitchGiaSulBranch" xml:space="preserve"><value>Sei già sul branch '{0}'.</value></data>
+  <data name="Git_Msg_SwitchEseguito" xml:space="preserve"><value>Passato al branch '{0}'.</value></data>
+  <data name="Git_Msg_SwitchNuovoBranch" xml:space="preserve"><value>Creato e attivato il nuovo branch '{0}'.</value></data>
+  <data name="Git_Msg_ModificheSovrascritteSwitch" xml:space="preserve"><value>Impossibile cambiare branch: le modifiche locali a '{0}' verrebbero sovrascritte.</value></data>
+  <data name="Git_Msg_NonTracciatiSovrascrittiSwitch" xml:space="preserve"><value>Impossibile cambiare branch: il file non tracciato '{0}' verrebbe sovrascritto.</value></data>
+  <data name="Git_Msg_OperazioneInCorso" xml:space="preserve"><value>Operazione in corso: completala o annullala prima di eseguire '{0}'.</value></data>
+  <data name="Git_Msg_MergeNessunCommit" xml:space="preserve"><value>Impossibile fare merge prima del primo commit.</value></data>
+  <data name="Git_Msg_MergeRiferimentoNonValido" xml:space="preserve"><value>'{0}' non è un branch o commit valido per il merge.</value></data>
+  <data name="Git_Msg_MergeGiaAggiornato" xml:space="preserve"><value>Già aggiornato.</value></data>
+  <data name="Git_Msg_MergeFastForward" xml:space="preserve"><value>Aggiornamento {0}..{1} (Fast-forward).</value></data>
+  <data name="Git_Msg_MergeRiuscito" xml:space="preserve"><value>Merge completato ({0}) con la strategia 'ort'.</value></data>
+  <data name="Git_Msg_MergeConflitto" xml:space="preserve"><value>CONFLITTO su {0} file: risolvi i conflitti, poi esegui 'git add' e 'git commit'.</value></data>
+  <data name="Git_Msg_MergeNessunMergeDaAnnullare" xml:space="preserve"><value>Nessun merge in corso da annullare.</value></data>
+  <data name="Git_Msg_MergeAnnullato" xml:space="preserve"><value>Merge annullato; stato ripristinato.</value></data>
+  <data name="Git_Msg_MergeModificheLocali" xml:space="preserve"><value>Merge rifiutato: le modifiche locali a '{0}' verrebbero sovrascritte.</value></data>
+  <data name="Git_Msg_MergeNonTracciati" xml:space="preserve"><value>Merge rifiutato: il file non tracciato '{0}' verrebbe sovrascritto.</value></data>
+  <data name="Git_Msg_MergeStorieNonCorrelate" xml:space="preserve"><value>Merge rifiutato: storie non correlate senza antenato comune.</value></data>
+  <data name="Git_Msg_CommitFileInConflitto" xml:space="preserve"><value>Impossibile fare commit: ci sono ancora file in conflitto (risolvili ed esegui 'git add').</value></data>
+  <data name="Git_Msg_CommitDuranteRebase" xml:space="preserve"><value>Durante un rebase non si usa 'git commit': usa 'git rebase --continue'.</value></data>
+  <data name="Git_Conflitto_LatoNostro_MergeBranch" xml:space="preserve"><value>la tua ({0}, HEAD)</value></data>
+  <data name="Git_Conflitto_LatoNostro_MergeStaccato" xml:space="preserve"><value>la tua (HEAD)</value></data>
+  <data name="Git_Conflitto_LatoLoro_Merge" xml:space="preserve"><value>quella di {0}</value></data>
+  <data name="Git_Conflitto_LatoNostro_Rebase" xml:space="preserve"><value>base: {0} (HEAD)</value></data>
+  <data name="Git_Conflitto_LatoLoro_Rebase" xml:space="preserve"><value>commit riapplicato: {0}</value></data>
+  <data name="Git_Conflitto_LatoNostro_CherryPick" xml:space="preserve"><value>la tua (HEAD)</value></data>
+  <data name="Git_Conflitto_LatoLoro_CherryPick" xml:space="preserve"><value>commit scelto: {0}</value></data>
 </root>

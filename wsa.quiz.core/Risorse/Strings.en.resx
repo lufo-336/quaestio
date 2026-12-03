@@ -531,4 +531,38 @@
   <data name="Git_Msg_LogNessunCommit" xml:space="preserve"><value>Your current branch '{0}' does not have any commits yet.</value></data>
   <data name="Git_Msg_LogVuoto" xml:space="preserve"><value>No commits in repository yet.</value></data>
   <data name="Git_Msg_DiffNessunaDifferenza" xml:space="preserve"><value>No differences.</value></data>
+  <data name="Git_Msg_BranchNessunCommit" xml:space="preserve"><value>No branches yet (make an initial commit first).</value></data>
+  <data name="Git_Msg_BranchNomeNonValido" xml:space="preserve"><value>Invalid branch name: '{0}'.</value></data>
+  <data name="Git_Msg_BranchGiaEsistente" xml:space="preserve"><value>A branch named '{0}' already exists.</value></data>
+  <data name="Git_Msg_BranchCreato" xml:space="preserve"><value>Created branch '{0}' at {1}.</value></data>
+  <data name="Git_Msg_BranchNonTrovato" xml:space="preserve"><value>Branch '{0}' not found.</value></data>
+  <data name="Git_Msg_BranchCorrenteNonEliminabile" xml:space="preserve"><value>Cannot delete branch '{0}' checked out at HEAD.</value></data>
+  <data name="Git_Msg_BranchNonUnito" xml:space="preserve"><value>The branch '{0}' is not fully merged. Run 'git branch -D {0}' to force deletion.</value></data>
+  <data name="Git_Msg_BranchEliminato" xml:space="preserve"><value>Deleted branch '{0}' (was {1}).</value></data>
+  <data name="Git_Msg_SwitchGiaSulBranch" xml:space="preserve"><value>Already on '{0}'.</value></data>
+  <data name="Git_Msg_SwitchEseguito" xml:space="preserve"><value>Switched to branch '{0}'.</value></data>
+  <data name="Git_Msg_SwitchNuovoBranch" xml:space="preserve"><value>Switched to a new branch '{0}'.</value></data>
+  <data name="Git_Msg_ModificheSovrascritteSwitch" xml:space="preserve"><value>Your local changes to '{0}' would be overwritten by checkout.</value></data>
+  <data name="Git_Msg_NonTracciatiSovrascrittiSwitch" xml:space="preserve"><value>The following untracked working tree file would be overwritten by checkout: '{0}'.</value></data>
+  <data name="Git_Msg_OperazioneInCorso" xml:space="preserve"><value>An operation is in progress: complete or abort it before running '{0}'.</value></data>
+  <data name="Git_Msg_MergeNessunCommit" xml:space="preserve"><value>Cannot merge before the initial commit.</value></data>
+  <data name="Git_Msg_MergeRiferimentoNonValido" xml:space="preserve"><value>'{0}' is not something we can merge.</value></data>
+  <data name="Git_Msg_MergeGiaAggiornato" xml:space="preserve"><value>Already up to date.</value></data>
+  <data name="Git_Msg_MergeFastForward" xml:space="preserve"><value>Updating {0}..{1} (Fast-forward).</value></data>
+  <data name="Git_Msg_MergeRiuscito" xml:space="preserve"><value>Merge made by the 'ort' strategy ({0}).</value></data>
+  <data name="Git_Msg_MergeConflitto" xml:space="preserve"><value>CONFLICT in {0} file(s): resolve conflicts, then run 'git add' and 'git commit'.</value></data>
+  <data name="Git_Msg_MergeNessunMergeDaAnnullare" xml:space="preserve"><value>There is no merge to abort.</value></data>
+  <data name="Git_Msg_MergeAnnullato" xml:space="preserve"><value>Merge aborted; state restored.</value></data>
+  <data name="Git_Msg_MergeModificheLocali" xml:space="preserve"><value>Merge aborted: local changes to '{0}' would be overwritten by merge.</value></data>
+  <data name="Git_Msg_MergeNonTracciati" xml:space="preserve"><value>Merge aborted: untracked file '{0}' would be overwritten by merge.</value></data>
+  <data name="Git_Msg_MergeStorieNonCorrelate" xml:space="preserve"><value>Refusing to merge unrelated histories.</value></data>
+  <data name="Git_Msg_CommitFileInConflitto" xml:space="preserve"><value>Committing is not possible because you have unmerged files (resolve them and run 'git add').</value></data>
+  <data name="Git_Msg_CommitDuranteRebase" xml:space="preserve"><value>Do not use 'git commit' during a rebase: run 'git rebase --continue'.</value></data>
+  <data name="Git_Conflitto_LatoNostro_MergeBranch" xml:space="preserve"><value>yours ({0}, HEAD)</value></data>
+  <data name="Git_Conflitto_LatoNostro_MergeStaccato" xml:space="preserve"><value>yours (HEAD)</value></data>
+  <data name="Git_Conflitto_LatoLoro_Merge" xml:space="preserve"><value>theirs ({0})</value></data>
+  <data name="Git_Conflitto_LatoNostro_Rebase" xml:space="preserve"><value>base: {0} (HEAD)</value></data>
+  <data name="Git_Conflitto_LatoLoro_Rebase" xml:space="preserve"><value>reapplied commit: {0}</value></data>
+  <data name="Git_Conflitto_LatoNostro_CherryPick" xml:space="preserve"><value>yours (HEAD)</value></data>
+  <data name="Git_Conflitto_LatoLoro_CherryPick" xml:space="preserve"><value>picked commit: {0}</value></data>
 </root>

@@ -57,6 +57,7 @@
 - [ ] **Step 5:** Commit `feat(git): modello del repository simulato e comandi base`.
 
 ### Task 2: Branch, merge riga per riga, conflitti (stage 2)
+- [x] Fatto 2026-12-03 (agy): file `wsa.quiz.core/Services/Git/FusioneRighe.cs`, `wsa.quiz.core/Models/Laboratorio/Git/RepoSimulato.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `wsa.quiz.core/Risorse/Strings.en.resx`, `wsa.quiz.core.tests/Git/FusioneRigheTests.cs`, `wsa.quiz.core.tests/Git/SimulatoreStage2Tests.cs`, `wsa.quiz.core.tests/Git/SimulatoreStage1Tests.cs` — verifica: non eseguita (sessione headless senza shell: build e test demandati al processo chiamante); file riletti.
 
 **Files:**
 - Create: `wsa.quiz.core/Services/Git/FusioneRighe.cs` (diff3 a blocchi)

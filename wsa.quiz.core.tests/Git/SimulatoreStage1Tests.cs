@@ -118,12 +118,16 @@ public class SimulatoreStage1Tests
         repo.Esegui("git add a.txt");
         repo.Esegui("git commit -m \"Base\"");
 
-        // Simula un altro branch (feature -> C2) che diverge da C1 senza usare i comandi dello stage 2
-        var c2 = repo.AggiungiCommitSuBranchPerTest("feature", "Lavoro su feature", null, "C1");
+        Assert.True(repo.Esegui("git switch -c feature").Ok);
+        repo.Esegui("crea b.txt");
+        repo.Esegui("git add b.txt");
+        Assert.True(repo.Esegui("git commit -m \"Lavoro su feature\"").Ok);
+        var c2 = repo.HeadCommit!;
 
+        Assert.True(repo.Esegui("git switch main").Ok);
         repo.Esegui("modifica a.txt");
         repo.Esegui("git add a.txt");
-        repo.Esegui("git commit -m \"Avanzamento main\""); // C3
+        Assert.True(repo.Esegui("git commit -m \"Avanzamento main\"").Ok); // C3
 
         var log = repo.Esegui("git log --oneline");
         Assert.True(log.Ok);
