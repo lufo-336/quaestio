@@ -1,0 +1,55 @@
+{
+  "id": "casella-doppia",
+  "titolo": "Due componenti nella stessa casella",
+  "livello": "base",
+  "scenario": "Scenario di prova per verificare l'unicità delle coordinate sulla griglia.",
+  "operazione": "Un client salva un dato",
+  "varianti": [
+    {
+      "id": "v1",
+      "componenti": [
+        { "id": "client", "nome": "Browser", "dettaglio": "web", "ruolo": "client", "riga": 0, "colonna": 0, "istanze": 1, "conStato": false, "esposto": false },
+        { "id": "lb", "nome": "Load balancer", "dettaglio": "NGINX", "ruolo": "ingresso", "riga": 0, "colonna": 1, "istanze": 2, "conStato": false, "esposto": true },
+        { "id": "api", "nome": "API", "dettaglio": "REST", "ruolo": "servizio", "riga": 0, "colonna": 1, "istanze": 2, "conStato": false, "esposto": false },
+        { "id": "db", "nome": "Database", "dettaglio": "PostgreSQL", "ruolo": "archivio", "riga": 2, "colonna": 1, "istanze": 1, "conStato": true, "esposto": false }
+      ],
+      "collegamenti": [
+        { "id": "c-lb", "da": "client", "a": "lb", "etichetta": "HTTPS", "operazione": "richiesta", "sincrono": true },
+        { "id": "lb-api", "da": "lb", "a": "api", "etichetta": "inoltro", "operazione": "richiesta", "sincrono": true },
+        { "id": "api-db", "da": "api", "a": "db", "etichetta": "salva", "operazione": "scrittura", "sincrono": true }
+      ],
+      "percorso": ["client", "lb", "api", "db"],
+      "spiegazionePercorso": "La richiesta entra dal load balancer e salva sul database.",
+      "difetti": [
+        { "elementi": ["db"], "tipo": "PuntoSingoloGuasto", "indizio": "Guarda il DB.", "spiegazione": "DB su un solo nodo." }
+      ],
+      "eventi": [
+        { "testo": "Il DB si riavvia.", "esito": "Scritture bloccate.", "espone": true },
+        { "testo": "Una istanza API si ferma.", "esito": "L'altra istanza continua.", "espone": false },
+        { "testo": "Un nodo LB si riavvia.", "esito": "Il secondo nodo risponde.", "espone": false }
+      ]
+    },
+    {
+      "id": "v2",
+      "componenti": [
+        { "id": "client", "nome": "Browser", "dettaglio": "web", "ruolo": "client", "riga": 0, "colonna": 0, "istanze": 1, "conStato": false, "esposto": false },
+        { "id": "api", "nome": "API", "dettaglio": "REST", "ruolo": "servizio", "riga": 1, "colonna": 1, "istanze": 2, "conStato": false, "esposto": true },
+        { "id": "db", "nome": "Database", "dettaglio": "PostgreSQL", "ruolo": "archivio", "riga": 2, "colonna": 1, "istanze": 1, "conStato": true, "esposto": false }
+      ],
+      "collegamenti": [
+        { "id": "c-api", "da": "client", "a": "api", "etichetta": "HTTPS", "operazione": "richiesta", "sincrono": true },
+        { "id": "api-db", "da": "api", "a": "db", "etichetta": "salva", "operazione": "scrittura", "sincrono": true }
+      ],
+      "percorso": ["client", "api", "db"],
+      "spiegazionePercorso": "La richiesta raggiunge l'API e salva sul database.",
+      "difetti": [
+        { "elementi": ["db"], "tipo": "PuntoSingoloGuasto", "indizio": "Guarda il DB.", "spiegazione": "DB su un solo nodo." }
+      ],
+      "eventi": [
+        { "testo": "Il DB si riavvia.", "esito": "Scritture bloccate.", "espone": true },
+        { "testo": "Una istanza API si ferma.", "esito": "L'altra continua.", "espone": false },
+        { "testo": "Picco moderato.", "esito": "Nessun errore.", "espone": false }
+      ]
+    }
+  ]
+}

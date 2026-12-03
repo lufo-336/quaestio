@@ -1,0 +1,59 @@
+{
+  "id": "difetti-sovrapposti",
+  "titolo": "Difetti con insiemi non disgiunti",
+  "livello": "alta",
+  "scenario": "Scenario di prova per verificare che gli insiemi di elementi dei difetti siano disgiunti.",
+  "operazione": "Un utente salva un record",
+  "varianti": [
+    {
+      "id": "v1",
+      "componenti": [
+        { "id": "client", "nome": "Browser", "dettaglio": "web", "ruolo": "client", "riga": 0, "colonna": 0, "istanze": 1, "conStato": false, "esposto": false },
+        { "id": "gw", "nome": "Gateway", "dettaglio": "ingress", "ruolo": "ingresso", "riga": 0, "colonna": 1, "istanze": 2, "conStato": false, "esposto": true },
+        { "id": "api", "nome": "API", "dettaglio": "REST", "ruolo": "servizio", "riga": 1, "colonna": 1, "istanze": 2, "conStato": false, "esposto": false },
+        { "id": "db", "nome": "Database", "dettaglio": "PostgreSQL", "ruolo": "archivio", "riga": 2, "colonna": 1, "istanze": 1, "conStato": true, "esposto": true }
+      ],
+      "collegamenti": [
+        { "id": "c-gw", "da": "client", "a": "gw", "etichetta": "HTTPS", "operazione": "richiesta", "sincrono": true },
+        { "id": "gw-api", "da": "gw", "a": "api", "etichetta": "inoltro", "operazione": "richiesta", "sincrono": true },
+        { "id": "api-db", "da": "api", "a": "db", "etichetta": "salva", "operazione": "scrittura", "sincrono": true }
+      ],
+      "percorso": ["client", "gw", "api", "db"],
+      "spiegazionePercorso": "Il client passa dal gateway all'API fino al database.",
+      "difetti": [
+        { "elementi": ["db"], "tipo": "PuntoSingoloGuasto", "indizio": "Guarda le istanze.", "spiegazione": "DB su singola istanza." },
+        { "elementi": ["db"], "tipo": "InternoEsposto", "indizio": "Guarda l'esposizione.", "spiegazione": "DB esposto su internet." }
+      ],
+      "eventi": [
+        { "testo": "Il DB cade.", "esito": "Servizio fermo.", "espone": true },
+        { "testo": "Una istanza API cade.", "esito": "L'altra istanza serve il traffico.", "espone": false },
+        { "testo": "Una istanza gateway cade.", "esito": "L'altra assorbe il traffico.", "espone": false }
+      ]
+    },
+    {
+      "id": "v2",
+      "componenti": [
+        { "id": "client", "nome": "Browser", "dettaglio": "web", "ruolo": "client", "riga": 0, "colonna": 0, "istanze": 1, "conStato": false, "esposto": false },
+        { "id": "gw", "nome": "Gateway", "dettaglio": "ingress", "ruolo": "ingresso", "riga": 0, "colonna": 1, "istanze": 2, "conStato": false, "esposto": true },
+        { "id": "api", "nome": "API", "dettaglio": "sessioni locali", "ruolo": "servizio", "riga": 1, "colonna": 1, "istanze": 2, "conStato": true, "esposto": false },
+        { "id": "db", "nome": "Database", "dettaglio": "PostgreSQL", "ruolo": "archivio", "riga": 2, "colonna": 1, "istanze": 1, "conStato": true, "esposto": false }
+      ],
+      "collegamenti": [
+        { "id": "c-gw", "da": "client", "a": "gw", "etichetta": "HTTPS", "operazione": "richiesta", "sincrono": true },
+        { "id": "gw-api", "da": "gw", "a": "api", "etichetta": "inoltro", "operazione": "richiesta", "sincrono": true },
+        { "id": "api-db", "da": "api", "a": "db", "etichetta": "salva", "operazione": "scrittura", "sincrono": true }
+      ],
+      "percorso": ["client", "gw", "api", "db"],
+      "spiegazionePercorso": "Il client passa dal gateway all'API fino al database.",
+      "difetti": [
+        { "elementi": ["db"], "tipo": "PuntoSingoloGuasto", "indizio": "Guarda le istanze.", "spiegazione": "DB su singola istanza." },
+        { "elementi": ["api"], "tipo": "StatoSulNodo", "indizio": "Guarda le sessioni.", "spiegazione": "Sessioni locali sull'API." }
+      ],
+      "eventi": [
+        { "testo": "Il DB cade.", "esito": "Servizio fermo.", "espone": true },
+        { "testo": "Un nodo gateway cade.", "esito": "L'altro gestisce il traffico.", "espone": false },
+        { "testo": "Carico normale.", "esito": "Tutto regolare.", "espone": false }
+      ]
+    }
+  ]
+}

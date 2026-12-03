@@ -22,4 +22,10 @@
     <ProjectReference Include="..\wsa.quiz.core\Wsa.Quiz.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Dati\SchedeArch\**\*.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>

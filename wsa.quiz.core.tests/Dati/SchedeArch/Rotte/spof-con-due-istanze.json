@@ -1,0 +1,55 @@
+{
+  "id": "spof-con-due-istanze",
+  "titolo": "SPOF dichiarato su componente ridondato",
+  "livello": "base",
+  "scenario": "Scenario di prova per verificare la plausibilità di PuntoSingoloGuasto.",
+  "operazione": "Un client salva un dato",
+  "varianti": [
+    {
+      "id": "v1",
+      "componenti": [
+        { "id": "client", "nome": "Browser", "dettaglio": "web", "ruolo": "client", "riga": 0, "colonna": 0, "istanze": 1, "conStato": false, "esposto": false },
+        { "id": "gw", "nome": "Gateway", "dettaglio": "NGINX", "ruolo": "ingresso", "riga": 0, "colonna": 1, "istanze": 2, "conStato": false, "esposto": true },
+        { "id": "api", "nome": "API", "dettaglio": "REST", "ruolo": "servizio", "riga": 1, "colonna": 1, "istanze": 2, "conStato": false, "esposto": false },
+        { "id": "db", "nome": "Database", "dettaglio": "primario + replica", "ruolo": "archivio", "riga": 2, "colonna": 1, "istanze": 2, "conStato": true, "esposto": false }
+      ],
+      "collegamenti": [
+        { "id": "c-gw", "da": "client", "a": "gw", "etichetta": "HTTPS", "operazione": "richiesta", "sincrono": true },
+        { "id": "gw-api", "da": "gw", "a": "api", "etichetta": "inoltro", "operazione": "richiesta", "sincrono": true },
+        { "id": "api-db", "da": "api", "a": "db", "etichetta": "salva", "operazione": "scrittura", "sincrono": true }
+      ],
+      "percorso": ["client", "gw", "api", "db"],
+      "spiegazionePercorso": "La richiesta passa dal gateway all'API fino al database.",
+      "difetti": [
+        { "elementi": ["db"], "tipo": "PuntoSingoloGuasto", "indizio": "Guarda le istanze.", "spiegazione": "Erroneamente segnato come SPOF." }
+      ],
+      "eventi": [
+        { "testo": "Il DB cade.", "esito": "La replica subentra.", "espone": true },
+        { "testo": "Una istanza API cade.", "esito": "L'altra risponde.", "espone": false },
+        { "testo": "Un gateway cade.", "esito": "L'altro risponde.", "espone": false }
+      ]
+    },
+    {
+      "id": "v2",
+      "componenti": [
+        { "id": "client", "nome": "Browser", "dettaglio": "web", "ruolo": "client", "riga": 0, "colonna": 0, "istanze": 1, "conStato": false, "esposto": false },
+        { "id": "api", "nome": "API", "dettaglio": "REST", "ruolo": "servizio", "riga": 1, "colonna": 1, "istanze": 2, "conStato": false, "esposto": true },
+        { "id": "db", "nome": "Database", "dettaglio": "PostgreSQL", "ruolo": "archivio", "riga": 2, "colonna": 1, "istanze": 1, "conStato": true, "esposto": false }
+      ],
+      "collegamenti": [
+        { "id": "c-api", "da": "client", "a": "api", "etichetta": "HTTPS", "operazione": "richiesta", "sincrono": true },
+        { "id": "api-db", "da": "api", "a": "db", "etichetta": "salva", "operazione": "scrittura", "sincrono": true }
+      ],
+      "percorso": ["client", "api", "db"],
+      "spiegazionePercorso": "La richiesta passa dall'API al database.",
+      "difetti": [
+        { "elementi": ["db"], "tipo": "PuntoSingoloGuasto", "indizio": "Guarda le istanze.", "spiegazione": "DB su singolo nodo." }
+      ],
+      "eventi": [
+        { "testo": "Il DB cade.", "esito": "Servizio fermo.", "espone": true },
+        { "testo": "Una istanza API cade.", "esito": "L'altra continua.", "espone": false },
+        { "testo": "Traffico regolare.", "esito": "Nessun guasto.", "espone": false }
+      ]
+    }
+  ]
+}

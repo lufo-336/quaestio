@@ -88,6 +88,8 @@
 
 ### Task 2: Validatore delle schede (coerenza + plausibilità)
 
+- [x] Fatto 2026-12-03 (agy): file `wsa.quiz.core/Services/ValidatoreSchedeArch.cs`, `wsa.quiz.core.tests/Dati/SchedeArch/` (3 valide + 31 rotte), `wsa.quiz.core.tests/ValidatoreSchedeArchTests.cs`, `wsa.quiz.core.tests/Wsa.Quiz.Core.Tests.csproj` — verifica: non eseguita (sessione headless senza shell: `dotnet build` e `dotnet test` demandati al processo chiamante); file riletti
+
 **Files:**
 - Create: `wsa.quiz.core/Services/ValidatoreSchedeArch.cs`
 - Create: `wsa.quiz.core.tests/Dati/SchedeArch/` (una scheda valida per livello + una rotta per ogni regola)

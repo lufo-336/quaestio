@@ -1,0 +1,251 @@
+{
+  "id": "base-checkout-spof",
+  "titolo": "Negozio online e database unico",
+  "livello": "base",
+  "scenario": "Un negozio online gestisce 80 ordini al minuto nelle ore serali e richiede continuità di servizio senza interruzioni.",
+  "operazione": "Un cliente invia un nuovo ordine",
+  "varianti": [
+    {
+      "id": "v1",
+      "componenti": [
+        {
+          "id": "client",
+          "nome": "Browser",
+          "dettaglio": "Web app",
+          "ruolo": "client",
+          "riga": 0,
+          "colonna": 0,
+          "istanze": 1,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "lb",
+          "nome": "Load balancer",
+          "dettaglio": "NGINX",
+          "ruolo": "ingresso",
+          "riga": 0,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": true
+        },
+        {
+          "id": "api",
+          "nome": "API Ordini",
+          "dettaglio": "stateless",
+          "ruolo": "servizio",
+          "riga": 1,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "cache",
+          "nome": "Cache Catalogo",
+          "dettaglio": "Redis cluster",
+          "ruolo": "cache",
+          "riga": 1,
+          "colonna": 2,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "db",
+          "nome": "DB Ordini",
+          "dettaglio": "PostgreSQL",
+          "ruolo": "archivio",
+          "riga": 2,
+          "colonna": 1,
+          "istanze": 1,
+          "conStato": true,
+          "esposto": false
+        }
+      ],
+      "collegamenti": [
+        {
+          "id": "c-lb",
+          "da": "client",
+          "a": "lb",
+          "etichetta": "HTTPS",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "lb-api",
+          "da": "lb",
+          "a": "api",
+          "etichetta": "inoltro",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "api-cache",
+          "da": "api",
+          "a": "cache",
+          "etichetta": "prezzi",
+          "operazione": "lettura",
+          "sincrono": true
+        },
+        {
+          "id": "api-db",
+          "da": "api",
+          "a": "db",
+          "etichetta": "salva ordine",
+          "operazione": "scrittura",
+          "sincrono": true
+        }
+      ],
+      "percorso": ["client", "lb", "api", "db"],
+      "spiegazionePercorso": "La richiesta entra dal load balancer, passa all'API Ordini e salva sul database.",
+      "difetti": [
+        {
+          "elementi": ["db"],
+          "tipo": "PuntoSingoloGuasto",
+          "indizio": "Controlla quale componente critico ha una sola istanza.",
+          "spiegazione": "Il DB Ordini ha una sola istanza: se si ferma, nessun ordine può essere salvato."
+        }
+      ],
+      "eventi": [
+        {
+          "testo": "Il nodo DB Ordini si riavvia per un aggiornamento di sicurezza.",
+          "esito": "Tutti i nuovi ordini falliscono fino al completamento del riavvio.",
+          "espone": true
+        },
+        {
+          "testo": "Una delle due istanze di API Ordini si blocca.",
+          "esito": "Il load balancer instrada il traffico sull'altra istanza senza interruzioni.",
+          "espone": false
+        },
+        {
+          "testo": "Un nodo della Cache Catalogo viene svuotato.",
+          "esito": "I prezzi vengono riletti dall'altro nodo o ricaricati senza errori.",
+          "espone": false
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "componenti": [
+        {
+          "id": "client",
+          "nome": "App mobile",
+          "dettaglio": "iOS / Android",
+          "ruolo": "client",
+          "riga": 0,
+          "colonna": 0,
+          "istanze": 1,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "gw",
+          "nome": "API Gateway",
+          "dettaglio": "round-robin",
+          "ruolo": "ingresso",
+          "riga": 0,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": true
+        },
+        {
+          "id": "api",
+          "nome": "Servizio Carrello",
+          "dettaglio": "sessioni in RAM",
+          "ruolo": "servizio",
+          "riga": 1,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": true,
+          "esposto": false
+        },
+        {
+          "id": "coda",
+          "nome": "Coda Email",
+          "dettaglio": "RabbitMQ",
+          "ruolo": "coda",
+          "riga": 1,
+          "colonna": 2,
+          "istanze": 2,
+          "conStato": false,
+          "esposto": false
+        },
+        {
+          "id": "db",
+          "nome": "DB Ordini",
+          "dettaglio": "primario + replica",
+          "ruolo": "archivio",
+          "riga": 2,
+          "colonna": 1,
+          "istanze": 2,
+          "conStato": true,
+          "esposto": false
+        }
+      ],
+      "collegamenti": [
+        {
+          "id": "c-gw",
+          "da": "client",
+          "a": "gw",
+          "etichetta": "HTTPS",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "gw-api",
+          "da": "gw",
+          "a": "api",
+          "etichetta": "richiesta",
+          "operazione": "richiesta",
+          "sincrono": true
+        },
+        {
+          "id": "api-db",
+          "da": "api",
+          "a": "db",
+          "etichetta": "salva",
+          "operazione": "scrittura",
+          "sincrono": true
+        },
+        {
+          "id": "api-coda",
+          "da": "api",
+          "a": "coda",
+          "etichetta": "notifica",
+          "operazione": "pubblicazione",
+          "sincrono": false
+        }
+      ],
+      "percorso": ["client", "gw", "api", "db"],
+      "spiegazionePercorso": "Il client passa dall'API Gateway al Servizio Carrello, che salva l'ordine sul database.",
+      "difetti": [
+        {
+          "elementi": ["api"],
+          "tipo": "StatoSulNodo",
+          "indizio": "Osserva dove vengono tenute le sessioni del carrello.",
+          "spiegazione": "Il Servizio Carrello salva le sessioni nella RAM locale di ciascuna istanza."
+        }
+      ],
+      "eventi": [
+        {
+          "testo": "Il gateway invia la seconda richiesta del cliente all'altra istanza del Servizio Carrello.",
+          "esito": "Il carrello risulta vuoto perché la sessione era salvata solo sulla prima istanza.",
+          "espone": true
+        },
+        {
+          "testo": "Il nodo primario del DB Ordini cade.",
+          "esito": "La replica subentra automaticamente e gli ordini continuano.",
+          "espone": false
+        },
+        {
+          "testo": "Uno dei due nodi dell'API Gateway viene riavviato.",
+          "esito": "L'altro nodo continua ad accettare traffico senza perdite.",
+          "espone": false
+        }
+      ]
+    }
+  ]
+}
