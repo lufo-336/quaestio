@@ -49,6 +49,7 @@ Quiz | Laboratorio (anche in Gestione contenuti), import/eliminazione di schede 
 (`ContenutiUtente/laboratorio/<ling>/<id>.json`, validate da `ValidatoreImportSchede`) e
 motore autonomo in un solo file (`generazione-laboratorio/motore-laboratorio.cs` con `--verifica`,
 scaricabile dall'app insieme alla guida).
+**Laboratorio di architettura (in corso su `feature/lab-architettura`):** seconda famiglia di schede ("Architettura") nel Laboratorio con schema toccabile su griglia a 3 colonne (`SchemaArchitettura`), 3 schede (una per livello), validatore dedicato (`ValidatoreSchedeArch`) e guida in `generazione-laboratorio/GUIDA_SCHEDE_ARCHITETTURA.md`.
 Dettagli e storia: `docs/claude/storia-e-roadmap.md`.
 
 ## Stack
@@ -73,18 +74,20 @@ wsa.quiz/
 ├── domande/                    ← 12 materie (2483 domande)
 │   ├── cloudservices/, cpp/, cs/, cybersecurity/, frontend/, infra/,
 │   │   nosql/, python/, restfulapi/, sql/, ux/, versioncontrol/
-├── laboratorio/                ← schede del Laboratorio di codice (cs/, py/, cpp/: 3 livelli × 5 schede)
-├── traduzioni/                 ← traduzioni overlay di domande e schede (en/, en/laboratorio/cs/, py/, cpp/)
+├── laboratorio/                ← schede del Laboratorio: codice (cs/, py/, cpp/: 3 livelli × 5 schede) e architettura (arch/: 3 schede)
+├── traduzioni/                 ← traduzioni overlay di domande e schede (en/, en/laboratorio/cs/, py/, cpp/, arch/)
 ├── generazione-domande/        ← guida IA, quiz-engine.js e strumenti di supporto
-├── generazione-laboratorio/    ← guida IA e motore-laboratorio.cs (app file-based .NET 10, esegue e verifica le schede)
+├── generazione-laboratorio/    ← guide IA (codice + GUIDA_SCHEDE_ARCHITETTURA.md) e motore-laboratorio.cs (app file-based .NET 10, esegue e verifica le schede)
 ├── wsa.quiz.core/              (class library di logica)
 │   ├── Wsa.Quiz.Core.csproj
 │   ├── Models/   (RisultatoQuiz, DettaglioRisposta, SessionePausa,
 │   │              Materia, Domanda, DomandaPreparata, OpzioniQuiz,
-│   │              Statistiche/, Laboratorio/, PreferenzeUtente, SezioneEsclusa)
+│   │              Statistiche/, Laboratorio/, Laboratorio/Architettura/,
+│   │              PreferenzeUtente, SezioneEsclusa)
 │   ├── Services/ (QuizService, StorageService, StatisticheService, LaboratorioService,
-│   │              ContenutiUtenteService, ValidatoreImportDomande, ValidatoreImportSchede,
-│   │              TestoConCodice, EsportazioneService)
+│   │              ArchitetturaService, ValidatoreSchedeArch, ContenutiUtenteService,
+│   │              ValidatoreImportDomande, ValidatoreImportSchede, TestoConCodice,
+│   │              EsportazioneService)
 │   └── Risorse/  (Strings.resx, Strings.en.resx)
 ├── wsa.quiz.core.tests/        (unit test xUnit, parser e integrità dati)
 ├── wsa.quiz.app/               (libreria UI condivisa Avalonia)
@@ -92,10 +95,10 @@ wsa.quiz/
 │   ├── App.axaml + App.axaml.cs   ← stili globali, selezione lifetime
 │   ├── QuizColors.cs              ← colori condivisi (verde/ambra/rosso)
 │   ├── AppEnv.cs                  ← flag TouchMode e safe area
-│   ├── Controls/ (TestoConCodice)
-│   ├── State/    (SessioneQuiz, SessioneLaboratorio, wrapper observable)
-│   ├── Views/    (Home, Quiz, Laboratorio, Riepilogo, Cronologia, Sospesi, Statistiche,
-│   │              GestioneContenuti, Impostazioni, overlay dialoghi)
+│   ├── Controls/ (TestoConCodice, SchemaArchitettura)
+│   ├── State/    (SessioneQuiz, SessioneLaboratorio, SessioneArchitettura, wrapper observable)
+│   ├── Views/    (Home, Quiz, Laboratorio, LaboratorioArchitettura, Riepilogo, Cronologia,
+│   │              Sospesi, Statistiche, GestioneContenuti, Impostazioni, overlay dialoghi)
 │   └── Assets/   (Fonts monospazio, icone)
 ├── wsa.quiz.desktop/           (head desktop Avalonia, Windows/Mac/Linux)
 │   ├── Wsa.Quiz.Desktop.csproj

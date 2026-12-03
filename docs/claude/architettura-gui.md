@@ -65,7 +65,7 @@ cambiare il template XAML.
 ### Navigazione fra schermate
 
 La `MainWindow` ha tre tab. Dentro la tab Home c'è un `ContentControl` il cui
-`Content` viene swappato fra `HomeView`, `QuizView`, `LaboratorioView`, `RiepilogoView`. La tab
+`Content` viene swappato fra `HomeView`, `QuizView`, `LaboratorioView`, `LaboratorioArchitetturaView`, `RiepilogoView`. La tab
 Cronologia ha `CronologiaView` con swap interno fra lista e
 `CronologiaDettaglioView`. La tab Sospesi ha `SospesiView`.
 
@@ -193,6 +193,61 @@ l'intera app tramite `PreferenzeUtente.Laboratorio` (affiancato da `LabLivello`,
 - In `SospesiView`, `SessioneSospesaItem` incapsula sia `SessionePausa` sia `PausaLaboratorio` (`ELaboratorio`),
   mostrando per il Laboratorio `"<Linguaggio> · Laboratorio"`, il livello, `"Scheda N di M"` e la durata, e
   sollevando `RiprendiLabRichiesto` alla pressione di *Riprendi*.
+
+### Laboratorio di architettura (`SessioneArchitettura`, `LaboratorioArchitetturaView`, `SchemaArchitettura`)
+
+Seconda famiglia del Laboratorio (`ArchitetturaService.IdTema = "arch"`), con stato, controllo grafico e vista dedicati
+che riusano `PausaLaboratorio`, `RisultatoQuiz`, `RiepilogoView`, `CronologiaView`, `StatisticheView` e `SospesiView`.
+
+#### `SessioneArchitettura` (`wsa.quiz.app/State/SessioneArchitettura.cs`)
+
+- **Passaggi (`PassoArch`)**: `Prevedi` → `TrovaDifetto` → `Rompilo` → `Concluso`.
+- **Risposte**: `RispondiPercorso(tocchi)`, `TentaElementoDifetto(elementoId)` + `RispondiDifettoTipo(elementoId, tipo)`
+  (`base`) / `RispondiDifettoCorrezione(elementoId, indice)` (`media`), `RispondiDifettoReview(segni)` (`alta`),
+  `RispondiEvento(indice)`, `Avanti()` e `Abbandona()`.
+- **Seconda possibilità e review completa**: al passo 2 di `base`/`media`, il primo errore di elemento imposta
+  `SecondaPossibilitaInCorso`, espone `IndizioCorrente` e blocca `PrimoElementoErrato`; un secondo tentativo riuscito
+  registra `SecondoTentativo = true` (peso ½). Ad `alta` non c'è seconda possibilità: `RispondiDifettoReview` valuta i
+  segni tramite `ArchitetturaService.PunteggioReview`, `LaboratorioService.EsitoReview` e `ArchitetturaService.CategoriaPassoDifetto`.
+- **Ordine degli assegnamenti**: in `CaricaScheda`, `Avanti`, `Concludi` e `RiprendiDa` lo stato interno del passo
+  (`ResetStatoPasso2()`, `UltimoEsitoCorretto`, `InAttesaDiAvanti`, `SchedaCorrente`, `VarianteCorrente`) viene aggiornato
+  prima di `Passo` e `IndiceScheda`, sui cui `PropertyChanged` si ricostruisce la vista.
+
+#### Controllo `SchemaArchitettura` (`wsa.quiz.app/Controls/SchemaArchitettura.cs`)
+
+- `ContentControl` costruito interamente in codice su griglia a **3 colonne** e righe ad altezza calcolata con corsie
+  orizzontali e corridoi verticali per frecce ortogonali con punta (`DiagrammaPanel` + `FrecceLayer`), senza
+  `ScrollViewer` interno (cresce in altezza e scorre con la pagina).
+- Espone `Variante`, `Interattivo`, `ElementoToccato` (su riquadri componente e pillole toccabili al centro delle frecce,
+  con area minima `SzTapMin`), `ImpostaStato` / `AzzeraStati` (`StatoElementoArch`: `Normale`, `Selezionato`, `Segnato`,
+  `Giusto`, `Sbagliato`), `MostraNumeri` / `NascondiNumeri` e si aggiorna al cambio tema tramite `QuizColors.CollegaCambioTema`.
+- Nei riquadri componente, sotto nome e dettaglio opzionale, la riga dei badge (`rigaBadge`) contiene in ordine:
+  1. il **numero d'ordine** (`NumeroBadge` con `AccentoBrush`, visibile quando `MostraNumeri` è attivo al passo 1 `alta`,
+     posto nella riga dei badge per non coprire il nome del componente);
+  2. l'**indicatore di istanze** (`Strings.Lab_Arch_UnNodo` `"1 nodo"` se `Istanze <= 1`, `"×N"` se `> 1`; omesso per `Ruolo == "client"`);
+  3. l'**etichetta `"pubblico"`** (`Strings.Lab_Arch_Pubblico`) quando `comp.Esposto == true`.
+
+#### `LaboratorioArchitetturaView` e smistamenti (`HomeView`, `MainView`, `GestioneContenutiView`)
+
+- **`LaboratorioArchitetturaView` (`wsa.quiz.app/Views/LaboratorioArchitetturaView.axaml(.cs)`)**: speculare a `LaboratorioView`
+  (avvio in `OnAttachedToVisualTree`, eventi `LaboratorioConcluso` / `LaboratorioMessoInPausa`, `Enter` per Conferma/Avanti,
+  `Esc` per Pausa o Esci), con barra dei 3 passi, scenario + operazione in testa, `SchemaArchitettura` e pannelli per
+  passo/livello (lista ordinata con *Annulla ultimo* al passo 1 `alta`; chip `TipoDifettoItem`, 3 `CorrezioneArchItem`
+  mescolate a `media` o elenco `SegniAggiunti` con rimozione e contatore `ContatoreSegniAlta` ad `alta`; `EventoCandidatoItem` al passo 3).
+- **`HomeView`**: in modalità Laboratorio aggiunge `LinguaggioLabItem("arch", Strings.Lab_Arch_Nome, _schedeArch.Count)`
+  dopo i linguaggi di codice se `_schedeArch.Count > 0`, salva/ripristina `PreferenzeUtente.LabLinguaggio`, delega
+  conteggi e preparazione ad `ArchitetturaService` quando `"arch"` è selezionato e solleva `ArchitetturaAvviata`.
+- **`MainView`**: carica e ricarica `_schedeArch` via `ArchitetturaService.CaricaSchede(fonte, _storage.LinguaContenuti)`;
+  estende il blocco del cambio lingua a `_homeArea.Content is QuizView or LaboratorioView or LaboratorioArchitetturaView`;
+  avvia la vista tramite `AvviaArchitetturaView` (condividendo `ConcludiSessioneLab` e `OnLaboratorioMessoInPausa`);
+  in `OnRiprendiSospesaLab` smista su `pausa.Linguaggio == "arch"` (o `"Architettura"`) verso `SessioneArchitettura.RiprendiDa(pausa, _schedeArch)`;
+  in `OnRipassaRichiesto` smista su `ArchitetturaService.MateriaNome` tramite `ArchitetturaService.CoppieDaId`.
+- **`PausaLaboratorio`, `Sospesi` ed etichette**: le pause usano `laboratorio_in_pausa.json` con `Linguaggio = "arch"`;
+  `SessioneSospesaItem` mostra `Strings.Lab_Arch_Nome` per `"arch"`; `EtichetteContenuti.Materia` e `Categoria` traducono
+  `"Architettura · Laboratorio"` e le categorie di `TipiDifettoArch`.
+- **`GestioneContenutiView`**: somma `_schedeArch.Count` nel sottotitolo della modalità Laboratorio e aggiunge la riga in
+  sola lettura `"Architettura"` / `"{0} incluse"` (`soloIncluse: true`, `GestioneLab_ConteggioSoloIncluse`), senza import,
+  eliminazione né download di guide/motori.
 
 ### Style globali (App.axaml)
 

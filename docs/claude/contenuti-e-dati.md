@@ -110,8 +110,9 @@ Default cross-platform via helper statico `StorageService.CartellaUtenteDefault(
   `RisultatoQuiz` con `Modalita = "Laboratorio"` (`LaboratorioService.Modalita`),
   `MateriaNome = "<Linguaggio> · Laboratorio"` (`LaboratorioService.SuffissoMateria`, es. `"C# · Laboratorio"`)
   e un `DettaglioRisposta` per passaggio con `IdDomanda = "lab:<ling>:<scheda>:<variante>:<passo>"`
-  (`passo` = `output` | `bug` | `input`), `Categoria` = `TipiDifetto.EtichettaCanonica(tipo)` (sempre in italiano,
-  dal primo difetto della variante) e `RisposteShufflate` vuota. Vedi `docs/claude/architettura-gui.md` per
+  (`passo` = `output` | `bug` | `input` per il codice; `ling = "arch"` e `passo` = `percorso` | `difetto` | `evento`
+  per l'architettura), `Categoria` = etichetta canonica italiana del tipo di difetto (`TipiDifetto` o
+  `TipiDifettoArch`) e `RisposteShufflate` vuota. Vedi `docs/claude/architettura-gui.md` per
   la macchina a stati e l'integrazione con la UI.
 
 ## Schede del Laboratorio
@@ -234,3 +235,64 @@ Ogni scheda inclusa ha un file di sovrapposizione in `traduzioni/<lingua>/labora
 2. Creare i file delle schede in `laboratorio/<id>/*.json` e le traduzioni in `traduzioni/en/laboratorio/<id>/*.json` (i glob `..\laboratorio\**\*.json` e `..\traduzioni\**\*.json` nei csproj li includono già).
 3. La UI in `HomeView` e in `GestioneContenutiView` elenca automaticamente i linguaggi di `LaboratorioService.Linguaggi` e registra i risultati in cronologia/statistiche come `"<Nome> · Laboratorio"`.
 4. Aggiungere l'`id` a `MotoreConfig.Linguaggi` e l'esecutore del nuovo linguaggio in `generazione-laboratorio/motore-laboratorio.cs` (`EsecutoreLab.Esegui` smista per id: Roslyn per `cs`, `EseguiPython` per `py`): lo usano sia il motore sia `MotoreLaboratorioTests` (`--verifica`). Dettagli e convenzioni: `generazione-laboratorio/GUIDA_GENERAZIONE_SCHEDE.md`, sezione 6.3.
+
+## Schede del Laboratorio di architettura
+
+Le schede di architettura vivono in `laboratorio/arch/` (un `.json` per scheda, incluse dai wildcard dei `.csproj`;
+non lasciare `.json` temporanei nella cartella) e rappresentano una famiglia separata con formato, servizio e UI
+propri (`ArchitetturaService.IdTema = "arch"`, `NomeCanonico = "Architettura"`, `MateriaNome = "Architettura · Laboratorio"`).
+`"arch"` **non** entra in `LaboratorioService.Linguaggi` e in v1 non supporta import/eliminazione di schede proprie
+dell'utente né il download della guida dall'app.
+
+### Formato JSON (`wsa.quiz.core/Models/Laboratorio/Architettura/SchedaArch.cs`)
+
+- **`SchedaArch`**: `id` (kebab-case ASCII, `ValidatoreImportSchede.IdValido`), `titolo`, `livello` (`base`, `media`, `alta`),
+  `scenario` (sistema reale con numeri e requisiti), `operazione` (flusso normale per il passo 1), `varianti` (2–4 `VarianteArch`).
+- **`VarianteArch`**:
+  - `id`: identificativo unico nella scheda (es. `"v1"`, `"v2"`);
+  - `componenti`: lista di `ComponenteArch` (`id`, `nome`, `dettaglio`, `ruolo`, `riga` ≥ 0, `colonna` 0..2 senza caselle sovrapposte, `istanze` ≥ 1, `conStato`, `esposto`);
+  - `collegamenti`: lista di `CollegamentoArch` (`id` unico anche rispetto ai componenti, `da`, `a`, `etichetta`, `operazione`, `sincrono`);
+  - `percorso`: ≥ 2 id di componenti tali che ogni coppia consecutiva abbia un collegamento `da -> a`, più `spiegazionePercorso`;
+  - `difetti`: lista di `DifettoArch`, **1** per `base`/`media` e **2–3** (dal più grave al meno grave) per `alta`, con
+    `elementi` (id di componenti o collegamenti, **insiemi disgiunti** fra difetti della stessa variante), `tipo`,
+    `indizio`, `spiegazione` e `correzioni` (a `media` esattamente **3** `CorrezioneArch` `{ testo, giusta }` con una sola
+    `giusta: true`; assenti/vuote a `base` e `alta`);
+  - `eventi`: 3–4 `EventoArch` (`testo`, `esito`, `espone`), con almeno un evento che espone e almeno uno che non espone.
+
+### Vocabolari fissi (`VocabolariArch.cs`)
+
+- **`TipiDifettoArch`** (10 voci, localizzate in `Strings*.resx` con prefisso `Lab_DifettoArch_`): `PuntoSingoloGuasto`,
+  `ChiamateSincroneCatena`, `DatabaseCondiviso`, `MancaCoda`, `StatoSulNodo`, `Cache`, `TimeoutRetryIdempotenza`,
+  `DoppiaScrittura`, `InternoEsposto`, `NessunLimiteTraffico`.
+- **`RuoliArch`** (6 voci): `client`, `ingresso`, `servizio`, `archivio`, `coda`, `cache`.
+- **`OperazioniArch`** (4 voci): `richiesta`, `lettura`, `scrittura`, `pubblicazione`.
+
+### Correzione, traduzioni e guida (`ArchitetturaService.cs`)
+
+- **Passo 1 (`PercorsoCorretto`)**: a `base` richiede `[ultimo componente di percorso con ingresso di operazione "scrittura"]`
+  (o l'ultimo del percorso se nessuno); a `media` l'insieme esatto (ordine libero); ad `alta` la sequenza esatta.
+- **Passo 2 (`PunteggioReview` ad `alta`)**: per ogni difetto con segni sul suo insieme, `+1` se c'è almeno un segno col
+  tipo giusto (meno `1` per ogni altro segno nell'insieme con tipo diverso), altrimenti `+0.5` meno `1` per ogni segno
+  oltre il primo; `-1` per ogni segno su elementi fuori da tutti gli insiemi; totale diviso `Difetti.Count` e clampato
+  in `[0, 1]` (valutato con `LaboratorioService.EsitoReview`). `CategoriaPassoDifetto` restituisce l'etichetta canonica
+  italiana del primo difetto mancato o col tipo sbagliato (altrimenti `Difetti[0]`).
+- **Traduzioni (`traduzioni/<lingua>/laboratorio/arch/<id>.json`, `TraduzioneSchedaArch`)**: sovrappongono `titolo`,
+  `scenario`, `operazione` e, per id variante, `spiegazionePercorso`, `componenti` (`nome`/`dettaglio`), `collegamenti`
+  (`etichetta`), e le liste posizionali `difetti` (`indizio`, `spiegazione`, `correzioni`) ed `eventi` (`testo`, `esito`).
+  In `ArchitetturaService.CaricaSchede` la sovrapposizione è non bloccante (file assente/corrotto o conteggi posizionali
+  discordi lasciano in italiano i testi interessati).
+- **Guida di generazione**: `generazione-laboratorio/GUIDA_SCHEDE_ARCHITETTURA.md` documenta il formato completo, i confini
+  fra tipi vicini, i limiti di lunghezza sullo schema (`nome` ≤ 18, `dettaglio` ≤ 22, `etichetta` ≤ 12) e gli errori comuni.
+
+### Verifica (3 livelli, senza motore d'esecuzione)
+
+1. **`ValidatoreSchedeArch.Verifica` (`wsa.quiz.core/Services/ValidatoreSchedeArch.cs`)**: controlla coerenza strutturale
+   e 6 regole di plausibilità automatiche (`PuntoSingoloGuasto`, `ChiamateSincroneCatena`, `DatabaseCondiviso`,
+   `StatoSulNodo`, `InternoEsposto`, `DoppiaScrittura`). `ArchitetturaService.CaricaSchede` scarta senza eccezioni i
+   file illeggibili o respinti da `Verifica`. I test in `ValidatoreSchedeArchTests` coprono schede valide e rotte (`wsa.quiz.core.tests/Dati/SchedeArch/`).
+2. **`ArchitetturaCoerenzaTests` (`wsa.quiz.core.tests/ArchitetturaCoerenzaTests.cs`)**: verificabile con
+   `dotnet test wsa.quiz.core.tests --filter Architettura`; controlla unicità degli `id`, `ValidatoreSchedeArch.Verifica`,
+   presenza e allineamento completo delle traduzioni `en` e assenza di file di traduzione orfani (in `LaboratorioCoerenzaTests`
+   e `MotoreLaboratorioTests` la cartella `arch` è esclusa).
+3. **Review di un secondo modello**: obbligatoria per lotto sui 4 tipi senza regola automatica (`MancaCoda`, `Cache`,
+   `TimeoutRetryIdempotenza`, `NessunLimiteTraffico`) e sui confini fra tipi vicini.
