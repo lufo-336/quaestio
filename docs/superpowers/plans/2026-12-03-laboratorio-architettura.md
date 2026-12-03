@@ -224,6 +224,8 @@ Comportamento della vista (spec §5.2): intestazione e barra dei passi come `Lab
 
 ### Task 8: Ingresso e smistamenti (Home, MainView, Gestione contenuti)
 
+- [x] Fatto 2026-12-03 (agy): file `wsa.quiz.core/Models/PreferenzeUtente.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `wsa.quiz.core/Risorse/Strings.en.resx`, `wsa.quiz.app/Views/HomeView.axaml.cs`, `wsa.quiz.app/MainView.axaml.cs`, `wsa.quiz.app/Views/GestioneContenutiView.axaml.cs` — verifica: non eseguita (sessione headless senza shell: `dotnet build Wsa.Quiz.sln` e `dotnet test wsa.quiz.core.tests` demandati al processo chiamante); file riletti
+
 **Files:**
 - Modify: `wsa.quiz.app/Views/HomeView.axaml.cs` (≈ righe 420–440, 598, avvio ≈ 789)
 - Modify: `wsa.quiz.app/MainView.axaml.cs` (≈ 34, 78, 669, 759, 884, 964, 1018)

@@ -450,6 +450,7 @@
   <data name="GestioneLab_SchedeDisponibili" xml:space="preserve"><value>{0} schede disponibili.</value></data>
   <data name="GestioneLab_LeTueSchedeTitolo" xml:space="preserve"><value>Le tue schede</value></data>
   <data name="GestioneLab_ConteggioLinguaggio" xml:space="preserve"><value>{0} incluse · {1} tue</value></data>
+  <data name="GestioneLab_ConteggioSoloIncluse" xml:space="preserve"><value>{0} incluse</value></data>
   <data name="GestioneLab_SchedaEliminata" xml:space="preserve"><value>Scheda "{0}" eliminata.</value></data>
   <data name="GestioneLab_ImportaTitolo" xml:space="preserve"><value>Importa schede</value></data>
   <data name="GestioneLab_ImportaDescrizione" xml:space="preserve"><value>Seleziona uno o più file .json generati dal motore del Laboratorio. Una scheda propria con lo stesso id e linguaggio sostituisce quella esistente.</value></data>

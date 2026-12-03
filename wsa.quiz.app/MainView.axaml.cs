@@ -13,6 +13,7 @@ using Wsa.Quiz.App.State;
 using Wsa.Quiz.App.Views;
 using Wsa.Quiz.Core.Models;
 using Wsa.Quiz.Core.Models.Laboratorio;
+using Wsa.Quiz.Core.Models.Laboratorio.Architettura;
 using Wsa.Quiz.Core.Models.Statistiche;
 using Wsa.Quiz.Core.Risorse;
 using Wsa.Quiz.Core.Services;
@@ -32,6 +33,7 @@ public partial class MainView : UserControl
     private List<Domanda> _domandeAttive = new();
     private Dictionary<string, Domanda> _mappaDomande = new();
     private List<SchedaLab> _schedeLab = new();
+    private List<SchedaArch> _schedeArch = new();
     private ContenutiUtenteService? _contenutiUtente;
 
     private HomeView? _homeView;
@@ -75,7 +77,7 @@ public partial class MainView : UserControl
         _homeArea.PropertyChanged += (_, e) =>
         {
             if (e.Property == ContentControl.ContentProperty && _impostazioniView != null)
-                _impostazioniView.QuizInCorso = _homeArea.Content is QuizView or LaboratorioView;
+                _impostazioniView.QuizInCorso = _homeArea.Content is QuizView or LaboratorioView or LaboratorioArchitetturaView;
         };
         Caricamento();
     }
@@ -669,15 +671,17 @@ public partial class MainView : UserControl
             _schedeLab = LaboratorioService.UnisciSchede(
                 LaboratorioService.CaricaSchede(fonte, _storage.LinguaContenuti),
                 _contenutiUtente.CaricaSchedeUtente());
+            _schedeArch = ArchitetturaService.CaricaSchede(fonte, _storage.LinguaContenuti);
 
             StatoHeaderText.Text = string.Format(Strings.Shell_Conteggi, _materie.Count, _domandeAttive.Count);
 
             // ---------- Tab Home ----------
             _homeView = new HomeView();
-            _homeView.Inizializza(_materie, _domandeAttive, _preferenze, _schedeLab);
+            _homeView.Inizializza(_materie, _domandeAttive, _preferenze, _schedeLab, _schedeArch);
             AggiornaStoricoHome();
             _homeView.QuizAvviato += OnQuizAvviato;
             _homeView.LaboratorioAvviato += OnLaboratorioAvviato;
+            _homeView.ArchitetturaAvviata += OnArchitetturaAvviata;
             _homeView.LaboratorioCambiato += OnLaboratorioCambiato;
             _homeView.PropertyChanged += OnHomeOpzioniCambiate;
             _homeArea.Content = _homeView;
@@ -705,7 +709,7 @@ public partial class MainView : UserControl
 
             // ---------- Tab Gestione contenuti ----------
             _gestioneView = new GestioneContenutiView();
-            _gestioneView.Inizializza(_storage, _contenutiUtente!, _materie, _tutteDomande, esclSet, _schedeLab, _preferenze.Laboratorio);
+            _gestioneView.Inizializza(_storage, _contenutiUtente!, _materie, _tutteDomande, esclSet, _schedeLab, _schedeArch, _preferenze.Laboratorio);
             _gestioneView.LaboratorioCambiato += OnLaboratorioCambiato;
             // Post invece di chiamata diretta: ContenutiCambiati viene sollevato da un
             // Click handler di _gestioneView stessa, che _gestioneArea.Content sta per
@@ -761,12 +765,17 @@ public partial class MainView : UserControl
         AvviaLaboratorioView(sessione);
     }
 
+    private void OnArchitetturaAvviata(object? sender, SessioneArchitettura sessione)
+    {
+        AvviaArchitetturaView(sessione);
+    }
+
     private static readonly HashSet<string> _proprietaOpzioniQuiz = new(StringComparer.Ordinal)
     {
         nameof(HomeView.RandomizzaOrdine), nameof(HomeView.Rotazione), nameof(HomeView.SecondaPossibilita), nameof(HomeView.Cronometro),
         nameof(HomeView.LimitaDomande), nameof(HomeView.LimiteN), nameof(HomeView.ModalitaTempo), nameof(HomeView.MinutiTempo),
         nameof(HomeView.TipiEsclusi), nameof(HomeView.LivelliEsclusi),
-        nameof(HomeView.LabLivello), nameof(HomeView.LabRipassa), nameof(HomeView.LabSchede)
+        nameof(HomeView.LabLinguaggio), nameof(HomeView.LabLivello), nameof(HomeView.LabRipassa), nameof(HomeView.LabSchede)
     };
 
     private void OnLaboratorioCambiato(object? sender, bool laboratorio)
@@ -824,6 +833,7 @@ public partial class MainView : UserControl
         prefs.TipiEsclusi      = _homeView.TipiEsclusi;
         prefs.LivelliEsclusi   = _homeView.LivelliEsclusi;
         prefs.Laboratorio      = _homeView.Laboratorio;
+        prefs.LabLinguaggio    = _homeView.LabLinguaggio;
         prefs.LabLivello       = _homeView.LabLivello;
         prefs.LabRipassa       = _homeView.LabRipassa;
         prefs.LabSchede        = (int)_homeView.LabSchede;
@@ -891,13 +901,29 @@ public partial class MainView : UserControl
         IndiceSezione = 0;
     }
 
-    private void OnLaboratorioConcluso(object? sender, SessioneLaboratorio sessione)
+    private void AvviaArchitetturaView(SessioneArchitettura sessione)
     {
-        if (_storage != null && sessione.Risultato.TotaleDomande > 0)
+        if (_storage == null) return;
+        var archView = new LaboratorioArchitetturaView(sessione, _storage);
+        archView.LaboratorioConcluso += OnArchitetturaConclusa;
+        archView.LaboratorioMessoInPausa += OnLaboratorioMessoInPausa;
+        _homeArea.Content = archView;
+        IndiceSezione = 0;
+    }
+
+    private void OnLaboratorioConcluso(object? sender, SessioneLaboratorio sessione) =>
+        ConcludiSessioneLab(sessione.Risultato, sessione.IdSessionePausa);
+
+    private void OnArchitetturaConclusa(object? sender, SessioneArchitettura sessione) =>
+        ConcludiSessioneLab(sessione.Risultato, sessione.IdSessionePausa);
+
+    private void ConcludiSessioneLab(RisultatoQuiz risultato, string? idSessionePausa)
+    {
+        if (_storage != null && risultato.TotaleDomande > 0)
         {
             try
             {
-                _storage.SalvaRisultato(sessione.Risultato);
+                _storage.SalvaRisultato(risultato);
                 _cronologiaView?.Ricarica();
                 _statisticheView?.Ricarica();
                 AggiornaStoricoHome();
@@ -910,7 +936,7 @@ public partial class MainView : UserControl
         }
 
         // Se la sessione era stata ripresa da una pausa, rimuovo la pausa originale.
-        if (_storage != null && sessione.IdSessionePausa is { } idPausa)
+        if (_storage != null && idSessionePausa is { } idPausa)
         {
             try
             {
@@ -924,7 +950,7 @@ public partial class MainView : UserControl
             }
         }
 
-        var riep = new RiepilogoView(sessione.Risultato);
+        var riep = new RiepilogoView(risultato);
         riep.TornaAllaHome += (_, _) => RitornaAllaHome();
         _homeArea.Content = riep;
     }
@@ -966,9 +992,19 @@ public partial class MainView : UserControl
         if (_storage == null) return;
         try
         {
-            var sessione = SessioneLaboratorio.RiprendiDa(pausa, _schedeLab);
-            ErrorePanel.IsVisible = false;
-            AvviaLaboratorioView(sessione);
+            if (string.Equals(pausa.Linguaggio, ArchitetturaService.IdTema, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(pausa.Linguaggio, ArchitetturaService.NomeCanonico, StringComparison.OrdinalIgnoreCase))
+            {
+                var sessioneArch = SessioneArchitettura.RiprendiDa(pausa, _schedeArch);
+                ErrorePanel.IsVisible = false;
+                AvviaArchitetturaView(sessioneArch);
+            }
+            else
+            {
+                var sessione = SessioneLaboratorio.RiprendiDa(pausa, _schedeLab);
+                ErrorePanel.IsVisible = false;
+                AvviaLaboratorioView(sessione);
+            }
         }
         catch (InvalidOperationException ex)
         {
@@ -986,10 +1022,11 @@ public partial class MainView : UserControl
         if (_homeView == null)
         {
             _homeView = new HomeView();
-            _homeView.Inizializza(_materie, _domandeAttive.Count > 0 ? _domandeAttive : _tutteDomande, _preferenze, _schedeLab);
+            _homeView.Inizializza(_materie, _domandeAttive.Count > 0 ? _domandeAttive : _tutteDomande, _preferenze, _schedeLab, _schedeArch);
             AggiornaStoricoHome();
             _homeView.QuizAvviato += OnQuizAvviato;
             _homeView.LaboratorioAvviato += OnLaboratorioAvviato;
+            _homeView.ArchitetturaAvviata += OnArchitetturaAvviata;
             _homeView.LaboratorioCambiato += OnLaboratorioCambiato;
             _homeView.PropertyChanged += OnHomeOpzioniCambiate;
         }
@@ -1017,6 +1054,16 @@ public partial class MainView : UserControl
 
         if (req.MateriaCanon.EndsWith(LaboratorioService.SuffissoMateria, StringComparison.Ordinal))
         {
+            if (string.Equals(req.MateriaCanon, ArchitetturaService.MateriaNome, StringComparison.OrdinalIgnoreCase))
+            {
+                var coppieArch = ArchitetturaService.CoppieDaId(_schedeArch, req.IdDomandeSbagliate);
+                if (coppieArch.Count == 0) return;
+
+                var sessioneArch = new SessioneArchitettura(coppieArch, coppieArch[0].Scheda.Livello);
+                AvviaArchitetturaView(sessioneArch);
+                return;
+            }
+
             var coppie = LaboratorioService.CoppieDaId(_schedeLab, req.IdDomandeSbagliate);
             if (coppie.Count == 0) return;
 

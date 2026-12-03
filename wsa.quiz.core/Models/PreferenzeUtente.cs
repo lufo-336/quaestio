@@ -35,6 +35,9 @@ public class PreferenzeUtente
     /// <summary>Modalita' globale attiva (false = Quiz, true = Laboratorio).</summary>
     public bool Laboratorio { get; set; } = false;
 
+    /// <summary>Linguaggio o tema selezionato nel Laboratorio ("cs", "py", "cpp", "arch"). Vuoto = primo disponibile.</summary>
+    public string LabLinguaggio { get; set; } = string.Empty;
+
     /// <summary>Livello selezionato nel Laboratorio ("base", "media", "alta").</summary>
     public string LabLivello { get; set; } = "base";
 

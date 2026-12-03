@@ -13,6 +13,7 @@ using Avalonia.VisualTree;
 using Wsa.Quiz.App.State;
 using Wsa.Quiz.Core.Models;
 using Wsa.Quiz.Core.Models.Laboratorio;
+using Wsa.Quiz.Core.Models.Laboratorio.Architettura;
 using Wsa.Quiz.Core.Models.Statistiche;
 
 using Wsa.Quiz.Core.Risorse;
@@ -33,6 +34,9 @@ public partial class HomeView : UserControl, INotifyPropertyChanged
     /// <summary>Sollevato al click di "Inizia" in modalita' Laboratorio.</summary>
     public event EventHandler<SessioneLaboratorio>? LaboratorioAvviato;
 
+    /// <summary>Sollevato al click di "Inizia" con "Architettura" selezionata.</summary>
+    public event EventHandler<SessioneArchitettura>? ArchitetturaAvviata;
+
     /// <summary>Sollevato quando l'utente commuta l'interruttore globale Quiz | Laboratorio.</summary>
     public event EventHandler<bool>? LaboratorioCambiato;
 
@@ -43,8 +47,32 @@ public partial class HomeView : UserControl, INotifyPropertyChanged
     /// <summary>Tutte le domande caricate (passate dalla MainWindow). Servono per costruire il pool al click di Avvia.</summary>
     private List<Domanda> _tutteDomande = new();
     private List<SchedaLab> _schedeLab = new();
+    private List<SchedaArch> _schedeArch = new();
     private IReadOnlyList<RisultatoQuiz> _cronologiaLab = Array.Empty<RisultatoQuiz>();
     private string _labLinguaggio = string.Empty;
+    public string LabLinguaggio
+    {
+        get => _labLinguaggio;
+        set
+        {
+            if (string.Equals(_labLinguaggio, value, StringComparison.OrdinalIgnoreCase)) return;
+            _labLinguaggio = value ?? string.Empty;
+            foreach (var l in LinguaggiLab)
+                l.IsSelected = string.Equals(l.Id, _labLinguaggio, StringComparison.OrdinalIgnoreCase);
+
+            if (ContaSchedeLingLivello(LabLivello) == 0)
+            {
+                string? primoDisponibile = LivelliLab.Tutti.FirstOrDefault(l => ContaSchedeLingLivello(l) > 0);
+                if (primoDisponibile != null) LabLivello = primoDisponibile;
+            }
+            Raise();
+            NotificaConteggiLivelliLab();
+            AggiornaRiepilogo();
+        }
+    }
+
+    private bool IsArchitetturaSelezionata =>
+        string.Equals(_labLinguaggio, ArchitetturaService.IdTema, StringComparison.OrdinalIgnoreCase);
 
     public ObservableCollection<LinguaggioLabItem> LinguaggiLab { get; } = new();
 
@@ -353,10 +381,12 @@ public partial class HomeView : UserControl, INotifyPropertyChanged
         List<Materia> materie,
         List<Domanda> tutteDomande,
         PreferenzeUtente preferenze,
-        IReadOnlyList<SchedaLab>? schedeLab = null)
+        IReadOnlyList<SchedaLab>? schedeLab = null,
+        IReadOnlyList<SchedaArch>? schedeArch = null)
     {
         _tutteDomande = tutteDomande;
         _schedeLab = schedeLab?.ToList() ?? new List<SchedaLab>();
+        _schedeArch = schedeArch?.ToList() ?? new List<SchedaArch>();
 
         // Opzioni quiz: valori salvati invece dei default hardcoded (Step 13).
         // Uso le PROPRIETA' (non i campi diretti): i CheckBox/NumericUpDown in
@@ -424,15 +454,25 @@ public partial class HomeView : UserControl, INotifyPropertyChanged
             if (count > 0)
                 LinguaggiLab.Add(new LinguaggioLabItem(id, nome, count));
         }
-        if (LinguaggiLab.Count > 0)
+        if (_schedeArch.Count > 0)
+            LinguaggiLab.Add(new LinguaggioLabItem(ArchitetturaService.IdTema, Strings.Lab_Arch_Nome, _schedeArch.Count));
+
+        var linguaggioScelto = !string.IsNullOrWhiteSpace(preferenze.LabLinguaggio)
+            ? LinguaggiLab.FirstOrDefault(l => string.Equals(l.Id, preferenze.LabLinguaggio, StringComparison.OrdinalIgnoreCase))
+            : null;
+        if (linguaggioScelto == null && LinguaggiLab.Count > 0)
+            linguaggioScelto = LinguaggiLab[0];
+
+        if (linguaggioScelto != null)
         {
-            LinguaggiLab[0].IsSelected = true;
-            _labLinguaggio = LinguaggiLab[0].Id;
+            linguaggioScelto.IsSelected = true;
+            _labLinguaggio = linguaggioScelto.Id;
         }
         else
         {
             _labLinguaggio = string.Empty;
         }
+        Raise(nameof(LabLinguaggio));
         Raise(nameof(NessunLinguaggioLab));
 
         string livelloSalvato = LivelliLab.Tutti.FirstOrDefault(l =>
@@ -548,17 +588,7 @@ public partial class HomeView : UserControl, INotifyPropertyChanged
     private void OnLinguaggioLabClick(object? sender, RoutedEventArgs e)
     {
         if (sender is not RadioButton { DataContext: LinguaggioLabItem item }) return;
-        _labLinguaggio = item.Id;
-        foreach (var l in LinguaggiLab)
-            l.IsSelected = string.Equals(l.Id, item.Id, StringComparison.Ordinal);
-
-        if (ContaSchedeLingLivello(LabLivello) == 0)
-        {
-            string? primoDisponibile = LivelliLab.Tutti.FirstOrDefault(l => ContaSchedeLingLivello(l) > 0);
-            if (primoDisponibile != null) LabLivello = primoDisponibile;
-        }
-        NotificaConteggiLivelliLab();
-        AggiornaRiepilogo();
+        LabLinguaggio = item.Id;
     }
 
     private void OnLabLivelloClick(object? sender, RoutedEventArgs e)
@@ -570,6 +600,11 @@ public partial class HomeView : UserControl, INotifyPropertyChanged
     private int ContaSchedeLingLivello(string livello)
     {
         if (string.IsNullOrEmpty(_labLinguaggio)) return 0;
+        if (IsArchitetturaSelezionata)
+        {
+            return _schedeArch.Count(s =>
+                string.Equals(s.Livello, livello, StringComparison.OrdinalIgnoreCase));
+        }
         return _schedeLab.Count(s =>
             string.Equals(s.Linguaggio, _labLinguaggio, StringComparison.OrdinalIgnoreCase) &&
             string.Equals(s.Livello, livello, StringComparison.OrdinalIgnoreCase));
@@ -595,7 +630,9 @@ public partial class HomeView : UserControl, INotifyPropertyChanged
 
     private string NomeLinguaggioCorrente() =>
         LinguaggiLab.FirstOrDefault(l => string.Equals(l.Id, _labLinguaggio, StringComparison.OrdinalIgnoreCase))?.Nome
-        ?? LaboratorioService.Linguaggi.FirstOrDefault(l => string.Equals(l.Id, _labLinguaggio, StringComparison.OrdinalIgnoreCase)).Nome
+        ?? (IsArchitetturaSelezionata
+            ? Strings.Lab_Arch_Nome
+            : LaboratorioService.Linguaggi.FirstOrDefault(l => string.Equals(l.Id, _labLinguaggio, StringComparison.OrdinalIgnoreCase)).Nome)
         ?? _labLinguaggio;
 
     private List<SchedaLab> SchedeDelLinguaggioCorrente() =>
@@ -672,19 +709,35 @@ public partial class HomeView : UserControl, INotifyPropertyChanged
 
     private void AggiornaRiepilogoLaboratorio()
     {
-        var schedeLing = SchedeDelLinguaggioCorrente();
-        if (schedeLing.Count == 0 || string.IsNullOrEmpty(_labLinguaggio))
+        if (string.IsNullOrEmpty(_labLinguaggio))
         {
-            RiepilogoSelezione = Strings.Lab_AvvisoNessunaScheda;
-            AvvisoSelezione = Strings.Lab_AvvisoNessunaScheda;
-            Raise(nameof(HaAvviso));
-            PuoAvviare = false;
+            MostraRiepilogoLabVuoto();
             return;
         }
 
         string nomeLing = NomeLinguaggioCorrente();
         string nomeLiv = EtichettaLivelloLab(LabLivello);
-        var (nuove, totale, daRipassare) = LaboratorioService.Conteggi(schedeLing, LabLivello, _cronologiaLab);
+
+        int nuove, totale, daRipassare;
+        if (IsArchitetturaSelezionata)
+        {
+            if (_schedeArch.Count == 0)
+            {
+                MostraRiepilogoLabVuoto();
+                return;
+            }
+            (nuove, totale, daRipassare) = ArchitetturaService.Conteggi(_schedeArch, LabLivello, _cronologiaLab);
+        }
+        else
+        {
+            var schedeLing = SchedeDelLinguaggioCorrente();
+            if (schedeLing.Count == 0)
+            {
+                MostraRiepilogoLabVuoto();
+                return;
+            }
+            (nuove, totale, daRipassare) = LaboratorioService.Conteggi(schedeLing, LabLivello, _cronologiaLab);
+        }
 
         if (totale == 0)
         {
@@ -721,6 +774,14 @@ public partial class HomeView : UserControl, INotifyPropertyChanged
         AvvisoSelezione = string.Empty;
         Raise(nameof(HaAvviso));
         PuoAvviare = true;
+    }
+
+    private void MostraRiepilogoLabVuoto()
+    {
+        RiepilogoSelezione = Strings.Lab_AvvisoNessunaScheda;
+        AvvisoSelezione = Strings.Lab_AvvisoNessunaScheda;
+        Raise(nameof(HaAvviso));
+        PuoAvviare = false;
     }
 
     private void OnAvviaClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
@@ -773,6 +834,24 @@ public partial class HomeView : UserControl, INotifyPropertyChanged
 
     private void AvviaSessioneLaboratorio()
     {
+        if (IsArchitetturaSelezionata)
+        {
+            if (_schedeArch.Count == 0) return;
+
+            var coppieArch = ArchitetturaService.Prepara(
+                _schedeArch,
+                LabLivello,
+                LabRipassa,
+                (int)LabSchede,
+                _cronologiaLab,
+                Random.Shared);
+            if (coppieArch.Count == 0) return;
+
+            var sessioneArch = new SessioneArchitettura(coppieArch, LabLivello);
+            ArchitetturaAvviata?.Invoke(this, sessioneArch);
+            return;
+        }
+
         var schedeLing = SchedeDelLinguaggioCorrente();
         if (schedeLing.Count == 0) return;
 
