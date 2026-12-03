@@ -183,6 +183,8 @@ Regole (spec §6.2 punti 1 e 2), tutte in `Verifica`:
 
 ### Task 6: Controllo `SchemaArchitettura`
 
+- [x] Fatto 2026-12-03 (agy): file `wsa.quiz.app/Controls/SchemaArchitettura.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `wsa.quiz.core/Risorse/Strings.en.resx` — verifica: non eseguita (sessione headless senza shell: `dotnet build Wsa.Quiz.sln` demandato al processo chiamante); file riletti
+
 **Files:**
 - Create: `wsa.quiz.app/Controls/SchemaArchitettura.cs` (controllo in codice, nessun binding complesso)
 
