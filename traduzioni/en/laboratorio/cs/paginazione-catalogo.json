@@ -14,7 +14,7 @@
         },
         {
           "indizio": "Look at how each entry is matched against the filter substring.",
-          "spiegazione": "StringComparison.Ordinal makes the search case-sensitive, violating the case-insensitive filtering requirement."
+          "spiegazione": "Calling pulita.Contains(chiave) without modo uses Ordinal comparison (case-sensitive), violating the case-insensitive filtering requirement."
         }
       ]
     },

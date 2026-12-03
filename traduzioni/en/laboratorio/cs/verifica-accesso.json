@@ -6,7 +6,7 @@
       "difetti": [
         {
           "indizio": "Look at how the email domain is checked.",
-          "spiegazione": "The domain comparison uses StringComparison.Ordinal, making it case-sensitive and rejecting valid domains such as \"Azienda.it\"."
+          "spiegazione": "Calling string.Equals without modo uses Ordinal comparison (case-sensitive), rejecting valid domains such as \"Azienda.it\"."
         }
       ]
     },

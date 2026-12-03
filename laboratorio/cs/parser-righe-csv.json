@@ -3,15 +3,18 @@
   "titolo": "Analisi e somma di righe CSV",
   "livello": "alta",
   "requisito": "Analizza un array di righe CSV nel formato \"prodotto;categoria;quantita;prezzo\" (saltando eventualmente la prima riga di intestazione, le righe vuote e i commenti che iniziano con '#'). Ogni riga dati deve avere 4 campi, testi non vuoti e numeri interi non negativi, altrimenti lancia FormatException. Calcola il numero di righe valide, il totale complessivo e il totale della categoria filtrata (case-insensitive, oppure uguale al totale complessivo se il filtro è vuoto); se righe è nullo o vuoto restituisce \"nessun dato\".",
-  "chiamata": "Console.WriteLine(AnalizzaOrdiniCsv(new[] { \"Prod;Cat;Qta;Prezzo\", \"Mouse;Tech;2;25\", \"Cavo;Tech;1;10\" }, \"Tech\", true));\nConsole.WriteLine(AnalizzaOrdiniCsv(new[] { \"Penna;Ufficio;4;3\", \"Carta;Ufficio;2;5\" }, \"ufficio\", false));\nConsole.WriteLine(AnalizzaOrdiniCsv(new[] { \"Sedia;Arredo;2;40\", \"Lampada;Arredo;1;20\" }, \"\", false));",
+  "chiamata": "var r1 = new[] {\n    \"Prod;Cat;Qta;Prezzo\",\n    \"Mouse;Tech;2;25\",\n    \"Cavo;Tech;1;10\"\n};\nConsole.WriteLine(AnalizzaOrdiniCsv(r1, \"Tech\", true));\nvar r2 = new[] {\n    \"Penna;Ufficio;4;3\",\n    \"Carta;Ufficio;2;5\"\n};\nConsole.WriteLine(AnalizzaOrdiniCsv(r2, \"ufficio\", false));\nvar r3 = new[] {\n    \"Sedia;Arredo;2;40\",\n    \"Lampada;Arredo;1;20\"\n};\nConsole.WriteLine(AnalizzaOrdiniCsv(r3, \"\", false));",
   "codiceSano": [
-    "string AnalizzaOrdiniCsv(string?[]? righe, string? categoriaFiltro, bool saltaIntestazione)",
+    "string AnalizzaOrdiniCsv(",
+    "    string?[]? righe, string? categoriaFiltro,",
+    "    bool saltaIntestazione)",
     "{",
     "    if (righe == null || righe.Length == 0)",
     "        return \"nessun dato\";",
     "",
-    "    string filtro = (categoriaFiltro ?? string.Empty).Trim();",
+    "    string filtro = (categoriaFiltro ?? \"\").Trim();",
     "    bool haFiltro = filtro.Length > 0;",
+    "    var modo = StringComparison.OrdinalIgnoreCase;",
     "    int inizio = saltaIntestazione ? 1 : 0;",
     "    int conteggio = 0;",
     "    long totaleGenerale = 0;",
@@ -29,39 +32,50 @@
     "",
     "        string[] campi = riga.Split(';');",
     "        if (campi.Length != 4)",
-    "            throw new FormatException(\"Numero di colonne non valido\");",
+    "            throw new FormatException(",
+    "                \"Numero di colonne non valido\");",
     "",
     "        string prodotto = campi[0].Trim();",
     "        string categoria = campi[1].Trim();",
-    "        if (prodotto.Length == 0 || categoria.Length == 0)",
-    "            throw new FormatException(\"Campi testuali vuoti\");",
+    "        if (prodotto.Length == 0 ||",
+    "            categoria.Length == 0)",
+    "            throw new FormatException(",
+    "                \"Campi testuali vuoti\");",
     "",
     "        int qta = int.Parse(campi[2].Trim());",
     "        int prezzo = int.Parse(campi[3].Trim());",
     "        if (qta < 0 || prezzo < 0)",
-    "            throw new FormatException(\"Valori negativi\");",
+    "            throw new FormatException(",
+    "                \"Valori negativi\");",
     "",
     "        long subtotale = (long)qta * prezzo;",
     "        totaleGenerale += subtotale;",
-    "        if (!haFiltro || string.Equals(categoria, filtro, StringComparison.OrdinalIgnoreCase))",
+    "        bool match = !haFiltro ||",
+    "            string.Equals(categoria, filtro, modo);",
+    "        if (match)",
     "            totaleFiltro += subtotale;",
     "        conteggio++;",
     "    }",
     "",
-    "    return $\"righe={conteggio}; totale={totaleGenerale}; filtro={totaleFiltro}\";",
+    "    return $\"righe={conteggio}; \" +",
+    "           $\"totale={totaleGenerale}; \" +",
+    "           $\"filtro={totaleFiltro}\";",
     "}"
   ],
   "varianti": [
     {
       "id": "v1",
       "righe": [
-        "string AnalizzaOrdiniCsv(string?[]? righe, string? categoriaFiltro, bool saltaIntestazione)",
+        "string AnalizzaOrdiniCsv(",
+        "    string?[]? righe, string? categoriaFiltro,",
+        "    bool saltaIntestazione)",
         "{",
         "    if (righe == null || righe.Length == 0)",
         "        return \"nessun dato\";",
         "",
-        "    string filtro = (categoriaFiltro ?? string.Empty).Trim();",
+        "    string filtro = (categoriaFiltro ?? \"\").Trim();",
         "    bool haFiltro = filtro.Length > 0;",
+        "    var modo = StringComparison.OrdinalIgnoreCase;",
         "    int inizio = saltaIntestazione ? 1 : 0;",
         "    int conteggio = 0;",
         "    long totaleGenerale = 0;",
@@ -81,21 +95,27 @@
         "        {",
         "            string[] campi = riga.Split(';');",
         "            if (campi.Length != 4)",
-        "                throw new FormatException(\"Numero di colonne non valido\");",
+        "                throw new FormatException(",
+        "                    \"Numero di colonne non valido\");",
         "",
         "            string prodotto = campi[0].Trim();",
         "            string categoria = campi[1].Trim();",
-        "            if (prodotto.Length == 0 || categoria.Length == 0)",
-        "                throw new FormatException(\"Campi testuali vuoti\");",
+        "            if (prodotto.Length == 0 ||",
+        "                categoria.Length == 0)",
+        "                throw new FormatException(",
+        "                    \"Campi testuali vuoti\");",
         "",
         "            int qta = int.Parse(campi[2].Trim());",
         "            int prezzo = int.Parse(campi[3].Trim());",
         "            if (qta < 0 || prezzo < 0)",
-        "                throw new FormatException(\"Valori negativi\");",
+        "                throw new FormatException(",
+        "                    \"Valori negativi\");",
         "",
         "            long subtotale = (long)qta * prezzo;",
         "            totaleGenerale += subtotale;",
-        "            if (!haFiltro || string.Equals(categoria, filtro, StringComparison.OrdinalIgnoreCase))",
+        "            bool match = !haFiltro ||",
+        "                string.Equals(categoria, filtro, modo);",
+        "            if (match)",
         "                totaleFiltro += prezzo;",
         "            conteggio++;",
         "        }",
@@ -105,7 +125,9 @@
         "        }",
         "    }",
         "",
-        "    return $\"righe={conteggio}; totale={totaleGenerale}; filtro={totaleFiltro}\";",
+        "    return $\"righe={conteggio}; \" +",
+        "           $\"totale={totaleGenerale}; \" +",
+        "           $\"filtro={totaleFiltro}\";",
         "}"
       ],
       "output": [
@@ -121,48 +143,42 @@
       ],
       "difetti": [
         {
-          "riga": 45,
+          "riga": 54,
           "tipo": "EccezioneInghiottita",
           "indizio": "Guarda come viene gestito un errore di formato durante l'analisi di una riga.",
-          "spiegazione": "Il blocco catch (Exception) inghiotte qualsiasi FormatException e salta silenziosamente la riga malformata invece di far fallire il parsing come richiesto.",
-          "correzione": "",
-          "trappole": []
+          "spiegazione": "Il blocco catch (Exception) inghiotte qualsiasi FormatException e salta silenziosamente la riga malformata invece di far fallire il parsing come richiesto."
         },
         {
-          "riga": 13,
+          "riga": 16,
           "tipo": "Confine",
           "indizio": "Controlla l'estremo superiore del ciclo for sulle righe.",
-          "spiegazione": "La condizione i < righe.Length - 1 si ferma un passo prima della fine, scartando sistematicamente l'ultima riga dell'array.",
-          "correzione": "",
-          "trappole": []
+          "spiegazione": "La condizione i < righe.Length - 1 si ferma un passo prima della fine, scartando sistematicamente l'ultima riga dell'array."
         },
         {
-          "riga": 42,
+          "riga": 51,
           "tipo": "OperandoSbagliato",
           "indizio": "Osserva cosa viene sommato all'accumulatore della categoria filtrata.",
-          "spiegazione": "totaleFiltro somma prezzo (prezzo unitario) al posto di subtotale (quantità per prezzo), sottostimando tutte le righe con quantità diversa da 1.",
-          "correzione": "",
-          "trappole": []
+          "spiegazione": "totaleFiltro somma prezzo (prezzo unitario) al posto di subtotale (quantità per prezzo), sottostimando tutte le righe con quantità diversa da 1."
         }
       ],
       "input": [
         {
-          "chiamata": "Console.WriteLine(AnalizzaOrdiniCsv(new[] { \"Cavo;Tech;2;10\", \"Rotta;Tech;abc;5\", \"# fine\" }, \"Tech\", false));",
+          "chiamata": "var r = new[] {\n    \"Cavo;Tech;2;10\", \"Rotta;Tech;abc;5\", \"# fine\"\n};\nConsole.WriteLine(AnalizzaOrdiniCsv(r, \"Tech\", false));",
           "atteso": "!FormatException",
           "effettivo": "righe=1; totale=20; filtro=10"
         },
         {
-          "chiamata": "Console.WriteLine(AnalizzaOrdiniCsv(new[] { \"Penna;Ufficio;1;2\", \"Quaderno;Ufficio;1;5\" }, \"Ufficio\", false));",
+          "chiamata": "var r = new[] {\n    \"Penna;Ufficio;1;2\", \"Quaderno;Ufficio;1;5\"\n};\nConsole.WriteLine(AnalizzaOrdiniCsv(r, \"Ufficio\", false));",
           "atteso": "righe=2; totale=7; filtro=7",
           "effettivo": "righe=1; totale=2; filtro=2"
         },
         {
-          "chiamata": "Console.WriteLine(AnalizzaOrdiniCsv(new[] { \"Mouse;Tech;3;20\", \"\" }, \"Tech\", false));",
+          "chiamata": "var r = new[] { \"Mouse;Tech;3;20\", \"\" };\nConsole.WriteLine(AnalizzaOrdiniCsv(r, \"Tech\", false));",
           "atteso": "righe=1; totale=60; filtro=60",
           "effettivo": "righe=1; totale=60; filtro=20"
         },
         {
-          "chiamata": "Console.WriteLine(AnalizzaOrdiniCsv(new[] { \"Articolo;Categoria;Qta;Prezzo\", \"Mouse;Tech;1;20\", \"Tastiera;Tech;1;30\", \"# fine\" }, \"Tech\", true));",
+          "chiamata": "var r = new[] {\n    \"Articolo;Categoria;Qta;Prezzo\",\n    \"Mouse;Tech;1;20\", \"Tastiera;Tech;1;30\", \"# fine\"\n};\nConsole.WriteLine(AnalizzaOrdiniCsv(r, \"Tech\", true));",
           "atteso": "righe=2; totale=50; filtro=50",
           "effettivo": "righe=2; totale=50; filtro=50"
         }
@@ -171,13 +187,16 @@
     {
       "id": "v2",
       "righe": [
-        "string AnalizzaOrdiniCsv(string?[]? righe, string? categoriaFiltro, bool saltaIntestazione)",
+        "string AnalizzaOrdiniCsv(",
+        "    string?[]? righe, string? categoriaFiltro,",
+        "    bool saltaIntestazione)",
         "{",
         "    if (righe == null || righe.Length == 0)",
         "        return \"nessun dato\";",
         "",
-        "    string filtro = (categoriaFiltro ?? string.Empty).Trim();",
+        "    string filtro = (categoriaFiltro ?? \"\").Trim();",
         "    bool haFiltro = filtro.Length > 0;",
+        "    var modo = StringComparison.OrdinalIgnoreCase;",
         "    int inizio = saltaIntestazione ? 1 : 0;",
         "    int conteggio = 0;",
         "    long totaleGenerale = 0;",
@@ -195,26 +214,34 @@
         "",
         "        string[] campi = riga.Split(';');",
         "        if (campi.Length != 4)",
-        "            throw new FormatException(\"Numero di colonne non valido\");",
+        "            throw new FormatException(",
+        "                \"Numero di colonne non valido\");",
         "",
         "        string prodotto = campi[0].Trim();",
         "        string categoria = campi[1].Trim();",
-        "        if (prodotto.Length == 0 || categoria.Length == 0)",
-        "            throw new FormatException(\"Campi testuali vuoti\");",
+        "        if (prodotto.Length == 0 ||",
+        "            categoria.Length == 0)",
+        "            throw new FormatException(",
+        "                \"Campi testuali vuoti\");",
         "",
         "        int qta = int.Parse(campi[2].Trim());",
         "        int prezzo = int.Parse(campi[3].Trim());",
         "        if (qta < 0 || prezzo < 0)",
-        "            throw new FormatException(\"Valori negativi\");",
+        "            throw new FormatException(",
+        "                \"Valori negativi\");",
         "",
         "        long subtotale = qta * prezzo;",
         "        totaleGenerale += subtotale;",
-        "        if (!haFiltro || string.Equals(categoria, filtro, StringComparison.Ordinal))",
+        "        bool match = !haFiltro ||",
+        "            string.Equals(categoria, filtro);",
+        "        if (match)",
         "            totaleFiltro += subtotale;",
         "        conteggio++;",
         "    }",
         "",
-        "    return $\"righe={conteggio}; totale={totaleGenerale}; filtro={totaleFiltro}\";",
+        "    return $\"righe={conteggio}; \" +",
+        "           $\"totale={totaleGenerale}; \" +",
+        "           $\"filtro={totaleFiltro}\";",
         "}"
       ],
       "output": [
@@ -230,44 +257,41 @@
       ],
       "difetti": [
         {
-          "riga": 37,
+          "riga": 44,
           "tipo": "Overflow",
           "indizio": "Controlla i tipi coinvolti nel calcolo del subtotale di ogni riga.",
-          "spiegazione": "qta e prezzo sono entrambi int: il prodotto qta * prezzo trabocca silenziosamente in negativo prima di essere promosso a long quando supera int.MaxValue.",
-          "correzione": "",
-          "trappole": []
+          "spiegazione": "qta e prezzo sono entrambi int: il prodotto qta * prezzo trabocca silenziosamente in negativo prima di essere promosso a long quando supera int.MaxValue."
         },
         {
-          "riga": 39,
+          "riga": 47,
           "tipo": "ConfrontoStringhe",
           "indizio": "Osserva il confronto tra la categoria letta dalla riga e il filtro richiesto.",
-          "spiegazione": "StringComparison.Ordinal rende il filtro di categoria sensibile alle maiuscole, ignorando righe valide quando differisce solo il maiuscolo/minuscolo.",
-          "correzione": "",
-          "trappole": []
+          "spiegazione": "string.Equals senza modo usa il confronto ordinale (sensibile alle maiuscole), ignorando righe valide quando differisce solo il maiuscolo/minuscolo."
         }
       ],
       "input": [
         {
-          "chiamata": "Console.WriteLine(AnalizzaOrdiniCsv(new[] { \"Server;Infra;100000;30000\" }, \"Infra\", false));",
+          "chiamata": "var r = new[] { \"Server;Infra;100000;30000\" };\nConsole.WriteLine(AnalizzaOrdiniCsv(r, \"Infra\", false));",
           "atteso": "righe=1; totale=3000000000; filtro=3000000000",
           "effettivo": "righe=1; totale=-1294967296; filtro=-1294967296"
         },
         {
-          "chiamata": "Console.WriteLine(AnalizzaOrdiniCsv(new[] { \"Cavo;Tech;3;10\", \"Sedia;Arredo;1;50\" }, \"tech\", false));",
+          "chiamata": "var r = new[] {\n    \"Cavo;Tech;3;10\", \"Sedia;Arredo;1;50\"\n};\nConsole.WriteLine(AnalizzaOrdiniCsv(r, \"tech\", false));",
           "atteso": "righe=2; totale=80; filtro=30",
           "effettivo": "righe=2; totale=80; filtro=0"
         },
         {
-          "chiamata": "Console.WriteLine(AnalizzaOrdiniCsv(new[] { \"Licenza;Cloud;50000;50000\" }, \"Cloud\", false));",
+          "chiamata": "var r = new[] { \"Licenza;Cloud;50000;50000\" };\nConsole.WriteLine(AnalizzaOrdiniCsv(r, \"Cloud\", false));",
           "atteso": "righe=1; totale=2500000000; filtro=2500000000",
           "effettivo": "righe=1; totale=-1794967296; filtro=-1794967296"
         },
         {
-          "chiamata": "Console.WriteLine(AnalizzaOrdiniCsv(new[] { \"Header;Cat;Q;P\", \"Penna;Ufficio;5;2\", \"# ignora\" }, \"Ufficio\", true));",
+          "chiamata": "var r = new[] {\n    \"Header;Cat;Q;P\", \"Penna;Ufficio;5;2\", \"# ignora\"\n};\nConsole.WriteLine(AnalizzaOrdiniCsv(r, \"Ufficio\", true));",
           "atteso": "righe=1; totale=10; filtro=10",
           "effettivo": "righe=1; totale=10; filtro=10"
         }
       ]
     }
-  ]
+  ],
+  "linguaggio": "cs"
 }

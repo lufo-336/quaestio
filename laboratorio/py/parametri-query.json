@@ -3,7 +3,7 @@
   "titolo": "Parsing di una query string",
   "livello": "media",
   "requisito": "Estrae un dizionario di coppie chiave=valore da una query string (se contiene '?', usa la parte dopo il primo '?'), ignorando segmenti senza '=' o con chiave vuota dopo il trim. Per le chiavi presenti in chiavi_intere converte il valore con int (lasciando propagare ValueError se non valido); se query è None o vuota restituisce {}.",
-  "chiamata": "print(estrai_parametri(\"https://sito.it?pag=2&tag=py\", {\"pag\"}))\nprint(estrai_parametri(\"?token=ab=cd&&pag=10\", {\"pag\"}))\nprint(estrai_parametri(\"pag=abc&tag=web\", {\"pag\"}))",
+  "chiamata": "print(estrai_parametri(\n    \"https://sito.it?pag=2&tag=py\", {\"pag\"}))\nprint(estrai_parametri(\"?token=ab=cd&&pag=10\", {\"pag\"}))\nprint(estrai_parametri(\"pag=abc&tag=web\", {\"pag\"}))",
   "codiceSano": [
     "def estrai_parametri(query, chiavi_intere):",
     "    if query is None or not query.strip():",
@@ -78,7 +78,7 @@
       ],
       "input": [
         {
-          "chiamata": "print(estrai_parametri(\"pag=x2&limite=5\", {\"pag\", \"limite\"}))",
+          "chiamata": "print(estrai_parametri(\n    \"pag=x2&limite=5\", {\"pag\", \"limite\"}))",
           "atteso": "!ValueError",
           "effettivo": "{'pag': 0, 'limite': 5}"
         },
@@ -88,7 +88,7 @@
           "effettivo": "{'ordine': 'asc', 'pag': 3}"
         },
         {
-          "chiamata": "print(estrai_parametri(\"chiave=a=b&senza_uguale& =vuota\", set()))",
+          "chiamata": "print(estrai_parametri(\n    \"chiave=a=b&senza_uguale& =vuota\", set()))",
           "atteso": "{'chiave': 'a=b'}",
           "effettivo": "{'chiave': 'a=b'}"
         },
@@ -158,7 +158,7 @@
           "effettivo": "{}"
         },
         {
-          "chiamata": "print(estrai_parametri(\"https://app.it?pag=4&v=ok\", {\"pag\"}))",
+          "chiamata": "print(estrai_parametri(\n    \"https://app.it?pag=4&v=ok\", {\"pag\"}))",
           "atteso": "{'pag': 4, 'v': 'ok'}",
           "effettivo": "{'pag': 4, 'v': 'ok'}"
         },
@@ -169,5 +169,6 @@
         }
       ]
     }
-  ]
+  ],
+  "linguaggio": "py"
 }

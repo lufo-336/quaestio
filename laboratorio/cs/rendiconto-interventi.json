@@ -3,7 +3,7 @@
   "titolo": "Rendiconto interventi tecnici",
   "livello": "alta",
   "requisito": "Analizza un array di interventi nel formato \"tecnico;inizio;fine;tariffaOraria\" (date ISO yyyy-MM-ddTHH:mm, ignorando righe nulle o vuote). Restituisce \"non valido\" se righe è nullo o vuoto oppure soglia <= 0; solleva FormatException se i campi o la tariffa non sono validi e ArgumentException se fine <= inizio o tariffaOraria < 0. Filtra per tecnico (ignorando maiuscole/minuscole, o tutti se vuoto) e restituisce conteggio, minuti totali, interventi di almeno soglia minuti e compenso arrotondato a 2 decimali.",
-  "chiamata": "var a = new[] { \"Luca;2026-05-10T09:00;2026-05-10T10:30;40\" };\nConsole.WriteLine(Rendiconto(a, \"luca\", 60));\nvar b = new[] { \"Anna;2026-05-10T08:00;2026-05-10T08:45;30\" };\nConsole.WriteLine(Rendiconto(b, \"Anna\", 30));\nvar c = new[] { \"Luca;2026-05-10T14:00;2026-05-10T15:00;20\" };\nConsole.WriteLine(Rendiconto(c, null, 60));",
+  "chiamata": "var a = new[] {\n    \"Luca;2026-05-10T09:00;2026-05-10T10:30;40\"\n};\nConsole.WriteLine(Rendiconto(a, \"luca\", 60));\nvar b = new[] {\n    \"Anna;2026-05-10T08:00;2026-05-10T08:45;30\"\n};\nConsole.WriteLine(Rendiconto(b, \"Anna\", 30));\nvar c = new[] {\n    \"Luca;2026-05-10T14:00;2026-05-10T15:00;20\"\n};\nConsole.WriteLine(Rendiconto(c, null, 60));",
   "codiceSano": [
     "string Rendiconto(string?[]? righe, string? tec, int soglia)",
     "{",
@@ -137,17 +137,17 @@
           "effettivo": "!NullReferenceException"
         },
         {
-          "chiamata": "var d = new[] { \"A;2026-05-10T09:00;2026-05-10T11:00;30\" };\nConsole.WriteLine(Rendiconto(d, null, 60));",
+          "chiamata": "var d = new[] {\n    \"A;2026-05-10T09:00;2026-05-10T11:00;30\"\n};\nConsole.WriteLine(Rendiconto(d, null, 60));",
           "atteso": "n=1; min=120; soglia=1; eur=60",
           "effettivo": "n=1; min=0; soglia=0; eur=0"
         },
         {
-          "chiamata": "var d = new[] { \"A;2026-05-10T09:00;2026-05-10T09:45;30\" };\nConsole.WriteLine(Rendiconto(d, null, 30));",
+          "chiamata": "var d = new[] {\n    \"A;2026-05-10T09:00;2026-05-10T09:45;30\"\n};\nConsole.WriteLine(Rendiconto(d, null, 30));",
           "atteso": "n=1; min=45; soglia=1; eur=22.5",
           "effettivo": "n=1; min=45; soglia=1; eur=22"
         },
         {
-          "chiamata": "var d = new[] { \"A;2026-05-10T09:00;2026-05-10T09:30;40\" };\nConsole.WriteLine(Rendiconto(d, \"a\", 30));",
+          "chiamata": "var d = new[] {\n    \"A;2026-05-10T09:00;2026-05-10T09:30;40\"\n};\nConsole.WriteLine(Rendiconto(d, \"a\", 30));",
           "atteso": "n=1; min=30; soglia=1; eur=20",
           "effettivo": "n=1; min=30; soglia=1; eur=20"
         }
@@ -234,22 +234,22 @@
       ],
       "input": [
         {
-          "chiamata": "var d = new[] { \"A;2026-05-10T09:00;2026-05-10T09:30;-20\" };\nConsole.WriteLine(Rendiconto(d, null, 30));",
+          "chiamata": "var d = new[] {\n    \"A;2026-05-10T09:00;2026-05-10T09:30;-20\"\n};\nConsole.WriteLine(Rendiconto(d, null, 30));",
           "atteso": "!ArgumentException",
           "effettivo": "n=1; min=30; soglia=1; eur=-10"
         },
         {
-          "chiamata": "var d = new[] {\"A;2026-01-01T00:00;2026-01-31T00:00;50000\"};\nConsole.WriteLine(Rendiconto(d, null, 60));",
+          "chiamata": "var d = new[] {\n    \"A;2026-01-01T00:00;2026-01-31T00:00;50000\"\n};\nConsole.WriteLine(Rendiconto(d, null, 60));",
           "atteso": "n=1; min=43200; soglia=1; eur=36000000",
           "effettivo": "n=1; min=43200; soglia=1; eur=-35582788.27"
         },
         {
-          "chiamata": "var d = new[] {\"Luca;2026-05-10T09:00;2026-05-10T10:00;40\"};\nConsole.WriteLine(Rendiconto(d, \"luca\", 60));",
+          "chiamata": "var d = new[] {\n    \"Luca;2026-05-10T09:00;2026-05-10T10:00;40\"\n};\nConsole.WriteLine(Rendiconto(d, \"luca\", 60));",
           "atteso": "n=1; min=60; soglia=1; eur=40",
           "effettivo": "n=0; min=0; soglia=0; eur=0"
         },
         {
-          "chiamata": "var d = new[] {\"Anna;2026-05-10T09:00;2026-05-10T10:00;40\"};\nConsole.WriteLine(Rendiconto(d, \"Anna\", 60));",
+          "chiamata": "var d = new[] {\n    \"Anna;2026-05-10T09:00;2026-05-10T10:00;40\"\n};\nConsole.WriteLine(Rendiconto(d, \"Anna\", 60));",
           "atteso": "n=1; min=60; soglia=1; eur=40",
           "effettivo": "n=1; min=60; soglia=1; eur=40"
         }

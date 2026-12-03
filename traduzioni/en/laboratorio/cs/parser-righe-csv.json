@@ -26,7 +26,7 @@
         },
         {
           "indizio": "Look at how each row's category is compared against the requested filter.",
-          "spiegazione": "StringComparison.Ordinal makes category matching case-sensitive, skipping valid rows that only differ in letter case."
+          "spiegazione": "Calling string.Equals without modo uses Ordinal comparison (case-sensitive), skipping valid rows that only differ in letter case."
         }
       ]
     }
