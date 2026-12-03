@@ -34,6 +34,7 @@
 ---
 
 ### Task 1: Modello del repository, parser, comandi dello stage 1
+- [x] Fatto 2026-12-03 (agy): file `wsa.quiz.core/Models/Laboratorio/Git/CommitSim.cs`, `wsa.quiz.core/Models/Laboratorio/Git/EsitoComando.cs`, `wsa.quiz.core/Models/Laboratorio/Git/RepoSimulato.cs`, `wsa.quiz.core/Services/Git/ParserComandiGit.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `wsa.quiz.core/Risorse/Strings.en.resx`, `wsa.quiz.core.tests/Git/ParserComandiGitTests.cs`, `wsa.quiz.core.tests/Git/SimulatoreStage1Tests.cs` — verifica (Claude): `dotnet test wsa.quiz.core.tests` 359/359 verdi (46 nuovi Git)
 
 **Files:**
 - Create: `wsa.quiz.core/Models/Laboratorio/Git/RepoSimulato.cs` (stato + `Esegui`), `CommitSim.cs`, `EsitoComando.cs`

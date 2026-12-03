@@ -493,4 +493,42 @@
   <data name="Lab_Arch_SuggerimentoRompilo" xml:space="preserve"><value>Scegli l'evento che fa emergere un difetto dell'architettura.</value></data>
   <data name="Lab_Arch_EsponeBadge" xml:space="preserve"><value>Espone il difetto</value></data>
   <data name="Lab_Arch_CosaSuccede" xml:space="preserve"><value>Cosa succede</value></data>
+  <data name="Git_Msg_ComandoVuoto" xml:space="preserve"><value>Comando vuoto.</value></data>
+  <data name="Git_Msg_VirgoletteNonChiuse" xml:space="preserve"><value>Virgolette non chiuse nella riga di comando.</value></data>
+  <data name="Git_Msg_PrefissoGitMancante" xml:space="preserve"><value>I comandi git devono iniziare con 'git' (es. 'git {0}').</value></data>
+  <data name="Git_Msg_ComandoIncompleto" xml:space="preserve"><value>Specifica un comando dopo 'git' (es. 'git status').</value></data>
+  <data name="Git_Msg_ComandoFintoConGit" xml:space="preserve"><value>'{0}' è un comando sui file e si usa senza 'git'.</value></data>
+  <data name="Git_Msg_ComandoSconosciuto" xml:space="preserve"><value>Comando non riconosciuto: '{0}'.</value></data>
+  <data name="Git_Msg_OpzioneSconosciuta" xml:space="preserve"><value>Opzione non riconosciuta per '{0}': {1}</value></data>
+  <data name="Git_Msg_ArgomentiNonValidi" xml:space="preserve"><value>Argomenti non validi per '{0}'.</value></data>
+  <data name="Git_Msg_NomeFileNonValido" xml:space="preserve"><value>Nome file non valido: '{0}'.</value></data>
+  <data name="Git_Msg_FileGiaEsistente" xml:space="preserve"><value>Il file '{0}' esiste già nella directory di lavoro.</value></data>
+  <data name="Git_Msg_FileNonTrovato" xml:space="preserve"><value>File non trovato: '{0}'.</value></data>
+  <data name="Git_Msg_NumeroRigaNonValido" xml:space="preserve"><value>Numero di riga non valido per '{0}': {1} (righe disponibili: {2}).</value></data>
+  <data name="Git_Msg_FileCreato" xml:space="preserve"><value>Creato '{0}'.</value></data>
+  <data name="Git_Msg_FileModificato" xml:space="preserve"><value>Modificato '{0}'.</value></data>
+  <data name="Git_Msg_FileEliminato" xml:space="preserve"><value>Eliminato '{0}'.</value></data>
+  <data name="Git_Msg_AddNessunFile" xml:space="preserve"><value>Nessun file specificato: usa 'git add &lt;file&gt;' o 'git add .'.</value></data>
+  <data name="Git_Msg_AddFileInesistente" xml:space="preserve"><value>Il percorso '{0}' non corrisponde ad alcun file.</value></data>
+  <data name="Git_Msg_AddEseguito" xml:space="preserve"><value>Aggiornato lo staging.</value></data>
+  <data name="Git_Msg_AddNessunaModifica" xml:space="preserve"><value>Nessuna modifica aggiunta allo staging.</value></data>
+  <data name="Git_Msg_CommitSenzaM" xml:space="preserve"><value>Specifica un messaggio di commit con -m "...".</value></data>
+  <data name="Git_Msg_CommitMessaggioMancante" xml:space="preserve"><value>Manca il testo del messaggio dopo -m.</value></data>
+  <data name="Git_Msg_CommitMessaggioVuoto" xml:space="preserve"><value>Commit annullato: messaggio vuoto.</value></data>
+  <data name="Git_Msg_CommitNienteInStaging" xml:space="preserve"><value>Niente da committare nello staging (usa 'git add' per preparare le modifiche).</value></data>
+  <data name="Git_Msg_StatusSulBranch" xml:space="preserve"><value>Sul branch {0}</value></data>
+  <data name="Git_Msg_StatusHeadStaccato" xml:space="preserve"><value>HEAD staccato su {0}</value></data>
+  <data name="Git_Msg_StatusNessunCommit" xml:space="preserve"><value>Nessun commit ancora</value></data>
+  <data name="Git_Msg_StatusInStaging" xml:space="preserve"><value>Modifiche in staging (pronte per il commit):</value></data>
+  <data name="Git_Msg_StatusModificati" xml:space="preserve"><value>Modifiche non in staging (nella working directory):</value></data>
+  <data name="Git_Msg_StatusNonTracciati" xml:space="preserve"><value>File non tracciati:</value></data>
+  <data name="Git_Msg_StatusInConflitto" xml:space="preserve"><value>File in conflitto:</value></data>
+  <data name="Git_Msg_StatusPulito" xml:space="preserve"><value>Albero di lavoro pulito, niente da committare.</value></data>
+  <data name="Git_Msg_StatusNuovo" xml:space="preserve"><value>nuovo file</value></data>
+  <data name="Git_Msg_StatusModificato" xml:space="preserve"><value>modificato</value></data>
+  <data name="Git_Msg_StatusEliminato" xml:space="preserve"><value>eliminato</value></data>
+  <data name="Git_Msg_StatusInConflittoEtichetta" xml:space="preserve"><value>conflitto</value></data>
+  <data name="Git_Msg_LogNessunCommit" xml:space="preserve"><value>Il branch '{0}' non ha ancora alcun commit.</value></data>
+  <data name="Git_Msg_LogVuoto" xml:space="preserve"><value>Nessun commit presente nel repository.</value></data>
+  <data name="Git_Msg_DiffNessunaDifferenza" xml:space="preserve"><value>Nessuna differenza.</value></data>
 </root>
