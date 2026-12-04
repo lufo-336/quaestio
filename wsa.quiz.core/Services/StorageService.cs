@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Wsa.Quiz.Core.Models;
 using Wsa.Quiz.Core.Models.Laboratorio;
+using Wsa.Quiz.Core.Models.Laboratorio.Git;
 using Wsa.Quiz.Core.Risorse;
 
 namespace Wsa.Quiz.Core.Services;
@@ -21,6 +22,7 @@ public class StorageService
     private readonly string _filePausa;
     private readonly string _filePausaLab;
     private readonly string _filePreferenze;
+    private readonly string _fileProgressoGit;
 
     /// <summary>
     /// Se valorizzata (head WebAssembly), viene chiamata dopo ogni scrittura
@@ -84,8 +86,9 @@ public class StorageService
         _cartellaUtente = Path.GetFullPath(cartellaUtente);
         _fileCronologia = Path.GetFullPath(Path.Combine(_cartellaUtente, "cronologia.json"));
         _filePausa      = Path.GetFullPath(Path.Combine(_cartellaUtente, "quiz_in_pausa.json"));
-        _filePausaLab   = Path.GetFullPath(Path.Combine(_cartellaUtente, "laboratorio_in_pausa.json"));
-        _filePreferenze = Path.GetFullPath(Path.Combine(_cartellaUtente, "preferenze.json"));
+        _filePausaLab     = Path.GetFullPath(Path.Combine(_cartellaUtente, "laboratorio_in_pausa.json"));
+        _filePreferenze   = Path.GetFullPath(Path.Combine(_cartellaUtente, "preferenze.json"));
+        _fileProgressoGit = Path.GetFullPath(Path.Combine(_cartellaUtente, "laboratorio_git.json"));
 
         // Validazione anti-directory-traversal sui file utente.
         static string ConSep(string dir) => dir.EndsWith(Path.DirectorySeparatorChar) ? dir : dir + Path.DirectorySeparatorChar;
@@ -97,6 +100,8 @@ public class StorageService
             throw new ArgumentException("Percorso laboratorio_in_pausa.json fuori dalla cartella utente.", nameof(cartellaUtente));
         if (!_filePreferenze.StartsWith(ConSep(_cartellaUtente), StringComparison.Ordinal))
             throw new ArgumentException("Percorso preferenze.json fuori dalla cartella utente.", nameof(cartellaUtente));
+        if (!_fileProgressoGit.StartsWith(ConSep(_cartellaUtente), StringComparison.Ordinal))
+            throw new ArgumentException("Percorso laboratorio_git.json fuori dalla cartella utente.", nameof(cartellaUtente));
 
         if (!Directory.Exists(_cartellaUtente))
             Directory.CreateDirectory(_cartellaUtente);
@@ -576,5 +581,49 @@ public class StorageService
     {
         string json = JsonSerializer.Serialize(preferenze, OpzioniScrittura);
         ScriviAtomico(_filePreferenze, json);
+    }
+
+    // ---------------------------------------------------------------- LABORATORIO GIT
+
+    /// <summary>
+    /// Carica il progresso del Laboratorio di git da <c>laboratorio_git.json</c>.
+    /// Se il file è assente, vuoto o illeggibile, restituisce un progresso vuoto senza eccezioni.
+    /// </summary>
+    public ProgressoGit CaricaProgressoGit()
+    {
+        if (!File.Exists(_fileProgressoGit)) return new ProgressoGit();
+        try
+        {
+            string json = LeggiFileCondiviso(_fileProgressoGit);
+            if (string.IsNullOrWhiteSpace(json)) return new ProgressoGit();
+
+            var progresso = JsonSerializer.Deserialize<ProgressoGit>(json, OpzioniLettura) ?? new ProgressoGit();
+            progresso.Completati ??= new(StringComparer.Ordinal);
+            foreach (var chiave in progresso.Completati
+                         .Where(kv => string.IsNullOrWhiteSpace(kv.Key) || kv.Value is null || kv.Value.MiglioriComandi < 0)
+                         .Select(kv => kv.Key)
+                         .ToList())
+            {
+                progresso.Completati.Remove(chiave);
+            }
+            return progresso;
+        }
+        catch
+        {
+            // File assente/corrotto: non blocco l'app, ricomincio da percorso vuoto.
+            return new ProgressoGit();
+        }
+    }
+
+    /// <summary>
+    /// Salva il progresso del Laboratorio di git in <c>laboratorio_git.json</c>
+    /// mediante scrittura atomica (notificando anche <see cref="OnFilePersisted"/> su WebAssembly).
+    /// </summary>
+    public void SalvaProgressoGit(ProgressoGit progresso)
+    {
+        ArgumentNullException.ThrowIfNull(progresso);
+        progresso.Completati ??= new(StringComparer.Ordinal);
+        string json = JsonSerializer.Serialize(progresso, OpzioniScrittura);
+        ScriviAtomico(_fileProgressoGit, json);
     }
 }

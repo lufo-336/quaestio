@@ -114,6 +114,7 @@
 - [ ] **Step 5:** Commit `feat(git): condizioni, livelli e servizio di caricamento`.
 
 ### Task 6: Progresso
+- [x] Fatto 2026-12-04 (agy): file `wsa.quiz.core/Services/StorageService.cs`, `wsa.quiz.core.tests/Git/ProgressoGitTests.cs` — verifica (Claude): diff di StorageService letto (solo aggiunte, stesso schema delle preferenze; WebAssembly ha la reflection JSON attiva); `dotnet test --filter Git|Storage` 168/168 verdi; suite intera interrotta per memoria esaurita, DA RILANCIARE
 
 **Files:** Create `wsa.quiz.core/Models/Laboratorio/Git/ProgressoGit.cs`; Modify `wsa.quiz.core/Services/StorageService.cs`; Test `wsa.quiz.core.tests/Git/ProgressoGitTests.cs`
 
