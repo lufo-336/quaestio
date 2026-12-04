@@ -125,6 +125,7 @@
 - [ ] **Step 5:** Commit `feat(git): progresso del percorso`.
 
 ### Task 7: Confronto con git vero
+- [x] Fatto 2026-12-04 (agy): file `wsa.quiz.core.tests/Git/EsecutoreGitVero.cs`, `wsa.quiz.core.tests/Git/GitVeroTests.cs` — verifica (Claude): 21 test GitVero verdi; mutazione di prova (reset --mixed trattato come --soft) rilevata; aggiunto controllo sui comandi finti rifiutati; suite intera 502/502
 
 **Files:** Create `wsa.quiz.core.tests/Git/GitVeroTests.cs` (+ helper `EsecutoreGitVero.cs`), `[Trait("Categoria", "GitVero")]`
 
