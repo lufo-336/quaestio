@@ -57,7 +57,7 @@
 - [ ] **Step 5:** Commit `feat(git): modello del repository simulato e comandi base`.
 
 ### Task 2: Branch, merge riga per riga, conflitti (stage 2)
-- [x] Fatto 2026-12-03 (agy): file `wsa.quiz.core/Services/Git/FusioneRighe.cs`, `wsa.quiz.core/Models/Laboratorio/Git/RepoSimulato.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `wsa.quiz.core/Risorse/Strings.en.resx`, `wsa.quiz.core.tests/Git/FusioneRigheTests.cs`, `wsa.quiz.core.tests/Git/SimulatoreStage2Tests.cs`, `wsa.quiz.core.tests/Git/SimulatoreStage1Tests.cs` — verifica: non eseguita (sessione headless senza shell: build e test demandati al processo chiamante); file riletti.
+- [x] Fatto 2026-12-03 (agy): file `wsa.quiz.core/Services/Git/FusioneRighe.cs`, `wsa.quiz.core/Models/Laboratorio/Git/RepoSimulato.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `wsa.quiz.core/Risorse/Strings.en.resx`, `wsa.quiz.core.tests/Git/FusioneRigheTests.cs`, `wsa.quiz.core.tests/Git/SimulatoreStage2Tests.cs`, `wsa.quiz.core.tests/Git/SimulatoreStage1Tests.cs` — verifica (Claude): `FusioneRighe` corretto (unione dei conflitti separati da ≤3 righe, confronto con `git merge-file` su 12.000 casi), test dei conflitti vicini/lontani; `dotnet test wsa.quiz.core.tests` 388/388 verdi
 
 **Files:**
 - Create: `wsa.quiz.core/Services/Git/FusioneRighe.cs` (diff3 a blocchi)

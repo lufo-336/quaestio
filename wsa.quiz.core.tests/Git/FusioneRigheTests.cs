@@ -142,11 +142,32 @@ public class FusioneRigheTests
     }
 
     [Fact]
-    public void Fondi_BlocchiConflittoMultipli_MantieneOrdineERigheComuni()
+    public void Fondi_ConflittiSeparatiDaTreRighe_SiUnisconoInUnBlocco()
     {
+        // Come git (xdl_simplify_non_conflicts): conflitti separati da <= 3 righe
+        // comuni diventano un solo blocco che include le righe in mezzo.
         var baseRighe = new[] { "r1", "r2", "r3", "r4", "r5" };
         var nostro = new[] { "r1-O", "r2", "r3", "r4-O", "r5" };
         var loro = new[] { "r1-T", "r2", "r3", "r4-T", "r5" };
+
+        var res = FusioneRighe.Fondi(baseRighe, nostro, loro);
+
+        Assert.True(res.Conflitto);
+        Assert.Equal(2, res.Blocchi.Count);
+        Assert.True(res.Blocchi[0].EConflitto);
+        Assert.Equal(new[] { "r1-O", "r2", "r3", "r4-O" }, res.Blocchi[0].Nostro);
+        Assert.Equal(new[] { "r1-T", "r2", "r3", "r4-T" }, res.Blocchi[0].Loro);
+
+        Assert.False(res.Blocchi[1].EConflitto);
+        Assert.Equal(new[] { "r5" }, res.Blocchi[1].Comune);
+    }
+
+    [Fact]
+    public void Fondi_ConflittiSeparatiDaQuattroRighe_RestanoBlocchiDistinti()
+    {
+        var baseRighe = new[] { "r1", "r2", "r3", "r4", "r5", "r6", "r7" };
+        var nostro = new[] { "r1-O", "r2", "r3", "r4", "r5", "r6-O", "r7" };
+        var loro = new[] { "r1-T", "r2", "r3", "r4", "r5", "r6-T", "r7" };
 
         var res = FusioneRighe.Fondi(baseRighe, nostro, loro);
 
@@ -157,13 +178,13 @@ public class FusioneRigheTests
         Assert.Equal(new[] { "r1-T" }, res.Blocchi[0].Loro);
 
         Assert.False(res.Blocchi[1].EConflitto);
-        Assert.Equal(new[] { "r2", "r3" }, res.Blocchi[1].Comune);
+        Assert.Equal(new[] { "r2", "r3", "r4", "r5" }, res.Blocchi[1].Comune);
 
         Assert.True(res.Blocchi[2].EConflitto);
-        Assert.Equal(new[] { "r4-O" }, res.Blocchi[2].Nostro);
-        Assert.Equal(new[] { "r4-T" }, res.Blocchi[2].Loro);
+        Assert.Equal(new[] { "r6-O" }, res.Blocchi[2].Nostro);
+        Assert.Equal(new[] { "r6-T" }, res.Blocchi[2].Loro);
 
         Assert.False(res.Blocchi[3].EConflitto);
-        Assert.Equal(new[] { "r5" }, res.Blocchi[3].Comune);
+        Assert.Equal(new[] { "r7" }, res.Blocchi[3].Comune);
     }
 }
