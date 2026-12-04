@@ -565,4 +565,25 @@
   <data name="Git_Conflitto_LatoLoro_Rebase" xml:space="preserve"><value>reapplied commit: {0}</value></data>
   <data name="Git_Conflitto_LatoNostro_CherryPick" xml:space="preserve"><value>yours (HEAD)</value></data>
   <data name="Git_Conflitto_LatoLoro_CherryPick" xml:space="preserve"><value>picked commit: {0}</value></data>
+  <data name="Git_Msg_RestoreNessunFile" xml:space="preserve"><value>Nothing specified: use 'git restore &lt;file&gt;' or 'git restore --staged &lt;file&gt;'.</value></data>
+  <data name="Git_Msg_RestoreFileInesistente" xml:space="preserve"><value>Pathspec '{0}' did not match any file(s) known to git.</value></data>
+  <data name="Git_Msg_RestoreStagedNessunCommit" xml:space="preserve"><value>Cannot run 'git restore --staged' before the initial commit.</value></data>
+  <data name="Git_Msg_RestoreFileInConflitto" xml:space="preserve"><value>Path '{0}' is unmerged: resolve conflicts and run 'git add {0}'.</value></data>
+  <data name="Git_Msg_RestoreLavoroEseguito" xml:space="preserve"><value>Restored file(s) in the working directory.</value></data>
+  <data name="Git_Msg_RestoreStagedEseguito" xml:space="preserve"><value>Unstaged file(s) from the staging area.</value></data>
+  <data name="Git_Msg_RestoreNessunaModifica" xml:space="preserve"><value>Nothing to restore.</value></data>
+  <data name="Git_Msg_RevertNessunCommit" xml:space="preserve"><value>Cannot revert before the initial commit.</value></data>
+  <data name="Git_Msg_RevertRiferimentoNonValido" xml:space="preserve"><value>Bad revision '{0}' for 'git revert'.</value></data>
+  <data name="Git_Msg_RevertCommitDiMerge" xml:space="preserve"><value>Commit '{0}' is a merge commit and cannot be reverted without specifying a mainline parent.</value></data>
+  <data name="Git_Msg_RevertModificheLocali" xml:space="preserve"><value>Revert aborted: local changes to '{0}' would be overwritten.</value></data>
+  <data name="Git_Msg_RevertNonTracciati" xml:space="preserve"><value>Revert aborted: untracked file '{0}' would be overwritten.</value></data>
+  <data name="Git_Msg_RevertConflitto" xml:space="preserve"><value>Revert refused: reverting '{0}' conflicts with the current history.</value></data>
+  <data name="Git_Msg_RevertNessunaModifica" xml:space="preserve"><value>Nothing to commit: changes from '{0}' are already absent.</value></data>
+  <data name="Git_Msg_ResetModiIncompatibili" xml:space="preserve"><value>Cannot combine --soft, --mixed, and --hard.</value></data>
+  <data name="Git_Msg_ResetSoftDuranteOperazione" xml:space="preserve"><value>Cannot do a soft reset in the middle of an operation.</value></data>
+  <data name="Git_Msg_ResetNessunCommit" xml:space="preserve"><value>Failed to resolve '{0}' before the initial commit.</value></data>
+  <data name="Git_Msg_ResetRiferimentoNonValido" xml:space="preserve"><value>Ambiguous argument '{0}': unknown revision.</value></data>
+  <data name="Git_Msg_ResetEseguito" xml:space="preserve"><value>HEAD is now at {0}.</value></data>
+  <data name="Git_Msg_ResetUnstagedPrimaDelPrimoCommit" xml:space="preserve"><value>Unstaged changes before initial commit.</value></data>
+  <data name="Git_Msg_ReflogVuoto" xml:space="preserve"><value>Reflog is empty (no commits yet).</value></data>
 </root>

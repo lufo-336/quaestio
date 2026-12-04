@@ -74,6 +74,7 @@
 - [ ] **Step 5:** Commit `feat(git): branch, merge a 3 vie riga per riga e conflitti`.
 
 ### Task 3: Annullare (stage 3)
+- [x] Fatto 2026-12-04 (agy): file `wsa.quiz.core/Models/Laboratorio/Git/RepoSimulato.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `wsa.quiz.core/Risorse/Strings.en.resx`, `wsa.quiz.core.tests/Git/SimulatoreStage3Tests.cs` — verifica (Claude): diff di RepoSimulato letto (merge a 3 vie estratto in `FondiAlberiTreVie` senza cambi); `dotnet test wsa.quiz.core.tests` 407/407 verdi (19 nuovi). Revert in conflitto rifiutato (non in spec)
 
 **Files:** Modify `RepoSimulato.cs`; Test `wsa.quiz.core.tests/Git/SimulatoreStage3Tests.cs`
 
