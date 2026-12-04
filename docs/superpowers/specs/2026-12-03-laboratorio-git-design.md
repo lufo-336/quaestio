@@ -156,7 +156,7 @@ fatto con `reset --soft` + `commit` produce un commit con **l'unione** degli id 
 del commit corretto e aggiunge quelli delle nuove modifiche.
 
 **Conflitto durante il rebase**: HEAD è staccato sulla base; i commit successivi non esistono ancora finché non si
-continua; se la risoluzione non lascia differenze, `--continue` chiede `--skip` come git.
+continua; se la risoluzione non lascia differenze, `--continue` scarta il commit e prosegue (git 2.56, backend merge: verificato il 4/12; la spec diceva "chiede `--skip`", che era il vecchio backend apply). `rebase` salta anche i commit la cui patch è già nell'upstream (patch-id, "skipped previously applied commit"). `cherry-pick` invece, se la risoluzione non lascia differenze, rifiuta `--continue` come git.
 
 ### 5.4 Condizioni
 Vocabolario fisso *(il builder può aggiungere voci, sempre con test)*, valutato sullo stato del simulatore, ognuna con

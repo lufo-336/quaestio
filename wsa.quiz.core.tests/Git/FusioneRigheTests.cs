@@ -187,4 +187,23 @@ public class FusioneRigheTests
         Assert.False(res.Blocchi[3].EConflitto);
         Assert.Equal(new[] { "r7" }, res.Blocchi[3].Comune);
     }
+
+    [Fact]
+    public void Fondi_ModificaDiUnLatoFraDueConflitti_RestanoSeparati()
+    {
+        // Come git (verificato con git merge-file): la cancellazione di r3 da un lato solo
+        // è una modifica a sé e impedisce di riunire i due conflitti vicini.
+        var baseRighe = new[] { "r1", "r2", "r3", "r4", "r5", "r6" };
+        var nostro = new[] { "r2", "r4", "r6" };
+        var loro = new[] { "r1-T", "r2", "r3", "r4", "nuova", "r5", "r6" };
+
+        var res = FusioneRighe.Fondi(baseRighe, nostro, loro);
+
+        var conflitti = res.Blocchi.Where(b => b.EConflitto).ToList();
+        Assert.Equal(2, conflitti.Count);
+        Assert.Empty(conflitti[0].Nostro!);
+        Assert.Equal(new[] { "r1-T" }, conflitti[0].Loro);
+        Assert.Empty(conflitti[1].Nostro!);
+        Assert.Equal(new[] { "nuova", "r5" }, conflitti[1].Loro);
+    }
 }

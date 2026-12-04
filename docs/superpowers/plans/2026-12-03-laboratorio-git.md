@@ -25,7 +25,7 @@
 
 ## Review Focus
 
-- **Rebase in conflitto:** lati etichettati "base: main (HEAD)" / "commit riapplicato: C3"; `git commit` rifiutato; `--skip` quando la risoluzione non lascia differenze. → test in Task 4.
+- **Rebase in conflitto:** lati etichettati "base: main (HEAD)" / "commit riapplicato: C3"; `git commit` rifiutato; `--continue` scarta il commit quando la risoluzione non lascia differenze (come git 2.56). → test in Task 4.
 - **Riga di comando sporca** (virgolette non chiuse, spazi doppi, maiuscole `Git`, comando vuoto, opzioni sconosciute): messaggio d'errore, nessuna eccezione, stato invariato. → test in Task 1 (`Parser_InputSporco_*`).
 - **File di progresso rovinato** o assente: percorso da capo, nessun crash; su WebAssembly il progresso sopravvive al ricaricamento. → test in Task 6, prova nel browser in Task 11.
 - **Telefono con tastiera aperta:** la riga di comando e i chip restano visibili; la barra in basso è nascosta durante il livello. → prova `adb` in Task 11.
@@ -85,6 +85,7 @@
 - [ ] **Step 5:** Commit `feat(git): restore, revert, reset e reflog`.
 
 ### Task 4: Rebase, cherry-pick, amend, HEAD staccato (stage 4)
+- [x] Fatto 2026-12-04 (agy): file `wsa.quiz.core/Models/Laboratorio/Git/RepoSimulato.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `wsa.quiz.core/Risorse/Strings.en.resx`, `wsa.quiz.core.tests/Git/SimulatoreStage4Tests.cs` — verifica (Claude): aggiunti `git branch <nome> <partenza>`, salto delle patch già nell'upstream (patch-id) e `rebase --continue` senza differenze = commit scartato (git 2.56, non "chiede --skip"); corretto `FusioneRighe` (una modifica di un lato fra due conflitti li tiene separati); confronto casuale col rebase di git vero: 0/300 e 6/1800 differenze, tutte con righe ripetute (git usa il diff histogram); `dotnet test wsa.quiz.core.tests` 434/434 verdi
 
 **Files:** Modify `RepoSimulato.cs`; Test `wsa.quiz.core.tests/Git/SimulatoreStage4Tests.cs`
 
@@ -129,6 +130,7 @@
 
 - [ ] **Step 1:** Theory sulle sequenze di prova (almeno 15: una per comportamento chiave dei Task 1–4, conflitti compresi) + Theory su `laboratorio/git/*.json` (preparazione + soluzione).
 - [ ] **Step 2:** eseguire; ogni differenza si corregge **nel simulatore** (git vero vince), con un test unitario nel Task di competenza.
+  Limite noto (4/12): con **righe ripetute** nei file il diff LCS del simulatore può allineare diversamente dal diff histogram di git (merge/rebase) → nelle sequenze di prova e nei livelli usare righe tutte diverse. Harness di confronto casuale del rebase: `/tmp/fuzzrebase/fuzz.cs` (da ricreare se serve, vedi memoria).
 - [ ] **Step 3:** suite intera verde.
 - [ ] **Step 4:** Commit `test(git): confronto del simulatore con git vero`.
 
@@ -136,7 +138,7 @@
 
 **Files:** Create `generazione-laboratorio/GUIDA_LIVELLI_GIT.md`, `laboratorio/git/stage.json`, `laboratorio/git/*.json` (≈ 18), `traduzioni/en/laboratorio/git/*.json`
 
-- [ ] **Step 1:** Guida: formato con esempio completo, condizioni, regole di spec §5.3–5.5, una cosa nuova per livello, preparazione minima, testi brevi; elenco proposto dei livelli (4–5 per stage) coerente con il mockup 1B.
+- [ ] **Step 1:** Guida: formato con esempio completo, condizioni, regole di spec §5.3–5.5 (nei file dei livelli **righe tutte diverse**, vedi Task 7), una cosa nuova per livello, preparazione minima, testi brevi; elenco proposto dei livelli (4–5 per stage) coerente con il mockup 1B.
 - [ ] **Step 2:** `stage.json` con la mappatura di spec §5.1 e l'elenco esplicito degli id dello stage 4 (cercati in `domande/versioncontrol/versioncontrol_domande.json`: rebase, storia, reflog, cherry-pick).
 - [ ] **Step 3:** livelli con agy; `dotnet test wsa.quiz.core.tests --filter "FullyQualifiedName~Git"` (coerenza **e** git vero) verde.
 - [ ] **Step 4:** review di un secondo modello ("un docente di git troverebbe questo livello fuorviante?"); correzioni; test.

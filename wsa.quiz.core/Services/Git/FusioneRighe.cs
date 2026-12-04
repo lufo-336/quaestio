@@ -48,7 +48,7 @@ public static class FusioneRighe
         var modNostro = CalcolaModifiche(baseRighe, nostroRighe);
         var modLoro = CalcolaModifiche(baseRighe, loroRighe);
 
-        var blocchiRaw = new List<BloccoFusione>();
+        var blocchiRaw = new List<Pezzo>();
         int io = 0;
         int it = 0;
         int cursoreBase = 0;
@@ -61,7 +61,7 @@ public static class FusioneRighe
 
             if (cursoreBase < prossimoInizio)
             {
-                blocchiRaw.Add(CreaComune(EstraiFetta(baseRighe, cursoreBase, prossimoInizio)));
+                blocchiRaw.Add(Neutro(EstraiFetta(baseRighe, cursoreBase, prossimoInizio)));
                 cursoreBase = prossimoInizio;
             }
 
@@ -98,12 +98,12 @@ public static class FusioneRighe
             if (haNostro && !haLoro)
             {
                 var lato = RicostruisciRegione(baseRighe, nostroRighe, modNostro, oInizioIdx, io, rInizio, rFine);
-                blocchiRaw.Add(CreaComune(lato));
+                blocchiRaw.Add(Modifica(lato));
             }
             else if (!haNostro && haLoro)
             {
                 var lato = RicostruisciRegione(baseRighe, loroRighe, modLoro, tInizioIdx, it, rInizio, rFine);
-                blocchiRaw.Add(CreaComune(lato));
+                blocchiRaw.Add(Modifica(lato));
             }
             else
             {
@@ -112,7 +112,7 @@ public static class FusioneRighe
 
                 if (LineeUguali(latoNostro, latoLoro))
                 {
-                    blocchiRaw.Add(CreaComune(latoNostro));
+                    blocchiRaw.Add(Modifica(latoNostro));
                 }
                 else
                 {
@@ -124,7 +124,7 @@ public static class FusioneRighe
         }
 
         if (cursoreBase < baseRighe.Count)
-            blocchiRaw.Add(CreaComune(EstraiFetta(baseRighe, cursoreBase, baseRighe.Count)));
+            blocchiRaw.Add(Neutro(EstraiFetta(baseRighe, cursoreBase, baseRighe.Count)));
 
         var blocchi = RiunisciConflittiVicini(CompattaBlocchiComuni(blocchiRaw));
         bool conflitto = blocchi.Any(b => b.EConflitto);
@@ -233,7 +233,7 @@ public static class FusioneRighe
     private static void RaffinaConflitto(
         IReadOnlyList<string> nostro,
         IReadOnlyList<string> loro,
-        List<BloccoFusione> destinazione)
+        List<Pezzo> destinazione)
     {
         int prefisso = 0;
         int minLen = Math.Min(nostro.Count, loro.Count);
@@ -248,7 +248,7 @@ public static class FusioneRighe
         }
 
         if (prefisso > 0)
-            destinazione.Add(CreaComune(EstraiFetta(nostro, 0, prefisso)));
+            destinazione.Add(Neutro(EstraiFetta(nostro, 0, prefisso)));
 
         var midNostro = EstraiFetta(nostro, prefisso, nostro.Count - suffisso);
         var midLoro = EstraiFetta(loro, prefisso, loro.Count - suffisso);
@@ -264,7 +264,7 @@ public static class FusioneRighe
             var runComuni = EstraiRunComuni(matches);
             if (runComuni.Count == 0)
             {
-                destinazione.Add(CreaConflitto(midNostro, midLoro));
+                destinazione.Add(Conflitto(midNostro, midLoro));
             }
             else
             {
@@ -274,20 +274,20 @@ public static class FusioneRighe
                 foreach (var (oStart, tStart, len) in runComuni)
                 {
                     if (curO < oStart || curT < tStart)
-                        destinazione.Add(CreaConflitto(EstraiFetta(midNostro, curO, oStart), EstraiFetta(midLoro, curT, tStart)));
+                        destinazione.Add(Conflitto(EstraiFetta(midNostro, curO, oStart), EstraiFetta(midLoro, curT, tStart)));
 
-                    destinazione.Add(CreaComune(EstraiFetta(midNostro, oStart, oStart + len)));
+                    destinazione.Add(Neutro(EstraiFetta(midNostro, oStart, oStart + len)));
                     curO = oStart + len;
                     curT = tStart + len;
                 }
 
                 if (curO < midNostro.Count || curT < midLoro.Count)
-                    destinazione.Add(CreaConflitto(EstraiFetta(midNostro, curO, midNostro.Count), EstraiFetta(midLoro, curT, midLoro.Count)));
+                    destinazione.Add(Conflitto(EstraiFetta(midNostro, curO, midNostro.Count), EstraiFetta(midLoro, curT, midLoro.Count)));
             }
         }
 
         if (suffisso > 0)
-            destinazione.Add(CreaComune(EstraiFetta(nostro, nostro.Count - suffisso, nostro.Count)));
+            destinazione.Add(Neutro(EstraiFetta(nostro, nostro.Count - suffisso, nostro.Count)));
     }
 
     private static List<(int OStart, int TStart, int Len)> EstraiRunComuni(List<(int A, int B)> matches)
@@ -316,67 +316,116 @@ public static class FusioneRighe
     }
 
     /// <summary>
-    /// Come xdl_simplify_non_conflicts di git: due conflitti separati da al massimo
-    /// <see cref="MaxRigheFraConflitti"/> righe comuni diventano un conflitto solo
-    /// (le righe in mezzo finiscono in entrambi i lati).
+    /// Pezzo intermedio della fusione. <c>Neutro</c> = righe comuni non toccate da nessuna modifica
+    /// (righe della base invariate, o righe uguali nei due lati di un conflitto raffinato).
+    /// Le modifiche di un lato solo, o uguali sui due lati, NON sono neutre: per git sono una
+    /// modifica a sé e separano i conflitti (anche quando non lasciano righe, es. una cancellazione).
+    /// </summary>
+    private readonly record struct Pezzo(BloccoFusione Blocco, bool Neutro);
+
+    private static Pezzo Neutro(IReadOnlyList<string> righe) => new(CreaComune(righe), true);
+    private static Pezzo Modifica(IReadOnlyList<string> righe) => new(CreaComune(righe), false);
+    private static Pezzo Conflitto(IReadOnlyList<string> nostro, IReadOnlyList<string> loro) =>
+        new(CreaConflitto(nostro, loro), false);
+
+    /// <summary>
+    /// Come xdl_simplify_non_conflicts di git: due conflitti separati SOLO da righe neutre,
+    /// al massimo <see cref="MaxRigheFraConflitti"/>, diventano un conflitto solo
+    /// (le righe in mezzo finiscono in entrambi i lati). Una modifica in mezzo li tiene separati.
     /// </summary>
     private const int MaxRigheFraConflitti = 3;
 
-    private static List<BloccoFusione> RiunisciConflittiVicini(List<BloccoFusione> blocchi)
+    private static List<BloccoFusione> RiunisciConflittiVicini(List<Pezzo> pezzi)
     {
-        var risultato = new List<BloccoFusione>();
+        var risultato = new List<Pezzo>();
 
-        foreach (var blocco in blocchi)
+        foreach (var pezzo in pezzi)
         {
             int n = risultato.Count;
-            if (blocco.EConflitto && n >= 2 && risultato[n - 2].EConflitto &&
-                !risultato[n - 1].EConflitto && risultato[n - 1].Comune!.Count <= MaxRigheFraConflitti)
+            if (pezzo.Blocco.EConflitto && n >= 2 && risultato[n - 2].Blocco.EConflitto &&
+                risultato[n - 1].Neutro && risultato[n - 1].Blocco.Comune!.Count <= MaxRigheFraConflitti)
             {
-                var prima = risultato[n - 2];
-                var mezzo = risultato[n - 1].Comune!;
+                var prima = risultato[n - 2].Blocco;
+                var mezzo = risultato[n - 1].Blocco.Comune!;
                 risultato.RemoveRange(n - 2, 2);
-                risultato.Add(CreaConflitto(
-                    Array.AsReadOnly(prima.Nostro!.Concat(mezzo).Concat(blocco.Nostro!).ToArray()),
-                    Array.AsReadOnly(prima.Loro!.Concat(mezzo).Concat(blocco.Loro!).ToArray())));
+                risultato.Add(Conflitto(
+                    Array.AsReadOnly(prima.Nostro!.Concat(mezzo).Concat(pezzo.Blocco.Nostro!).ToArray()),
+                    Array.AsReadOnly(prima.Loro!.Concat(mezzo).Concat(pezzo.Blocco.Loro!).ToArray())));
+            }
+            else if (pezzo.Blocco.EConflitto && n >= 1 && risultato[n - 1].Blocco.EConflitto)
+            {
+                // Due conflitti attaccati (nessuna riga in mezzo): per git sono già un blocco solo.
+                var prima = risultato[n - 1].Blocco;
+                risultato.RemoveAt(n - 1);
+                risultato.Add(Conflitto(
+                    Array.AsReadOnly(prima.Nostro!.Concat(pezzo.Blocco.Nostro!).ToArray()),
+                    Array.AsReadOnly(prima.Loro!.Concat(pezzo.Blocco.Loro!).ToArray())));
             }
             else
             {
-                risultato.Add(blocco);
+                risultato.Add(pezzo);
             }
         }
 
-        return risultato;
+        // Unisce le righe comuni consecutive in un blocco solo (l'informazione "neutro" non serve più).
+        var blocchi = new List<BloccoFusione>();
+        List<string>? buffer = null;
+        foreach (var p in risultato)
+        {
+            if (!p.Blocco.EConflitto)
+            {
+                (buffer ??= new List<string>()).AddRange(p.Blocco.Comune!);
+                continue;
+            }
+
+            if (buffer != null && buffer.Count > 0)
+                blocchi.Add(CreaComune(Array.AsReadOnly(buffer.ToArray())));
+            buffer = null;
+            blocchi.Add(p.Blocco);
+        }
+
+        if (buffer != null && buffer.Count > 0)
+            blocchi.Add(CreaComune(Array.AsReadOnly(buffer.ToArray())));
+
+        return blocchi;
     }
 
-    private static List<BloccoFusione> CompattaBlocchiComuni(List<BloccoFusione> raw)
+    /// <summary>
+    /// Unisce i pezzi comuni consecutivi: il risultato è neutro solo se lo sono tutti.
+    /// I pezzi vuoti neutri spariscono; quelli vuoti non neutri restano come separatori.
+    /// </summary>
+    private static List<Pezzo> CompattaBlocchiComuni(List<Pezzo> raw)
     {
-        var risultato = new List<BloccoFusione>();
-        List<string>? bufferComune = null;
+        var risultato = new List<Pezzo>();
+        List<string>? buffer = null;
+        bool bufferNeutro = true;
 
-        foreach (var blocco in raw)
+        foreach (var pezzo in raw)
         {
-            if (!blocco.EConflitto)
+            if (!pezzo.Blocco.EConflitto)
             {
-                if (blocco.Comune!.Count == 0)
+                if (pezzo.Blocco.Comune!.Count == 0 && pezzo.Neutro)
                     continue;
 
-                bufferComune ??= new List<string>();
-                bufferComune.AddRange(blocco.Comune);
+                buffer ??= new List<string>();
+                buffer.AddRange(pezzo.Blocco.Comune!);
+                bufferNeutro &= pezzo.Neutro;
             }
             else
             {
-                if (bufferComune != null)
+                if (buffer != null)
                 {
-                    risultato.Add(CreaComune(Array.AsReadOnly(bufferComune.ToArray())));
-                    bufferComune = null;
+                    risultato.Add(new Pezzo(CreaComune(Array.AsReadOnly(buffer.ToArray())), bufferNeutro));
+                    buffer = null;
+                    bufferNeutro = true;
                 }
 
-                risultato.Add(blocco);
+                risultato.Add(pezzo);
             }
         }
 
-        if (bufferComune != null)
-            risultato.Add(CreaComune(Array.AsReadOnly(bufferComune.ToArray())));
+        if (buffer != null)
+            risultato.Add(new Pezzo(CreaComune(Array.AsReadOnly(buffer.ToArray())), bufferNeutro));
 
         return risultato;
     }

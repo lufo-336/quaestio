@@ -586,4 +586,40 @@
   <data name="Git_Msg_ResetEseguito" xml:space="preserve"><value>HEAD is now at {0}.</value></data>
   <data name="Git_Msg_ResetUnstagedPrimaDelPrimoCommit" xml:space="preserve"><value>Unstaged changes before initial commit.</value></data>
   <data name="Git_Msg_ReflogVuoto" xml:space="preserve"><value>Reflog is empty (no commits yet).</value></data>
+  <data name="Git_Conflitto_LatoLoro_RebaseBranch" xml:space="preserve"><value>reapplied commit: {0} from {1}</value></data>
+  <data name="Git_Msg_CommitAmendNessunCommit" xml:space="preserve"><value>Cannot run 'git commit --amend' before the initial commit.</value></data>
+  <data name="Git_Msg_CommitAmendServeOpzione" xml:space="preserve"><value>Specify -m "..." or --no-edit with --amend.</value></data>
+  <data name="Git_Msg_CommitAmendConflittoOpzioni" xml:space="preserve"><value>Cannot combine -m and --no-edit.</value></data>
+  <data name="Git_Msg_CommitNoEditSenzaAmend" xml:space="preserve"><value>Option --no-edit requires --amend (or an operation in progress).</value></data>
+  <data name="Git_Msg_SwitchOpzioniIncompatibili" xml:space="preserve"><value>Cannot combine -c and --detach.</value></data>
+  <data name="Git_Msg_DetachNessunCommit" xml:space="preserve"><value>Cannot detach HEAD before the initial commit.</value></data>
+  <data name="Git_Msg_RiferimentoNonValido" xml:space="preserve"><value>Invalid reference or branch: '{0}'.</value></data>
+  <data name="Git_Msg_DetachEseguito" xml:space="preserve"><value>HEAD is now at {0}.</value></data>
+  <data name="Git_Msg_DetachGiaSuCommit" xml:space="preserve"><value>HEAD is already at {0}.</value></data>
+  <data name="Git_Msg_CherryPickNessunCommit" xml:space="preserve"><value>Cannot cherry-pick before the initial commit.</value></data>
+  <data name="Git_Msg_CherryPickRiferimentoNonValido" xml:space="preserve"><value>Bad revision '{0}' for 'git cherry-pick'.</value></data>
+  <data name="Git_Msg_CherryPickCommitDiMerge" xml:space="preserve"><value>Commit '{0}' is a merge commit and cannot be cherry-picked.</value></data>
+  <data name="Git_Msg_CherryPickModificheLocali" xml:space="preserve"><value>Cherry-pick aborted: local changes to '{0}' would be overwritten.</value></data>
+  <data name="Git_Msg_CherryPickNonTracciati" xml:space="preserve"><value>Cherry-pick aborted: untracked file '{0}' would be overwritten.</value></data>
+  <data name="Git_Msg_CherryPickNessunaModifica" xml:space="preserve"><value>No changes to apply: changes from '{0}' are already present.</value></data>
+  <data name="Git_Msg_CherryPickConflitto" xml:space="preserve"><value>CONFLICT while cherry-picking {0} in {1} file(s): resolve conflicts, then run 'git add' and 'git cherry-pick --continue' (or 'git commit').</value></data>
+  <data name="Git_Msg_CherryPickNessunoInCorso" xml:space="preserve"><value>No cherry-pick in progress.</value></data>
+  <data name="Git_Msg_CherryPickAnnullato" xml:space="preserve"><value>Cherry-pick aborted; state restored.</value></data>
+  <data name="Git_Msg_CherryPickVuoto" xml:space="preserve"><value>The cherry-pick is empty (no changes relative to HEAD): run 'git cherry-pick --abort' to cancel.</value></data>
+  <data name="Git_Msg_RebaseNessunCommit" xml:space="preserve"><value>Cannot rebase before the initial commit.</value></data>
+  <data name="Git_Msg_RebaseRiferimentoNonValido" xml:space="preserve"><value>Invalid upstream '{0}' for 'git rebase'.</value></data>
+  <data name="Git_Msg_RebaseModificheInStaging" xml:space="preserve"><value>Cannot rebase: your index contains uncommitted changes.</value></data>
+  <data name="Git_Msg_RebaseModificheNonInStaging" xml:space="preserve"><value>Cannot rebase: you have unstaged changes.</value></data>
+  <data name="Git_Msg_RebaseNonTracciati" xml:space="preserve"><value>Rebase aborted: untracked file '{0}' would be overwritten.</value></data>
+  <data name="Git_Msg_RebaseGiaAggiornatoBranch" xml:space="preserve"><value>Current branch {0} is up to date.</value></data>
+  <data name="Git_Msg_RebaseGiaAggiornatoHead" xml:space="preserve"><value>HEAD is up to date.</value></data>
+  <data name="Git_Msg_RebaseFastForward" xml:space="preserve"><value>Fast-forwarded '{0}' to {1}.</value></data>
+  <data name="Git_Msg_RebaseCompletato" xml:space="preserve"><value>Successfully rebased and updated {0}.</value></data>
+  <data name="Git_Msg_RebaseConflitto" xml:space="preserve"><value>CONFLICT while reapplying {0} in {1} file(s): resolve conflicts, then run 'git add' and 'git rebase --continue' (or '--skip' or '--abort').</value></data>
+  <data name="Git_Msg_RebaseNessunoInCorso" xml:space="preserve"><value>No rebase in progress.</value></data>
+  <data name="Git_Msg_RebaseFileInConflitto" xml:space="preserve"><value>Cannot continue rebase: you still have unmerged files (resolve them and run 'git add').</value></data>
+  <data name="Git_Msg_RebaseAnnullato" xml:space="preserve"><value>Rebase aborted; state restored.</value></data>
+  <data name="Git_Msg_BranchPartenzaNonValida" xml:space="preserve">
+    <value>Not a valid object name: '{0}'.</value>
+  </data>
 </root>

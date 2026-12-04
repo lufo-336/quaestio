@@ -586,4 +586,40 @@
   <data name="Git_Msg_ResetEseguito" xml:space="preserve"><value>HEAD è ora su {0}.</value></data>
   <data name="Git_Msg_ResetUnstagedPrimaDelPrimoCommit" xml:space="preserve"><value>Staging ripristinato (nessun commit ancora).</value></data>
   <data name="Git_Msg_ReflogVuoto" xml:space="preserve"><value>Il reflog è vuoto (nessun commit ancora).</value></data>
+  <data name="Git_Conflitto_LatoLoro_RebaseBranch" xml:space="preserve"><value>commit riapplicato: {0} da {1}</value></data>
+  <data name="Git_Msg_CommitAmendNessunCommit" xml:space="preserve"><value>Impossibile eseguire 'git commit --amend' prima del primo commit.</value></data>
+  <data name="Git_Msg_CommitAmendServeOpzione" xml:space="preserve"><value>Specifica -m "..." o --no-edit insieme a --amend.</value></data>
+  <data name="Git_Msg_CommitAmendConflittoOpzioni" xml:space="preserve"><value>Non puoi combinare -m e --no-edit insieme.</value></data>
+  <data name="Git_Msg_CommitNoEditSenzaAmend" xml:space="preserve"><value>L'opzione --no-edit richiede --amend (oppure un'operazione in corso).</value></data>
+  <data name="Git_Msg_SwitchOpzioniIncompatibili" xml:space="preserve"><value>Non puoi combinare -c e --detach.</value></data>
+  <data name="Git_Msg_DetachNessunCommit" xml:space="preserve"><value>Impossibile staccare HEAD prima del primo commit.</value></data>
+  <data name="Git_Msg_RiferimentoNonValido" xml:space="preserve"><value>Riferimento o branch non valido: '{0}'.</value></data>
+  <data name="Git_Msg_DetachEseguito" xml:space="preserve"><value>HEAD è ora staccato su {0}.</value></data>
+  <data name="Git_Msg_DetachGiaSuCommit" xml:space="preserve"><value>HEAD è già staccato su {0}.</value></data>
+  <data name="Git_Msg_CherryPickNessunCommit" xml:space="preserve"><value>Impossibile eseguire 'git cherry-pick' prima del primo commit.</value></data>
+  <data name="Git_Msg_CherryPickRiferimentoNonValido" xml:space="preserve"><value>Riferimento '{0}' non valido per 'git cherry-pick'.</value></data>
+  <data name="Git_Msg_CherryPickCommitDiMerge" xml:space="preserve"><value>Impossibile fare cherry-pick del commit di merge '{0}'.</value></data>
+  <data name="Git_Msg_CherryPickModificheLocali" xml:space="preserve"><value>Cherry-pick rifiutato: le modifiche locali a '{0}' verrebbero sovrascritte.</value></data>
+  <data name="Git_Msg_CherryPickNonTracciati" xml:space="preserve"><value>Cherry-pick rifiutato: il file non tracciato '{0}' verrebbe sovrascritto.</value></data>
+  <data name="Git_Msg_CherryPickNessunaModifica" xml:space="preserve"><value>Nessuna modifica da applicare: le modifiche di '{0}' sono già presenti.</value></data>
+  <data name="Git_Msg_CherryPickConflitto" xml:space="preserve"><value>CONFLITTO durante il cherry-pick di {0} su {1} file: risolvi i conflitti, poi esegui 'git add' e 'git cherry-pick --continue' (o 'git commit').</value></data>
+  <data name="Git_Msg_CherryPickNessunoInCorso" xml:space="preserve"><value>Nessun cherry-pick in corso.</value></data>
+  <data name="Git_Msg_CherryPickAnnullato" xml:space="preserve"><value>Cherry-pick annullato; stato ripristinato.</value></data>
+  <data name="Git_Msg_CherryPickVuoto" xml:space="preserve"><value>Il cherry-pick è vuoto (nessuna differenza rispetto a HEAD): usa 'git cherry-pick --abort' per annullare.</value></data>
+  <data name="Git_Msg_RebaseNessunCommit" xml:space="preserve"><value>Impossibile eseguire 'git rebase' prima del primo commit.</value></data>
+  <data name="Git_Msg_RebaseRiferimentoNonValido" xml:space="preserve"><value>Riferimento '{0}' non valido per 'git rebase'.</value></data>
+  <data name="Git_Msg_RebaseModificheInStaging" xml:space="preserve"><value>Rebase rifiutato: l'indice contiene modifiche non committate.</value></data>
+  <data name="Git_Msg_RebaseModificheNonInStaging" xml:space="preserve"><value>Rebase rifiutato: hai modifiche locali non committate.</value></data>
+  <data name="Git_Msg_RebaseNonTracciati" xml:space="preserve"><value>Rebase rifiutato: il file non tracciato '{0}' verrebbe sovrascritto.</value></data>
+  <data name="Git_Msg_RebaseGiaAggiornatoBranch" xml:space="preserve"><value>Il branch corrente '{0}' è già aggiornato.</value></data>
+  <data name="Git_Msg_RebaseGiaAggiornatoHead" xml:space="preserve"><value>HEAD è già aggiornato.</value></data>
+  <data name="Git_Msg_RebaseFastForward" xml:space="preserve"><value>Fast-forward di '{0}' su {1}.</value></data>
+  <data name="Git_Msg_RebaseCompletato" xml:space="preserve"><value>Rebase completato su {0}.</value></data>
+  <data name="Git_Msg_RebaseConflitto" xml:space="preserve"><value>CONFLITTO durante la riapplicazione di {0} su {1} file: risolvi i conflitti, poi esegui 'git add' e 'git rebase --continue' (oppure '--skip' o '--abort').</value></data>
+  <data name="Git_Msg_RebaseNessunoInCorso" xml:space="preserve"><value>Nessun rebase in corso.</value></data>
+  <data name="Git_Msg_RebaseFileInConflitto" xml:space="preserve"><value>Impossibile continuare il rebase: ci sono ancora file in conflitto (risolvili ed esegui 'git add').</value></data>
+  <data name="Git_Msg_RebaseAnnullato" xml:space="preserve"><value>Rebase annullato; stato ripristinato.</value></data>
+  <data name="Git_Msg_BranchPartenzaNonValida" xml:space="preserve">
+    <value>'{0}' non è un nome di commit valido.</value>
+  </data>
 </root>
