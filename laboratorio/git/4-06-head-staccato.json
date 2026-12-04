@@ -1,0 +1,35 @@
+{
+  "id": "head-staccato",
+  "stage": "4",
+  "ordine": 6,
+  "titolo": "HEAD staccato e nuovo branch",
+  "spiegazione": "Sei in HEAD staccato su C3, un commit creato fuori da qualsiasi branch: se ti spostassi altrove diventerebbe irraggiungibile.\nSalva questo lavoro creando un nuovo branch proprio qui con git switch -c hotfix, lasciando main fermo su C2.",
+  "preparazione": [
+    "crea a.txt \"uno\"",
+    "git add a.txt",
+    "git commit -m \"Base\"",
+    "crea b.txt \"due\"",
+    "git add b.txt",
+    "git commit -m \"Secondo\"",
+    "git switch --detach C1",
+    "crea hotfix.txt \"correzione urgente\"",
+    "git add hotfix.txt",
+    "git commit -m \"Hotfix su C1\""
+  ],
+  "comandiAmmessi": [
+    "switch -c",
+    "checkout -b",
+    "log",
+    "status"
+  ],
+  "condizioni": [
+    { "tipo": "SuBranch", "argomenti": ["hotfix"] },
+    { "tipo": "CommitInStoria", "argomenti": ["hotfix", "C3"] },
+    { "tipo": "BranchPuntaA", "argomenti": ["main", "C2"] },
+    { "tipo": "Pulito", "argomenti": [] }
+  ],
+  "soluzione": [
+    "git switch -c hotfix"
+  ],
+  "mostraZone": false
+}

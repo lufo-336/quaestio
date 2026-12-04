@@ -1,0 +1,10 @@
+{
+  "titolo": "Detached HEAD and new branch",
+  "spiegazione": "You are in detached HEAD at C3, a commit created outside any branch: if you switched elsewhere, it would become unreachable.\nSave this work by creating a new branch right here with git switch -c hotfix, leaving main at C2.",
+  "condizioni": [
+    "On branch hotfix",
+    "Commit C3 is in the history of hotfix",
+    "Branch main points to C2",
+    "Working tree and staging area are clean"
+  ]
+}

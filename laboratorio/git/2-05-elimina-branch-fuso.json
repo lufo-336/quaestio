@@ -1,0 +1,40 @@
+{
+  "id": "elimina-branch-fuso",
+  "stage": "2",
+  "ordine": 5,
+  "titolo": "Elimina i branch (-d e -D)",
+  "spiegazione": "Il branch fatto è già unito in main, mentre bozza contiene un esperimento mai fuso.\ngit branch -d protegge dai branch non fusi (prova prima git branch -d bozza per vedere il rifiuto); -D forza l'eliminazione rendendo irraggiungibili i commit non fusi.\nElimina fatto con -d e bozza con -D, lasciando main su C2.",
+  "preparazione": [
+    "crea app.txt \"modulo base|versione 1\"",
+    "git add app.txt",
+    "git commit -m \"Base\"",
+    "git switch -c fatto",
+    "crea fatto.txt \"funzione pronta\"",
+    "git add fatto.txt",
+    "git commit -m \"Funzione pronta\"",
+    "git switch main",
+    "git switch -c bozza",
+    "crea bozza.txt \"esperimento scartato\"",
+    "git add bozza.txt",
+    "git commit -m \"Esperimento\"",
+    "git switch main",
+    "git merge fatto"
+  ],
+  "comandiAmmessi": [
+    "branch",
+    "branch -d",
+    "branch -D",
+    "log"
+  ],
+  "condizioni": [
+    { "tipo": "SuBranch", "argomenti": ["main"] },
+    { "tipo": "BranchPuntaA", "argomenti": ["main", "C2"] },
+    { "tipo": "BranchNonEsiste", "argomenti": ["fatto"] },
+    { "tipo": "BranchNonEsiste", "argomenti": ["bozza"] }
+  ],
+  "soluzione": [
+    "git branch -d fatto",
+    "git branch -D bozza"
+  ],
+  "mostraZone": false
+}

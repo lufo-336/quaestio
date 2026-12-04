@@ -1,0 +1,10 @@
+{
+  "titolo": "Three-way merge",
+  "spiegazione": "main and feature diverged after C1, editing different lines of note.txt.\nSwitch to main and merge feature: Git will automatically merge the changes by creating a merge commit with two parents.",
+  "condizioni": [
+    "On branch main",
+    "Branch feature points to C2",
+    "main contains the changes from C2, C3",
+    "main has 4 commit(s) in history"
+  ]
+}

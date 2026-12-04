@@ -1,0 +1,31 @@
+{
+  "id": "scarta-modifiche-restore",
+  "stage": "3",
+  "ordine": 1,
+  "titolo": "Scarta modifiche con restore",
+  "spiegazione": "config.txt ha modifiche errate sia nello staging (porta=9999) sia nella working directory (debug=true-rotto).\nL'ordine conta: prima esegui git restore --staged (ricopia da HEAD allo staging), altrimenti git restore <file> — che ricopia dallo staging e scarta in modo irreversibile le modifiche locali — riporterebbe porta=9999.",
+  "preparazione": [
+    "crea config.txt \"host=localhost|porta=8080|debug=false\"",
+    "git add config.txt",
+    "git commit -m \"Configurazione stabile\"",
+    "modifica config.txt 2 \"porta=9999\"",
+    "git add config.txt",
+    "modifica config.txt 3 \"debug=true-rotto\""
+  ],
+  "comandiAmmessi": [
+    "status",
+    "diff",
+    "restore",
+    "restore --staged"
+  ],
+  "condizioni": [
+    { "tipo": "FileContiene", "argomenti": ["config.txt", "porta=8080", "lavoro"] },
+    { "tipo": "FileContiene", "argomenti": ["config.txt", "debug=false", "lavoro"] },
+    { "tipo": "Pulito", "argomenti": [] }
+  ],
+  "soluzione": [
+    "git restore --staged config.txt",
+    "git restore config.txt"
+  ],
+  "mostraZone": true
+}

@@ -1,0 +1,10 @@
+{
+  "titolo": "Squash multiple commits",
+  "spiegazione": "Commits C2 and C3 are small intermediate steps of the same feature.\nMove main back to C1 with git reset --soft HEAD~2 (all changes stay in the staging area) and squash them into a single commit (in practice this is often done with git rebase -i).\nSince this rewrites history, do it only on local commits not yet shared.",
+  "condizioni": [
+    "On branch main",
+    "main has 2 commit(s) in history",
+    "main contains the changes from C2, C3",
+    "Working tree and staging area are clean"
+  ]
+}

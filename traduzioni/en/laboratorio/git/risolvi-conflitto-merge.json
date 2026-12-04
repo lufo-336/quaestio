@@ -1,0 +1,11 @@
+{
+  "titolo": "Resolve a conflict",
+  "spiegazione": "Both branches modified the same line of menu.txt.\nMerge feature into main, keep the updated price from feature (14 €) to resolve the conflict, and finish the merge with git add and git commit.",
+  "condizioni": [
+    "On branch main",
+    "main contains the changes from C2, C3",
+    "menu.txt in HEAD contains exactly the 3 lines with Pizza: 14 €",
+    "No operation in progress (merge, rebase, or cherry-pick)",
+    "Working tree and staging area are clean"
+  ]
+}

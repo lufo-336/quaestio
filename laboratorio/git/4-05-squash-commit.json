@@ -1,0 +1,35 @@
+{
+  "id": "squash-commit",
+  "stage": "4",
+  "ordine": 5,
+  "titolo": "Squash di più commit",
+  "spiegazione": "I commit C2 e C3 rappresentano piccoli passi intermedi della stessa funzione.\nRiporta main su C1 con git reset --soft HEAD~2 (tutte le modifiche restano nello staging) e condensale in un solo commit (nella pratica si fa spesso anche con git rebase -i).\nPoiché riscrive la storia, fallo solo su commit locali non ancora condivisi.",
+  "preparazione": [
+    "crea base.txt \"avvio\"",
+    "git add base.txt",
+    "git commit -m \"Base\"",
+    "crea f1.txt \"prima parte\"",
+    "git add f1.txt",
+    "git commit -m \"Passo 1\"",
+    "crea f2.txt \"seconda parte\"",
+    "git add f2.txt",
+    "git commit -m \"Passo 2\""
+  ],
+  "comandiAmmessi": [
+    "log",
+    "reset --soft",
+    "commit -m",
+    "status"
+  ],
+  "condizioni": [
+    { "tipo": "SuBranch", "argomenti": ["main"] },
+    { "tipo": "NumeroCommit", "argomenti": ["main", "2"] },
+    { "tipo": "BranchContieneModifiche", "argomenti": ["main", "C2", "C3"] },
+    { "tipo": "Pulito", "argomenti": [] }
+  ],
+  "soluzione": [
+    "git reset --soft HEAD~2",
+    "git commit -m \"Funzionalità completa\""
+  ],
+  "mostraZone": false
+}

@@ -1,0 +1,39 @@
+{
+  "id": "reset-mixed",
+  "stage": "3",
+  "ordine": 3,
+  "titolo": "Reset --mixed: separa il commit",
+  "spiegazione": "Il commit C2 mescola buono.txt con una modifica sbagliata a app.txt.\nTorna a C1 con git reset --mixed HEAD~1: --mixed (predefinito) sposta il branch e riporta lo staging al commit indicato, lasciando le modifiche nella working directory.\nScarta poi la modifica a app.txt e committa solo buono.txt.",
+  "preparazione": [
+    "crea app.txt \"modulo base|funzione stabile\"",
+    "git add app.txt",
+    "git commit -m \"Base\"",
+    "crea buono.txt \"nuova feature pulita\"",
+    "modifica app.txt 2 \"modifica sperimentale errata\"",
+    "git add .",
+    "git commit -m \"Commit misto\""
+  ],
+  "comandiAmmessi": [
+    "status",
+    "reset --mixed",
+    "reset",
+    "restore",
+    "add",
+    "commit -m",
+    "log"
+  ],
+  "condizioni": [
+    { "tipo": "SuBranch", "argomenti": ["main"] },
+    { "tipo": "NumeroCommit", "argomenti": ["main", "2"] },
+    { "tipo": "FileContiene", "argomenti": ["buono.txt", "nuova feature pulita", "HEAD"] },
+    { "tipo": "FileContiene", "argomenti": ["app.txt", "funzione stabile", "HEAD"] },
+    { "tipo": "Pulito", "argomenti": [] }
+  ],
+  "soluzione": [
+    "git reset --mixed HEAD~1",
+    "git restore app.txt",
+    "git add buono.txt",
+    "git commit -m \"Solo nuova feature\""
+  ],
+  "mostraZone": true
+}

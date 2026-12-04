@@ -1,0 +1,39 @@
+{
+  "id": "cherry-pick",
+  "stage": "4",
+  "ordine": 3,
+  "titolo": "Copia un commit con cherry-pick",
+  "spiegazione": "Su feature c'è una correzione urgente (C3) in mezzo a commit ancora in bozza (C2 e C4).\nTorna su main ed esegui git cherry-pick C3: crea su main una copia di C3 (C3′) senza portare il resto del branch.",
+  "preparazione": [
+    "crea base.txt \"avvio progetto\"",
+    "git add base.txt",
+    "git commit -m \"Base\"",
+    "git switch -c feature",
+    "crea ui.txt \"bozza interfaccia\"",
+    "git add ui.txt",
+    "git commit -m \"Bozza UI\"",
+    "crea fix.txt \"patch sicurezza\"",
+    "git add fix.txt",
+    "git commit -m \"Fix critico\"",
+    "crea bozza.txt \"esperimento futuro\"",
+    "git add bozza.txt",
+    "git commit -m \"Altra bozza\""
+  ],
+  "comandiAmmessi": [
+    "switch",
+    "cherry-pick",
+    "log",
+    "status"
+  ],
+  "condizioni": [
+    { "tipo": "SuBranch", "argomenti": ["main"] },
+    { "tipo": "BranchContieneModifiche", "argomenti": ["main", "C3"] },
+    { "tipo": "BranchNonContieneModifiche", "argomenti": ["main", "C2", "C4"] },
+    { "tipo": "NumeroCommit", "argomenti": ["main", "2"] }
+  ],
+  "soluzione": [
+    "git switch main",
+    "git cherry-pick C3"
+  ],
+  "mostraZone": false
+}

@@ -1,0 +1,11 @@
+{
+  "titolo": "Reset --soft: redo the commit",
+  "spiegazione": "You committed app.txt in C2 and forgot stile.css in the working directory.\nUse git reset --soft HEAD~1 to undo C2 while keeping app.txt ready in the staging area, add stile.css, and create a single clean commit.\nThis rewrites history: use it only on local commits not yet shared.",
+  "condizioni": [
+    "On branch main",
+    "main has 2 commit(s) in history",
+    "app.txt in HEAD contains \"logica v1\"",
+    "stile.css in HEAD contains \"tema scuro\"",
+    "Working tree and staging area are clean"
+  ]
+}

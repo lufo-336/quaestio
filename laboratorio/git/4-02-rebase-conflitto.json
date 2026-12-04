@@ -1,0 +1,51 @@
+{
+  "id": "rebase-conflitto",
+  "stage": "4",
+  "ordine": 2,
+  "titolo": "Rebase con conflitto",
+  "spiegazione": "Durante un rebase HEAD si sposta sulla base (main): nei conflitti il lato HEAD/nostro è main, mentre l'altro lato è il commit di feature riapplicato.\nFai rebase di feature su main: al conflitto su cfg.txt tieni port=9090 (il commit riapplicato), fai git add cfg.txt e prosegui con git rebase --continue.",
+  "preparazione": [
+    "crea cfg.txt \"host=localhost|port=8080|timeout=30\"",
+    "git add cfg.txt",
+    "git commit -m \"Config base\"",
+    "git switch -c feature",
+    "modifica cfg.txt 2 \"port=9090\"",
+    "git add cfg.txt",
+    "git commit -m \"Porta 9090\"",
+    "crea extra.txt \"nota feature\"",
+    "git add extra.txt",
+    "git commit -m \"Extra feature\"",
+    "git switch main",
+    "modifica cfg.txt 2 \"port=7070\"",
+    "git add cfg.txt",
+    "git commit -m \"Porta 7070\"",
+    "git switch feature"
+  ],
+  "comandiAmmessi": [
+    "rebase",
+    "rebase --continue",
+    "rebase --abort",
+    "risolvi",
+    "add",
+    "status"
+  ],
+  "condizioni": [
+    { "tipo": "SuBranch", "argomenti": ["feature"] },
+    { "tipo": "BranchContieneModifiche", "argomenti": ["feature", "C2", "C3", "C4"] },
+    {
+      "tipo": "FileContiene",
+      "argomenti": ["cfg.txt", "host=localhost\nport=9090\ntimeout=30", "HEAD"],
+      "testo": "cfg.txt in HEAD contiene esattamente le 3 righe con port=9090"
+    },
+    { "tipo": "StoriaLineare", "argomenti": ["feature"] },
+    { "tipo": "NessunaOperazioneInCorso", "argomenti": [] },
+    { "tipo": "Pulito", "argomenti": [] }
+  ],
+  "soluzione": [
+    "git rebase main",
+    "risolvi cfg.txt 1 loro",
+    "git add cfg.txt",
+    "git rebase --continue"
+  ],
+  "mostraZone": false
+}

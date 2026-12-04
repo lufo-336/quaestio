@@ -1,0 +1,10 @@
+{
+  "titolo": "Remove an obsolete file",
+  "spiegazione": "Each commit should represent a single logical unit.\nThe repository contains temp.txt, which is no longer needed: delete it, check the state with git status or git diff, then stage and make an atomic commit for the removal alone.",
+  "condizioni": [
+    "main has 2 commit(s) in history",
+    "app.txt in HEAD contains \"modulo principale\"",
+    "File temp.txt does not exist",
+    "Working tree and staging area are clean"
+  ]
+}

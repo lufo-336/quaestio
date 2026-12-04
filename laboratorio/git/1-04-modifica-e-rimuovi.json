@@ -1,0 +1,32 @@
+{
+  "id": "modifica-e-rimuovi",
+  "stage": "1",
+  "ordine": 4,
+  "titolo": "Rimuovi un file obsoleto",
+  "spiegazione": "Ogni commit dovrebbe rappresentare una sola unità logica.\nNel repository c'è temp.txt che non serve più: eliminalo, controlla lo stato con git status o git diff, poi prepara ed esegui un commit atomico per la sola rimozione.",
+  "preparazione": [
+    "crea app.txt \"modulo principale|versione 1\"",
+    "crea temp.txt \"file temporaneo\"",
+    "git add .",
+    "git commit -m \"Base\""
+  ],
+  "comandiAmmessi": [
+    "status",
+    "diff",
+    "elimina",
+    "add",
+    "commit -m"
+  ],
+  "condizioni": [
+    { "tipo": "NumeroCommit", "argomenti": ["main", "2"] },
+    { "tipo": "FileContiene", "argomenti": ["app.txt", "modulo principale", "HEAD"] },
+    { "tipo": "FileNonEsiste", "argomenti": ["temp.txt"] },
+    { "tipo": "Pulito", "argomenti": [] }
+  ],
+  "soluzione": [
+    "elimina temp.txt",
+    "git add temp.txt",
+    "git commit -m \"Rimuovi temp.txt obsoleto\""
+  ],
+  "mostraZone": true
+}

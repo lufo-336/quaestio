@@ -138,14 +138,15 @@
 - [ ] **Step 4:** Commit `test(git): confronto del simulatore con git vero`.
 
 ### Task 8: Guida, stage e livelli (it + en)
+- [x] Fatto 2026-12-04 (agy + Claude): file `generazione-laboratorio/GUIDA_LIVELLI_GIT.md`, `laboratorio/git/stage.json`, `laboratorio/git/*.json` (20 livelli), `traduzioni/en/laboratorio/git/` — verifica (Claude): review di Gemini Neon (6 ALTA verificate e corrette: conflitti vinti committando i marcatori, rebase invertito, spiegazioni di reset --mixed e reflog, guida; 11 MEDIA corrette); nuovo test `StageJson_DomandeCollegateEsistono`; filtro Git 247/247, suite intera 560/560
 
 **Files:** Create `generazione-laboratorio/GUIDA_LIVELLI_GIT.md`, `laboratorio/git/stage.json`, `laboratorio/git/*.json` (≈ 18), `traduzioni/en/laboratorio/git/*.json`
 
-- [ ] **Step 1:** Guida: formato con esempio completo, condizioni, regole di spec §5.3–5.5 (nei file dei livelli **righe tutte diverse**, vedi Task 7), una cosa nuova per livello, preparazione minima, testi brevi; elenco proposto dei livelli (4–5 per stage) coerente con il mockup 1B.
-- [ ] **Step 2:** `stage.json` con la mappatura di spec §5.1 e l'elenco esplicito degli id dello stage 4 (cercati in `domande/versioncontrol/versioncontrol_domande.json`: rebase, storia, reflog, cherry-pick).
-- [ ] **Step 3:** livelli con agy; `dotnet test wsa.quiz.core.tests --filter "FullyQualifiedName~Git"` (coerenza **e** git vero) verde.
-- [ ] **Step 4:** review di un secondo modello ("un docente di git troverebbe questo livello fuorviante?"); correzioni; test.
-- [ ] **Step 5:** traduzioni en; test verdi. Commit `feat(git): guida e livelli dei 4 stage`.
+- [x] **Step 1:** Guida: formato con esempio completo, condizioni, regole di spec §5.3–5.5 (nei file dei livelli **righe tutte diverse**, vedi Task 7), una cosa nuova per livello, preparazione minima, testi brevi; elenco proposto dei livelli (4–5 per stage) coerente con il mockup 1B.
+- [x] **Step 2:** `stage.json` con la mappatura di spec §5.1 e l'elenco esplicito degli id dello stage 4 (cercati in `domande/versioncontrol/versioncontrol_domande.json`: rebase, storia, reflog, cherry-pick).
+- [x] **Step 3:** livelli con agy; `dotnet test wsa.quiz.core.tests --filter "FullyQualifiedName~Git"` (coerenza **e** git vero) verde.
+- [x] **Step 4:** review di un secondo modello ("un docente di git troverebbe questo livello fuorviante?"); correzioni; test.
+- [x] **Step 5:** traduzioni en; test verdi. Commit `feat(git): guida e livelli dei 4 stage`.
 
 ### Task 9: Controllo `GrafoGit`
 

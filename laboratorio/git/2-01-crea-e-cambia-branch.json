@@ -1,0 +1,33 @@
+{
+  "id": "crea-e-cambia-branch",
+  "stage": "2",
+  "ordine": 1,
+  "titolo": "Crea e cambia branch",
+  "spiegazione": "Un branch è un puntatore leggero a un commit che ti permette di sviluppare una funzione senza toccare main.\nCrea un nuovo branch chiamato feature e spostati sopra, poi crea un file e fai un commit su feature.",
+  "preparazione": [
+    "crea README.md \"App principale\"",
+    "git add README.md",
+    "git commit -m \"Base\""
+  ],
+  "comandiAmmessi": [
+    "branch",
+    "switch",
+    "switch -c",
+    "crea",
+    "add",
+    "commit -m"
+  ],
+  "condizioni": [
+    { "tipo": "SuBranch", "argomenti": ["feature"] },
+    { "tipo": "BranchPuntaA", "argomenti": ["main", "C1"] },
+    { "tipo": "NumeroCommit", "argomenti": ["feature", "2"] },
+    { "tipo": "Pulito", "argomenti": [] }
+  ],
+  "soluzione": [
+    "git switch -c feature",
+    "crea login.txt",
+    "git add login.txt",
+    "git commit -m \"Aggiungi login\""
+  ],
+  "mostraZone": false
+}

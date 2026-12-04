@@ -1,0 +1,10 @@
+{
+  "titolo": "Undo with revert",
+  "spiegazione": "Commit C2 introduced a bug in note.txt and has already been shared, so you cannot rewrite history with reset.\nUse git revert C2 to create a new commit that undoes only C2 without touching C3.",
+  "condizioni": [
+    "Commit C2 is in the history of main",
+    "Commit C3 is in the history of main",
+    "Changes from C2 were reverted on main",
+    "main contains the changes from C3"
+  ]
+}

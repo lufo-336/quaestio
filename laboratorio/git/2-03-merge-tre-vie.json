@@ -1,0 +1,38 @@
+{
+  "id": "merge-tre-vie",
+  "stage": "2",
+  "ordine": 3,
+  "titolo": "Merge a tre vie",
+  "spiegazione": "main e feature hanno seguito strade diverse dopo C1, modificando righe diverse di note.txt.\nSpostati su main e unisci feature: Git fonderà automaticamente le modifiche creando un commit di merge con due genitori.",
+  "preparazione": [
+    "crea note.txt \"prima riga|seconda riga|terza riga\"",
+    "git add note.txt",
+    "git commit -m \"Note iniziali\"",
+    "git switch -c feature",
+    "modifica note.txt 3 \"TERZA RIGA\"",
+    "git add note.txt",
+    "git commit -m \"Aggiorna fine\"",
+    "git switch main",
+    "modifica note.txt 1 \"PRIMA RIGA\"",
+    "git add note.txt",
+    "git commit -m \"Aggiorna inizio\"",
+    "git switch feature"
+  ],
+  "comandiAmmessi": [
+    "switch",
+    "merge",
+    "log",
+    "branch"
+  ],
+  "condizioni": [
+    { "tipo": "SuBranch", "argomenti": ["main"] },
+    { "tipo": "BranchPuntaA", "argomenti": ["feature", "C2"] },
+    { "tipo": "BranchContieneModifiche", "argomenti": ["main", "C2", "C3"] },
+    { "tipo": "NumeroCommit", "argomenti": ["main", "4"] }
+  ],
+  "soluzione": [
+    "git switch main",
+    "git merge feature"
+  ],
+  "mostraZone": false
+}

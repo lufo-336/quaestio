@@ -1,0 +1,51 @@
+[
+  {
+    "id": "1",
+    "ordine": 1,
+    "nome": "Zone e commit",
+    "categorie": [
+      "Git: architettura e zone",
+      "Git: comandi base",
+      "Appendice: commit atomici"
+    ],
+    "idDomande": []
+  },
+  {
+    "id": "2",
+    "ordine": 2,
+    "nome": "Branch e merge",
+    "categorie": [
+      "Branching e merging"
+    ],
+    "idDomande": []
+  },
+  {
+    "id": "3",
+    "ordine": 3,
+    "nome": "Annullare",
+    "categorie": [
+      "Git: annullare modifiche"
+    ],
+    "idDomande": []
+  },
+  {
+    "id": "4",
+    "ordine": 4,
+    "nome": "Rebase e storia",
+    "categorie": [],
+    "idDomande": [
+      "f42eb2e598b5",
+      "6ae58219b46b",
+      "7b0c3e24d194",
+      "625522d96bf1",
+      "fbbe7caee038",
+      "1bead5db11b8",
+      "da7707a77163",
+      "e5df73cc2073",
+      "30dbdecbd11b",
+      "65a2342936d9",
+      "8bacecfee3bb",
+      "518c1c8a12ea"
+    ]
+  }
+]

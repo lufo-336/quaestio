@@ -1,0 +1,9 @@
+{
+  "titolo": "Partial staging",
+  "spiegazione": "The staging area lets you choose which files go into the next commit instead of including everything at once.\nIn the working directory there are config.txt and appunti.txt.\nStage and commit only config.txt, leaving appunti.txt untracked.",
+  "condizioni": [
+    "main has 2 commit(s) in history",
+    "config.txt in HEAD contains \"porta=8080\"",
+    "appunti.txt is untracked"
+  ]
+}

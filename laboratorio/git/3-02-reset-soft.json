@@ -1,0 +1,36 @@
+{
+  "id": "reset-soft",
+  "stage": "3",
+  "ordine": 2,
+  "titolo": "Reset --soft: rifai il commit",
+  "spiegazione": "Hai committato app.txt in C2 dimenticando stile.css nella working directory.\nUsa git reset --soft HEAD~1 per annullare C2 lasciando app.txt pronto nello staging, aggiungi stile.css e crea un unico commit pulito.\nRiscrive la storia: usalo solo su commit locali non ancora condivisi.",
+  "preparazione": [
+    "crea index.txt \"Home page\"",
+    "git add index.txt",
+    "git commit -m \"Base\"",
+    "crea app.txt \"logica v1\"",
+    "git add app.txt",
+    "git commit -m \"Bozza app\"",
+    "crea stile.css \"tema scuro\""
+  ],
+  "comandiAmmessi": [
+    "status",
+    "reset --soft",
+    "add",
+    "commit -m",
+    "log"
+  ],
+  "condizioni": [
+    { "tipo": "SuBranch", "argomenti": ["main"] },
+    { "tipo": "NumeroCommit", "argomenti": ["main", "2"] },
+    { "tipo": "FileContiene", "argomenti": ["app.txt", "logica v1", "HEAD"] },
+    { "tipo": "FileContiene", "argomenti": ["stile.css", "tema scuro", "HEAD"] },
+    { "tipo": "Pulito", "argomenti": [] }
+  ],
+  "soluzione": [
+    "git reset --soft HEAD~1",
+    "git add stile.css",
+    "git commit -m \"Aggiungi app e stile\""
+  ],
+  "mostraZone": true
+}

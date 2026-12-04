@@ -1,0 +1,11 @@
+{
+  "titolo": "Fix with --amend",
+  "spiegazione": "You just saved C2 but forgot to include guida.txt.\nStage guida.txt and run git commit --amend -m \"...\": --amend creates a new commit that replaces the last one.\nThis rewrites history, so use it only on local commits not yet shared.",
+  "condizioni": [
+    "On branch main",
+    "main has 2 commit(s) in history",
+    "app.txt in HEAD contains \"v2\"",
+    "guida.txt in HEAD contains \"istruzioni\"",
+    "Working tree and staging area are clean"
+  ]
+}

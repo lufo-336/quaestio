@@ -76,6 +76,38 @@ public class GitCoerenzaTests
     }
 
     [Fact]
+    public void StageJson_DomandeCollegateEsistono()
+    {
+        if (!File.Exists(Path.Combine(DirGit(), "stage.json"))) return;
+
+        string radice = LaboratorioCoerenzaTests.Radice();
+        var stage = GitLabService.CaricaStage(new FileSystemFonteDati(radice), Lingue.Base);
+        string cartellaUtente = Directory.CreateTempSubdirectory().FullName;
+        try
+        {
+            var storage = new StorageService(radice, cartellaUtente);
+            var materia = storage.CaricaMaterie().Single(m => m.Id == "versioncontrol");
+            var domande = storage.CaricaDomandeMateria(materia);
+            var categorie = domande.Select(d => d.Categoria).ToHashSet(StringComparer.Ordinal);
+            var ids = domande.Select(d => d.Id).ToHashSet(StringComparer.Ordinal);
+
+            foreach (var s in stage)
+            {
+                foreach (var c in s.Categorie)
+                    Assert.True(categorie.Contains(c), $"Stage '{s.Id}': categoria inesistente '{c}'");
+                foreach (var id in s.IdDomande)
+                    Assert.True(ids.Contains(id), $"Stage '{s.Id}': id domanda inesistente '{id}'");
+                int quante = domande.Count(d => s.Categorie.Contains(d.Categoria) || s.IdDomande.Contains(d.Id));
+                Assert.True(quante >= 5, $"Stage '{s.Id}': solo {quante} domande collegate (servono almeno 5)");
+            }
+        }
+        finally
+        {
+            Directory.Delete(cartellaUtente, true);
+        }
+    }
+
+    [Fact]
     public void IdLivelli_Unici()
     {
         string dir = DirGit();

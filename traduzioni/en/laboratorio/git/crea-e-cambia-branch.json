@@ -1,0 +1,10 @@
+{
+  "titolo": "Create and switch branch",
+  "spiegazione": "A branch is a lightweight pointer to a commit that lets you build a feature without touching main.\nCreate a new branch named feature and switch to it, then create a file and make a commit on feature.",
+  "condizioni": [
+    "On branch feature",
+    "Branch main points to C1",
+    "feature has 2 commit(s) in history",
+    "Working tree and staging area are clean"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "recupero-reflog",
+  "stage": "3",
+  "ordine": 5,
+  "titolo": "Recupera dal reflog",
+  "spiegazione": "Un git reset --hard ha riportato main su C1: C2 è diventato irraggiungibile, ma non è cancellato e resta recuperabile finché è nel reflog.\nLeggi la sua posizione con git reflog e riporta lì main con git reset --hard <riferimento> (attenzione: reset --hard scarta le modifiche non committate).",
+  "preparazione": [
+    "crea a.txt \"base progetto\"",
+    "git add a.txt",
+    "git commit -m \"Base\"",
+    "crea modulo.txt \"codice funzionante\"",
+    "git add modulo.txt",
+    "git commit -m \"Lavoro prezioso\"",
+    "git reset --hard HEAD~1"
+  ],
+  "comandiAmmessi": [
+    "reflog",
+    "reset --hard",
+    "log",
+    "status"
+  ],
+  "condizioni": [
+    { "tipo": "SuBranch", "argomenti": ["main"] },
+    { "tipo": "CommitInStoria", "argomenti": ["main", "C2"] },
+    { "tipo": "BranchContieneModifiche", "argomenti": ["main", "C2"] },
+    { "tipo": "Pulito", "argomenti": [] }
+  ],
+  "soluzione": [
+    "git reflog",
+    "git reset --hard HEAD@{1}"
+  ],
+  "mostraZone": true
+}
