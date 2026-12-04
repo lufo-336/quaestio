@@ -680,4 +680,6 @@
   <data name="Git_Msg_RisolviEseguito" xml:space="preserve">
     <value>Blocco {1} di '{0}' risolto.</value>
   </data>
+  <data name="Git_Grafo_Irraggiungibile" xml:space="preserve"><value>irraggiungibile</value></data>
+  <data name="Git_Grafo_NessunCommit" xml:space="preserve"><value>Nessun commit</value></data>
 </root>

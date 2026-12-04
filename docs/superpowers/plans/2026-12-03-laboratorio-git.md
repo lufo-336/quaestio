@@ -149,14 +149,15 @@
 - [x] **Step 5:** traduzioni en; test verdi. Commit `feat(git): guida e livelli dei 4 stage`.
 
 ### Task 9: Controllo `GrafoGit`
+- [x] Fatto 2026-12-04 (agy): file `wsa.quiz.app/Controls/GrafoGit.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `wsa.quiz.core/Risorse/Strings.en.resx` — verifica (Claude): build desktop verde; rendering headless a 320 e 390 px degli stati finali dei 20 livelli (merge, rebase con irraggiungibili, HEAD staccato) e del repo vuoto; corretto l'allineamento verticale (era centrato)
 
 **Files:** Create `wsa.quiz.app/Controls/GrafoGit.cs`
 
 **Interfaces — Produces:** `RepoSimulato? Repo { get; set; }`, `void Aggiorna()`, `bool MostraIrraggiungibili` (default true). Layout di spec §5.2: verticale, più recente in alto, colonne per branch, riquadri `Cn` + messaggio, frecce figlio → genitore con punta, etichette branch e HEAD, irraggiungibili sbiaditi/tratteggiati con "irraggiungibile"; colori dalle risorse del tema come `SchemaArchitettura`; nessuna larghezza minima che forzi lo scorrimento orizzontale.
 
-- [ ] **Step 1:** implementare.
-- [ ] **Step 2:** `dotnet build Wsa.Quiz.sln` verde; rendering senza finestra (programma usa e getta come per `SchemaArchitettura`) a 320 e 390 px sugli stati finali di 3 livelli, merge e rebase compresi.
-- [ ] **Step 3:** Commit `feat(git): controllo che disegna il grafo dei commit`.
+- [x] **Step 1:** implementare.
+- [x] **Step 2:** `dotnet build Wsa.Quiz.sln` verde; rendering senza finestra (programma usa e getta come per `SchemaArchitettura`) a 320 e 390 px sugli stati finali di 3 livelli, merge e rebase compresi.
+- [x] **Step 3:** Commit `feat(git): controllo che disegna il grafo dei commit`.
 
 ### Task 10: `LivelloGitView`
 
