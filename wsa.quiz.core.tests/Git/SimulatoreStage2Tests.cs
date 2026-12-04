@@ -433,4 +433,35 @@ public class SimulatoreStage2Tests
         Assert.False(repo.RisolviBlocco("inesistente.txt", 0, SceltaBlocco.Nostro));
         Assert.False(repo.RisolviBlocco("", -1, SceltaBlocco.Loro));
     }
+
+    [Fact]
+    public void Risolvi_FintoComando_NumeraIBlocchiAncoraAperti()
+    {
+        var repo = new RepoSimulato();
+        Assert.True(repo.Esegui("crea a.txt \"r1|r2|r3|r4|r5|r6|r7\"").Ok);
+        repo.Esegui("git add a.txt");
+        repo.Esegui("git commit -m \"base\"");
+        repo.Esegui("git switch -c feature");
+        repo.Esegui("modifica a.txt 1 \"r1-T\"");
+        repo.Esegui("modifica a.txt 7 \"r7-T\"");
+        repo.Esegui("git add a.txt");
+        repo.Esegui("git commit -m \"feat\"");
+        repo.Esegui("git switch main");
+        repo.Esegui("modifica a.txt 1 \"r1-O\"");
+        repo.Esegui("modifica a.txt 7 \"r7-O\"");
+        repo.Esegui("git add a.txt");
+        repo.Esegui("git commit -m \"main\"");
+        Assert.True(repo.Esegui("git merge feature").Ok);
+        Assert.Equal(2, repo.FileInConflitto["a.txt"].Count(b => b.EConflitto));
+
+        Assert.False(repo.Esegui("risolvi a.txt 3 loro").Ok);
+        Assert.False(repo.Esegui("risolvi a.txt 1 forse").Ok);
+        Assert.True(repo.Esegui("risolvi a.txt 1 loro").Ok);   // r1
+        Assert.True(repo.Esegui("risolvi a.txt 1 nostro").Ok); // ora il primo aperto è r7
+        Assert.Equal(new[] { "r1-T", "r2", "r3", "r4", "r5", "r6", "r7-O" }, repo.Lavoro["a.txt"]);
+        Assert.False(repo.Esegui("risolvi a.txt 1 loro").Ok);
+
+        Assert.True(repo.Esegui("git add a.txt").Ok);
+        Assert.True(repo.Esegui("git commit").Ok);
+    }
 }

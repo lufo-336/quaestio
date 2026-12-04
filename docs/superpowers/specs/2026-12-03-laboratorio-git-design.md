@@ -126,7 +126,9 @@ rebase, cherry-pick) con file in conflitto. File = nome + poche righe di testo.
 scritti nel JSON del livello (`crea menu.txt "riga1|riga2"`, `modifica menu.txt 2 "Prezzo: 14 €"` = sostituisce la
 riga 2). Per l'utente `modifica <file>` senza testo **aggiunge in coda** una riga deterministica
 ("modifica n. k su <branch>"); `crea <file>` crea un file con una riga; `elimina <file>` lo cancella. Così ogni
-modifica dell'utente è riproducibile su git vero.
+modifica dell'utente è riproducibile su git vero. `risolvi <file> <n> nostro|loro|entrambi` (4/12) equivale ai bottoni
+del pannello conflitti (§5.5) e serve alle `soluzione` dei livelli con conflitto: `n` = n-esimo blocco **ancora
+aperto** del file, da 1.
 
 **Merge riga per riga** (3 vie, rispetto all'antenato comune, a blocchi come diff3): modifiche a righe diverse si
 fondono; modifiche diverse alle stesse righe → conflitto su quel blocco. Coincide con git vero.

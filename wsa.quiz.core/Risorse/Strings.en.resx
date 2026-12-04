@@ -622,4 +622,62 @@
   <data name="Git_Msg_BranchPartenzaNonValida" xml:space="preserve">
     <value>Not a valid object name: '{0}'.</value>
   </data>
+  <data name="Git_Cond_SuBranch" xml:space="preserve"><value>On branch {0}</value></data>
+  <data name="Git_Cond_HeadStaccato" xml:space="preserve"><value>HEAD is detached</value></data>
+  <data name="Git_Cond_BranchEsiste" xml:space="preserve"><value>Branch {0} exists</value></data>
+  <data name="Git_Cond_BranchNonEsiste" xml:space="preserve"><value>Branch {0} does not exist</value></data>
+  <data name="Git_Cond_BranchPuntaA" xml:space="preserve"><value>Branch {0} points to {1}</value></data>
+  <data name="Git_Cond_StessoCommit" xml:space="preserve"><value>{0} and {1} point to the same commit</value></data>
+  <data name="Git_Cond_BranchContieneModifiche" xml:space="preserve"><value>{0} contains the changes from {1}</value></data>
+  <data name="Git_Cond_BranchNonContieneModifiche" xml:space="preserve"><value>{0} does not contain the changes from {1}</value></data>
+  <data name="Git_Cond_CommitInStoria" xml:space="preserve"><value>Commit {1} is in the history of {0}</value></data>
+  <data name="Git_Cond_ModificaAnnullata" xml:space="preserve"><value>Changes from {1} were reverted on {0}</value></data>
+  <data name="Git_Cond_StoriaLineare" xml:space="preserve"><value>History of {0} is linear (no merge commits)</value></data>
+  <data name="Git_Cond_NumeroCommit" xml:space="preserve"><value>{0} has {1} commit(s) in history</value></data>
+  <data name="Git_Cond_Pulito" xml:space="preserve"><value>Working tree and staging area are clean</value></data>
+  <data name="Git_Cond_InStaging" xml:space="preserve"><value>{0} is staged</value></data>
+  <data name="Git_Cond_ModificatoNonInStaging" xml:space="preserve"><value>{0} is modified and not staged</value></data>
+  <data name="Git_Cond_NonTracciato" xml:space="preserve"><value>{0} is untracked</value></data>
+  <data name="Git_Cond_FileNonEsiste" xml:space="preserve"><value>File {0} does not exist</value></data>
+  <data name="Git_Cond_FileContiene" xml:space="preserve"><value>{0} in {2} contains "{1}"</value></data>
+  <data name="Git_Cond_NessunaOperazioneInCorso" xml:space="preserve"><value>No operation in progress (merge, rebase, or cherry-pick)</value></data>
+  <data name="Git_Zona_Lavoro" xml:space="preserve"><value>working directory</value></data>
+  <data name="Git_Zona_Staging" xml:space="preserve"><value>staging</value></data>
+  <data name="Git_Zona_Head" xml:space="preserve"><value>HEAD</value></data>
+  <data name="Git_Val_LivelloNullo" xml:space="preserve"><value>null level</value></data>
+  <data name="Git_Val_IdMancante" xml:space="preserve"><value>{0}: missing id</value></data>
+  <data name="Git_Val_IdNonValido" xml:space="preserve"><value>{0}: invalid id (use lowercase a-z, digits 0-9 and hyphens only)</value></data>
+  <data name="Git_Val_StageMancante" xml:space="preserve"><value>{0}: missing stage</value></data>
+  <data name="Git_Val_OrdineNonValido" xml:space="preserve"><value>{0}: invalid order ({1})</value></data>
+  <data name="Git_Val_TitoloMancante" xml:space="preserve"><value>{0}: missing title</value></data>
+  <data name="Git_Val_SpiegazioneMancante" xml:space="preserve"><value>{0}: missing explanation</value></data>
+  <data name="Git_Val_ComandiAmmessiMancanti" xml:space="preserve"><value>{0}: missing or empty comandiAmmessi</value></data>
+  <data name="Git_Val_ComandoAmmessoNonValido" xml:space="preserve"><value>{0}: unrecognized allowed command '{1}'</value></data>
+  <data name="Git_Val_CondizioniMancanti" xml:space="preserve"><value>{0}: missing or empty conditions</value></data>
+  <data name="Git_Val_SoluzioneMancante" xml:space="preserve"><value>{0}: missing or empty solution</value></data>
+  <data name="Git_Val_CondizioneNulla" xml:space="preserve"><value>null condition</value></data>
+  <data name="Git_Val_CondizioneTipoMancante" xml:space="preserve"><value>missing condition type</value></data>
+  <data name="Git_Val_CondizioneTipoSconosciuto" xml:space="preserve"><value>unknown condition type: '{0}'</value></data>
+  <data name="Git_Val_CondizioneArgomentiNumero" xml:space="preserve"><value>condition '{0}' requires {1} argument(s) (found {2})</value></data>
+  <data name="Git_Val_CondizioneArgomentiMinimo" xml:space="preserve"><value>condition '{0}' requires at least {1} argument(s) (found {2})</value></data>
+  <data name="Git_Val_CondizioneArgomentoVuoto" xml:space="preserve"><value>condition '{0}' has an empty or null argument</value></data>
+  <data name="Git_Val_CondizioneNumeroNonValido" xml:space="preserve"><value>condition '{0}' requires a non-negative integer (found '{1}')</value></data>
+  <data name="Git_Val_CondizioneZonaNonValida" xml:space="preserve"><value>condition '{0}' requires a zone among lavoro, staging, HEAD (found '{1}')</value></data>
+  <data name="Git_Val_PreparazioneErrore" xml:space="preserve"><value>{0}: setup command #{1} ('{2}') failed: {3}</value></data>
+  <data name="Git_Val_GiaRisolto" xml:space="preserve"><value>{0}: all conditions are already true initially</value></data>
+  <data name="Git_Val_SoluzioneFuoriAmmessi" xml:space="preserve"><value>{0}: solution command #{1} ('{2}') is not in comandiAmmessi</value></data>
+  <data name="Git_Val_SoluzioneErrore" xml:space="preserve"><value>{0}: solution command #{1} ('{2}') failed: {3}</value></data>
+  <data name="Git_Val_SoluzioneCondizioneFalsa" xml:space="preserve"><value>{0}: after solution, condition '{1}' is not satisfied</value></data>
+  <data name="Git_Msg_RisolviNessunConflitto" xml:space="preserve">
+    <value>'{0}' has no open conflict blocks.</value>
+  </data>
+  <data name="Git_Msg_RisolviSceltaNonValida" xml:space="preserve">
+    <value>Invalid choice: '{0}'. Use nostro, loro or entrambi.</value>
+  </data>
+  <data name="Git_Msg_RisolviBloccoNonValido" xml:space="preserve">
+    <value>Block '{1}' is not valid for '{0}': there are {2} open blocks.</value>
+  </data>
+  <data name="Git_Msg_RisolviEseguito" xml:space="preserve">
+    <value>Block {1} of '{0}' resolved.</value>
+  </data>
 </root>

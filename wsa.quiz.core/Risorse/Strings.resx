@@ -622,4 +622,62 @@
   <data name="Git_Msg_BranchPartenzaNonValida" xml:space="preserve">
     <value>'{0}' non è un nome di commit valido.</value>
   </data>
+  <data name="Git_Cond_SuBranch" xml:space="preserve"><value>Sei sul branch {0}</value></data>
+  <data name="Git_Cond_HeadStaccato" xml:space="preserve"><value>HEAD è staccato</value></data>
+  <data name="Git_Cond_BranchEsiste" xml:space="preserve"><value>Il branch {0} esiste</value></data>
+  <data name="Git_Cond_BranchNonEsiste" xml:space="preserve"><value>Il branch {0} non esiste</value></data>
+  <data name="Git_Cond_BranchPuntaA" xml:space="preserve"><value>Il branch {0} punta a {1}</value></data>
+  <data name="Git_Cond_StessoCommit" xml:space="preserve"><value>{0} e {1} puntano allo stesso commit</value></data>
+  <data name="Git_Cond_BranchContieneModifiche" xml:space="preserve"><value>{0} contiene le modifiche di {1}</value></data>
+  <data name="Git_Cond_BranchNonContieneModifiche" xml:space="preserve"><value>{0} non contiene le modifiche di {1}</value></data>
+  <data name="Git_Cond_CommitInStoria" xml:space="preserve"><value>Il commit {1} è nella storia di {0}</value></data>
+  <data name="Git_Cond_ModificaAnnullata" xml:space="preserve"><value>La modifica di {1} è stata annullata con revert su {0}</value></data>
+  <data name="Git_Cond_StoriaLineare" xml:space="preserve"><value>La storia di {0} è lineare (nessun merge)</value></data>
+  <data name="Git_Cond_NumeroCommit" xml:space="preserve"><value>{0} ha {1} commit nella storia</value></data>
+  <data name="Git_Cond_Pulito" xml:space="preserve"><value>Working directory e staging puliti</value></data>
+  <data name="Git_Cond_InStaging" xml:space="preserve"><value>{0} è nello staging</value></data>
+  <data name="Git_Cond_ModificatoNonInStaging" xml:space="preserve"><value>{0} è modificato ma non nello staging</value></data>
+  <data name="Git_Cond_NonTracciato" xml:space="preserve"><value>{0} è non tracciato</value></data>
+  <data name="Git_Cond_FileNonEsiste" xml:space="preserve"><value>Il file {0} non esiste</value></data>
+  <data name="Git_Cond_FileContiene" xml:space="preserve"><value>{0} in {2} contiene "{1}"</value></data>
+  <data name="Git_Cond_NessunaOperazioneInCorso" xml:space="preserve"><value>Nessuna operazione in corso (merge, rebase o cherry-pick)</value></data>
+  <data name="Git_Zona_Lavoro" xml:space="preserve"><value>working directory</value></data>
+  <data name="Git_Zona_Staging" xml:space="preserve"><value>staging</value></data>
+  <data name="Git_Zona_Head" xml:space="preserve"><value>HEAD</value></data>
+  <data name="Git_Val_LivelloNullo" xml:space="preserve"><value>livello nullo</value></data>
+  <data name="Git_Val_IdMancante" xml:space="preserve"><value>{0}: id mancante</value></data>
+  <data name="Git_Val_IdNonValido" xml:space="preserve"><value>{0}: id non valido (usa solo lettere minuscole a-z, cifre 0-9 e trattini)</value></data>
+  <data name="Git_Val_StageMancante" xml:space="preserve"><value>{0}: stage mancante</value></data>
+  <data name="Git_Val_OrdineNonValido" xml:space="preserve"><value>{0}: ordine non valido ({1})</value></data>
+  <data name="Git_Val_TitoloMancante" xml:space="preserve"><value>{0}: titolo mancante</value></data>
+  <data name="Git_Val_SpiegazioneMancante" xml:space="preserve"><value>{0}: spiegazione mancante</value></data>
+  <data name="Git_Val_ComandiAmmessiMancanti" xml:space="preserve"><value>{0}: comandiAmmessi mancante o vuoto</value></data>
+  <data name="Git_Val_ComandoAmmessoNonValido" xml:space="preserve"><value>{0}: comando ammesso non riconosciuto '{1}'</value></data>
+  <data name="Git_Val_CondizioniMancanti" xml:space="preserve"><value>{0}: condizioni mancanti o vuote</value></data>
+  <data name="Git_Val_SoluzioneMancante" xml:space="preserve"><value>{0}: soluzione mancante o vuota</value></data>
+  <data name="Git_Val_CondizioneNulla" xml:space="preserve"><value>condizione nulla</value></data>
+  <data name="Git_Val_CondizioneTipoMancante" xml:space="preserve"><value>tipo di condizione mancante</value></data>
+  <data name="Git_Val_CondizioneTipoSconosciuto" xml:space="preserve"><value>tipo di condizione sconosciuto: '{0}'</value></data>
+  <data name="Git_Val_CondizioneArgomentiNumero" xml:space="preserve"><value>la condizione '{0}' richiede {1} argomenti (trovati {2})</value></data>
+  <data name="Git_Val_CondizioneArgomentiMinimo" xml:space="preserve"><value>la condizione '{0}' richiede almeno {1} argomenti (trovati {2})</value></data>
+  <data name="Git_Val_CondizioneArgomentoVuoto" xml:space="preserve"><value>la condizione '{0}' ha un argomento vuoto o nullo</value></data>
+  <data name="Git_Val_CondizioneNumeroNonValido" xml:space="preserve"><value>la condizione '{0}' richiede un numero intero non negativo (trovato '{1}')</value></data>
+  <data name="Git_Val_CondizioneZonaNonValida" xml:space="preserve"><value>la condizione '{0}' richiede una zona tra lavoro, staging e HEAD (trovata '{1}')</value></data>
+  <data name="Git_Val_PreparazioneErrore" xml:space="preserve"><value>{0}: preparazione comando #{1} ('{2}') fallita: {3}</value></data>
+  <data name="Git_Val_GiaRisolto" xml:space="preserve"><value>{0}: tutte le condizioni sono già vere all'inizio</value></data>
+  <data name="Git_Val_SoluzioneFuoriAmmessi" xml:space="preserve"><value>{0}: comando soluzione #{1} ('{2}') non è in comandiAmmessi</value></data>
+  <data name="Git_Val_SoluzioneErrore" xml:space="preserve"><value>{0}: comando soluzione #{1} ('{2}') fallito: {3}</value></data>
+  <data name="Git_Val_SoluzioneCondizioneFalsa" xml:space="preserve"><value>{0}: dopo la soluzione la condizione '{1}' non è soddisfatta</value></data>
+  <data name="Git_Msg_RisolviNessunConflitto" xml:space="preserve">
+    <value>Il file '{0}' non ha blocchi in conflitto aperti.</value>
+  </data>
+  <data name="Git_Msg_RisolviSceltaNonValida" xml:space="preserve">
+    <value>Scelta non valida: '{0}'. Usa nostro, loro o entrambi.</value>
+  </data>
+  <data name="Git_Msg_RisolviBloccoNonValido" xml:space="preserve">
+    <value>Blocco '{1}' non valido per '{0}': i blocchi aperti sono {2}.</value>
+  </data>
+  <data name="Git_Msg_RisolviEseguito" xml:space="preserve">
+    <value>Blocco {1} di '{0}' risolto.</value>
+  </data>
 </root>

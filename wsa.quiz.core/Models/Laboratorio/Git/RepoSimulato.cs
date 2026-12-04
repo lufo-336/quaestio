@@ -236,6 +236,7 @@ public sealed class RepoSimulato
             "crea" => EseguiCrea(cmd),
             "modifica" => EseguiModifica(cmd),
             "elimina" => EseguiElimina(cmd),
+            "risolvi" => EseguiRisolvi(cmd),
             "status" => EseguiStatus(cmd),
             "add" => EseguiAdd(cmd),
             "commit" => EseguiCommit(cmd),
@@ -475,6 +476,46 @@ public sealed class RepoSimulato
 
         _lavoro[file] = Array.AsReadOnly(nuove.ToArray());
         return new EsitoComando(true, string.Format(Strings.Git_Msg_FileModificato, file), true);
+    }
+
+    /// <summary>
+    /// Finto comando <c>risolvi &lt;file&gt; &lt;n&gt; nostro|loro|entrambi</c>: equivale ai bottoni del pannello
+    /// conflitti (serve alle soluzioni dei livelli). <c>n</c> = n-esimo blocco in conflitto ANCORA APERTO
+    /// del file, da 1.
+    /// </summary>
+    private EsitoComando EseguiRisolvi(ComandoGit cmd)
+    {
+        if (cmd.Opzioni.Count > 0)
+            return new EsitoComando(false, string.Format(Strings.Git_Msg_OpzioneSconosciuta, cmd.Verbo, cmd.Opzioni[0]), false);
+
+        if (cmd.Argomenti.Count != 3)
+            return new EsitoComando(false, string.Format(Strings.Git_Msg_ArgomentiNonValidi, cmd.Verbo), false);
+
+        if (!NormalizzaPercorso(cmd.Argomenti[0], out var file))
+            return new EsitoComando(false, string.Format(Strings.Git_Msg_NomeFileNonValido, cmd.Argomenti[0]), false);
+
+        if (!_fileInConflitto.TryGetValue(file, out var blocchi) || !blocchi.Any(b => b.EConflitto))
+            return new EsitoComando(false, string.Format(Strings.Git_Msg_RisolviNessunConflitto, file), false);
+
+        SceltaBlocco? scelta = cmd.Argomenti[2].ToLowerInvariant() switch
+        {
+            "nostro" => SceltaBlocco.Nostro,
+            "loro" => SceltaBlocco.Loro,
+            "entrambi" => SceltaBlocco.Entrambi,
+            _ => null
+        };
+        if (scelta == null)
+            return new EsitoComando(false, string.Format(Strings.Git_Msg_RisolviSceltaNonValida, cmd.Argomenti[2]), false);
+
+        var aperti = blocchi.Select((b, i) => (b, i)).Where(x => x.b.EConflitto).Select(x => x.i).ToList();
+        if (!int.TryParse(cmd.Argomenti[1], NumberStyles.None, CultureInfo.InvariantCulture, out int n) ||
+            n < 1 || n > aperti.Count)
+        {
+            return new EsitoComando(false, string.Format(Strings.Git_Msg_RisolviBloccoNonValido, file, cmd.Argomenti[1], aperti.Count), false);
+        }
+
+        RisolviBlocco(file, aperti[n - 1], scelta.Value);
+        return new EsitoComando(true, string.Format(Strings.Git_Msg_RisolviEseguito, file, n), true);
     }
 
     private EsitoComando EseguiElimina(ComandoGit cmd)

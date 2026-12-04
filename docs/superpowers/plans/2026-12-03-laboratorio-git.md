@@ -96,6 +96,7 @@
 - [ ] **Step 5:** Commit `feat(git): rebase, cherry-pick, amend e HEAD staccato`.
 
 ### Task 5: Condizioni, livelli, stage, servizio di caricamento
+- [x] Fatto 2026-12-04 (agy): file `wsa.quiz.core/Models/Laboratorio/Git/ProgressoGit.cs`, `wsa.quiz.core/Models/Laboratorio/Git/LivelloGit.cs`, `wsa.quiz.core/Services/Git/ValutatoreCondizioni.cs`, `wsa.quiz.core/Services/Git/GitLabService.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `wsa.quiz.core/Risorse/Strings.en.resx`, `wsa.quiz.core.tests/LaboratorioCoerenzaTests.cs`, `wsa.quiz.core.tests/MotoreLaboratorioTests.cs`, `wsa.quiz.core.tests/Git/GitCoerenzaTests.cs`, `wsa.quiz.core.tests/Git/ValutatoreCondizioniTests.cs`, `wsa.quiz.core.tests/Git/GitLabServiceTests.cs` — verifica (Claude): diff letto (test esistenti: solo esclusione di `git` come `arch`; condizioni conformi a §5.4, revert di revert compreso); aggiunto il finto comando `risolvi <file> <n> nostro|loro|entrambi` per le soluzioni con conflitto (spec §5.3); `ProgressoGit` (solo modello) anticipato dal Task 6; `dotnet test wsa.quiz.core.tests` 471/471 verdi (un primo giro lento aveva 1 fallimento non riprodotto)
 
 **Files:**
 - Create: `wsa.quiz.core/Models/Laboratorio/Git/LivelloGit.cs` (`LivelloGit`, `StageGit`, `CondizioneGit`, `TraduzioneLivelloGit`)

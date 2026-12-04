@@ -47,7 +47,8 @@ public static class ParserComandiGit
     {
         "crea",
         "modifica",
-        "elimina"
+        "elimina",
+        "risolvi"
     };
 
     /// <summary>
