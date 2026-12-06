@@ -407,6 +407,14 @@ public partial class LivelloGitView : UserControl, INotifyPropertyChanged
 
     private string MessaggioComandoNonAmmesso(string forma)
     {
+        if (_livello.ComandiAmmessi != null)
+        {
+            string? formaSuggerita = _livello.ComandiAmmessi
+                .FirstOrDefault(f => f.StartsWith(forma + " ", StringComparison.Ordinal));
+            if (!string.IsNullOrEmpty(formaSuggerita))
+                return string.Format(Strings.Git_Cmd_UsaForma, forma, formaSuggerita);
+        }
+
         int ordineCorrente = OrdineStage(_livello.Stage);
         int? stageSuccessivo = null;
 

@@ -173,14 +173,15 @@ Comportamento: spec §5.2 e §5.5 per intero (spiegazione richiudibile, grafo, b
 - [x] **Step 3:** Commit `feat(git): vista del livello`.
 
 ### Task 11: Sentiero in Home, integrazione, Domande dello stage
+- [x] Fatto 2026-12-06 (agy): Step 1–3 — file `wsa.quiz.app/Views/PercorsoGit.axaml`, `wsa.quiz.app/Views/PercorsoGit.axaml.cs`, `wsa.quiz.app/Views/HomeView.axaml`, `wsa.quiz.app/Views/HomeView.axaml.cs`, `wsa.quiz.app/MainView.axaml.cs`, `wsa.quiz.app/Views/GestioneContenutiView.axaml.cs`, `wsa.quiz.app/Views/LivelloGitView.axaml.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `wsa.quiz.core/Risorse/Strings.en.resx` — verifica (Claude): build desktop verde; MainView headless in modalità telefono con cartella dati finta (percorso, sblocco, record dopo un livello, laboratorio_git.json scritto, barra in basso nascosta nel livello, Domande dello stage = quiz da 53 domande); suite intera 560/560. Step 4 (browser, adb con tastiera) ancora da fare
 
 **Files:** Create `wsa.quiz.app/Views/PercorsoGit.axaml` + `.axaml.cs`; Modify `HomeView.axaml(.cs)`, `MainView.axaml.cs`, `GestioneContenutiView.axaml.cs`, Strings
 
 **Interfaces — Consumes:** Task 5, 6, 10. `PercorsoGit`: `Inizializza(IReadOnlyList<StageGit>, IReadOnlyList<LivelloGit>, ProgressoGit)`; eventi `LivelloRichiesto(LivelloGit)`, `DomandeStageRichieste(StageGit)`.
 
-- [ ] **Step 1: HomeView** — voce "git" dopo Architettura se ci sono livelli; con Git selezionato nascondere zone Livello/Schede e la barra Inizia e mostrare `PercorsoGit` (mockup 1B, spec §5.1); `LabLinguaggio = "git"` ricordato; navigazione da tastiera (trappola 25), niente `GroupName` fisso (trappola 19).
-- [ ] **Step 2: MainView** — caricare livelli e stage accanto a `_schedeArch` (stessa lingua, stessi punti di ricarica); aprire `LivelloGitView`; `Completato` → `ProgressoGit.Registra` + `SalvaProgressoGit`; `AvantiRichiesto`/`Uscito` → livello successivo o Home aggiornata; blocco cambio lingua anche con `LivelloGitView`; barra di navigazione nascosta durante il livello su telefono (`AppEnv.TouchMode`); `DomandeStageRichieste` → `SessioneQuiz` sulle domande Version Control filtrate per `Categorie`/`IdDomande` (opzioni di spec §5.1) e `AvviaQuizView`.
-- [ ] **Step 3: Gestione contenuti** — riga in sola lettura "Git · N livelli".
+- [x] **Step 1: HomeView** — voce "git" dopo Architettura se ci sono livelli; con Git selezionato nascondere zone Livello/Schede e la barra Inizia e mostrare `PercorsoGit` (mockup 1B, spec §5.1); `LabLinguaggio = "git"` ricordato; navigazione da tastiera (trappola 25), niente `GroupName` fisso (trappola 19).
+- [x] **Step 2: MainView** — caricare livelli e stage accanto a `_schedeArch` (stessa lingua, stessi punti di ricarica); aprire `LivelloGitView`; `Completato` → `ProgressoGit.Registra` + `SalvaProgressoGit`; `AvantiRichiesto`/`Uscito` → livello successivo o Home aggiornata; blocco cambio lingua anche con `LivelloGitView`; barra di navigazione nascosta durante il livello su telefono (`AppEnv.TouchMode`); `DomandeStageRichieste` → `SessioneQuiz` sulle domande Version Control filtrate per `Categorie`/`IdDomande` (opzioni di spec §5.1) e `AvviaQuizView`.
+- [x] **Step 3: Gestione contenuti** — riga in sola lettura "Git · N livelli".
 - [ ] **Step 4:** build e `dotnet test wsa.quiz.core.tests` verdi; prova desktop (un livello per stage, conflitto, Domande dello stage, inglese, progresso dopo riavvio); browser (`wsa.quiz.browser`: progresso dopo ricarica); telefono o emulatore con tastiera aperta (`adb`), swipe intatto.
 - [ ] **Step 5:** Commit `feat(git): sentiero in Home, domande dello stage e integrazione`.
 

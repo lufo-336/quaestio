@@ -726,8 +726,17 @@
   <data name="Git_Cmd_ChipFintoTip" xml:space="preserve"><value>Comando simulato (non è un comando git reale)</value></data>
   <data name="Git_Cmd_StageSuccessivo" xml:space="preserve"><value>Comando '{0}' non ancora attivo: lo vedrai nello stage {1}.</value></data>
   <data name="Git_Cmd_NonDisponibile" xml:space="preserve"><value>Comando '{0}' non disponibile in questo livello.</value></data>
+  <data name="Git_Cmd_UsaForma" xml:space="preserve"><value>Qui per '{0}' usa 'git {1}'.</value></data>
   <data name="Git_Fine_FattoUno" xml:space="preserve"><value>Fatto in 1 comando</value></data>
   <data name="Git_Fine_FattoMolti" xml:space="preserve"><value>Fatto in {0} comandi</value></data>
   <data name="Git_Fine_SiPotevaInM" xml:space="preserve"><value>Si poteva in {0}: {1}</value></data>
   <data name="Git_Fine_FineStage" xml:space="preserve"><value>Torna al percorso</value></data>
+  <data name="Git_Nome" xml:space="preserve"><value>Git</value></data>
+  <data name="Git_Percorso_DomandeStage" xml:space="preserve"><value>Domande dello stage</value></data>
+  <data name="Git_Percorso_Apri" xml:space="preserve"><value>Apri</value></data>
+  <data name="Git_Percorso_RecordUno" xml:space="preserve"><value>1 comando</value></data>
+  <data name="Git_Percorso_RecordMolti" xml:space="preserve"><value>{0} comandi</value></data>
+  <data name="Git_DomandeStage_Modalita" xml:space="preserve"><value>{0} — {1}</value></data>
+  <data name="Git_Gestione_UnLivello" xml:space="preserve"><value>1 livello</value></data>
+  <data name="Git_Gestione_NLivelli" xml:space="preserve"><value>{0} livelli</value></data>
 </root>

@@ -59,6 +59,7 @@
 
         <!-- ============================== AVVIO (sticky in alto) ============================== -->
         <Border x:Name="ZonaAvvia"
+                IsVisible="{Binding MostraBarraAvvia}"
                 KeyboardNavigation.TabNavigation="Once"
                 DockPanel.Dock="Top"
                 Background="{DynamicResource SfondoRialzato}"
@@ -158,6 +159,7 @@
 
                     <!-- Livello -->
                     <Border x:Name="ZonaLabLivello"
+                            IsVisible="{Binding !IsGitSelezionato}"
                             KeyboardNavigation.TabNavigation="Once"
                             Background="{DynamicResource SfondoRialzato}"
                             BorderBrush="{DynamicResource RigaDebole}"
@@ -196,6 +198,7 @@
 
                     <!-- Schede -->
                     <Border x:Name="ZonaLabSchede"
+                            IsVisible="{Binding !IsGitSelezionato}"
                             KeyboardNavigation.TabNavigation="Once"
                             Background="{DynamicResource SfondoRialzato}"
                             BorderBrush="{DynamicResource RigaDebole}"
@@ -225,6 +228,13 @@
                                            VerticalAlignment="Center"/>
                             </WrapPanel>
                         </StackPanel>
+                    </Border>
+
+                    <!-- Percorso Git -->
+                    <Border x:Name="ZonaPercorsoGit"
+                            IsVisible="{Binding IsGitSelezionato}"
+                            KeyboardNavigation.TabNavigation="Once">
+                        <views:PercorsoGit x:Name="PercorsoGitControl"/>
                     </Border>
 
                 </StackPanel>
