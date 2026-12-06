@@ -682,4 +682,52 @@
   </data>
   <data name="Git_Grafo_Irraggiungibile" xml:space="preserve"><value>irraggiungibile</value></data>
   <data name="Git_Grafo_NessunCommit" xml:space="preserve"><value>Nessun commit</value></data>
+  <data name="Git_Livello_Meta" xml:space="preserve"><value>Git · {0} · {1}/{2}</value></data>
+  <data name="Git_Livello_StageFallback" xml:space="preserve"><value>Stage {0}</value></data>
+  <data name="Git_Livello_Ricomincia" xml:space="preserve"><value>Ricomincia</value></data>
+  <data name="Git_Livello_Spiegazione" xml:space="preserve"><value>Spiegazione</value></data>
+  <data name="Git_Zone_LavoroTitolo" xml:space="preserve"><value>Working directory</value></data>
+  <data name="Git_Zone_StagingTitolo" xml:space="preserve"><value>Staging</value></data>
+  <data name="Git_Zone_RepoTitolo" xml:space="preserve"><value>Repository</value></data>
+  <data name="Git_Zone_Pulita" xml:space="preserve"><value>pulita</value></data>
+  <data name="Git_Zone_Vuoto" xml:space="preserve"><value>vuoto</value></data>
+  <data name="Git_Zone_NessunCommit" xml:space="preserve"><value>nessun commit</value></data>
+  <data name="Git_Zone_HeadStaccato" xml:space="preserve"><value>HEAD staccato</value></data>
+  <data name="Git_Zone_StatoNonTracciato" xml:space="preserve"><value>non tracciato</value></data>
+  <data name="Git_Zone_StatoModificato" xml:space="preserve"><value>modificato</value></data>
+  <data name="Git_Zone_StatoEliminato" xml:space="preserve"><value>eliminato</value></data>
+  <data name="Git_Zone_StatoInStaging" xml:space="preserve"><value>in staging</value></data>
+  <data name="Git_Zone_StatoInConflitto" xml:space="preserve"><value>in conflitto</value></data>
+  <data name="Git_Zone_UnFile" xml:space="preserve"><value>1 file</value></data>
+  <data name="Git_Zone_NFile" xml:space="preserve"><value>{0} file</value></data>
+  <data name="Git_Zone_OperazioneMerge" xml:space="preserve"><value>merge in corso</value></data>
+  <data name="Git_Zone_OperazioneRebase" xml:space="preserve"><value>rebase in corso</value></data>
+  <data name="Git_Zone_OperazioneCherryPick" xml:space="preserve"><value>cherry-pick in corso</value></data>
+  <data name="Git_Cond_Intestazione" xml:space="preserve"><value>Condizioni ({0}/{1})</value></data>
+  <data name="Git_Cond_VediEsempio" xml:space="preserve"><value>Vedi esempio</value></data>
+  <data name="Git_Cond_NascondiEsempio" xml:space="preserve"><value>Nascondi esempio</value></data>
+  <data name="Git_Esempio_Etichetta" xml:space="preserve"><value>un esempio</value></data>
+  <data name="Git_Conflitto_BannerUno" xml:space="preserve"><value>Conflitto su 1 file</value></data>
+  <data name="Git_Conflitto_BannerMolti" xml:space="preserve"><value>Conflitto su {0} file</value></data>
+  <data name="Git_Conflitto_BadgeAperto" xml:space="preserve"><value>CONFLITTO</value></data>
+  <data name="Git_Conflitto_BadgeRisolto" xml:space="preserve"><value>RISOLTO</value></data>
+  <data name="Git_Conflitto_Vuoto" xml:space="preserve"><value>(nessuna riga)</value></data>
+  <data name="Git_Conflitto_TieniLato" xml:space="preserve"><value>Tieni questo lato</value></data>
+  <data name="Git_Conflitto_UnisciEntrambi" xml:space="preserve"><value>Unisci entrambi</value></data>
+  <data name="Git_Conflitto_PassoMerge" xml:space="preserve"><value>Passo successivo: esegui git add {0} e poi git commit</value></data>
+  <data name="Git_Conflitto_PassoRebase" xml:space="preserve"><value>Passo successivo: esegui git add {0} e poi git rebase --continue</value></data>
+  <data name="Git_Conflitto_PassoCherryPick" xml:space="preserve"><value>Passo successivo: esegui git add {0} e poi git cherry-pick --continue</value></data>
+  <data name="Git_Conflitto_ChiusuraMerge" xml:space="preserve"><value>File nello staging: esegui git commit per chiudere il merge.</value></data>
+  <data name="Git_Conflitto_ChiusuraRebase" xml:space="preserve"><value>File nello staging: esegui git rebase --continue per proseguire.</value></data>
+  <data name="Git_Conflitto_ChiusuraCherryPick" xml:space="preserve"><value>File nello staging: esegui git cherry-pick --continue per proseguire.</value></data>
+  <data name="Git_Cmd_Watermark" xml:space="preserve"><value>Scrivi un comando (es. git status)...</value></data>
+  <data name="Git_Cmd_Esegui" xml:space="preserve"><value>Esegui</value></data>
+  <data name="Git_Cmd_ChipFinto" xml:space="preserve"><value>sim</value></data>
+  <data name="Git_Cmd_ChipFintoTip" xml:space="preserve"><value>Comando simulato (non è un comando git reale)</value></data>
+  <data name="Git_Cmd_StageSuccessivo" xml:space="preserve"><value>Comando '{0}' non ancora attivo: lo vedrai nello stage {1}.</value></data>
+  <data name="Git_Cmd_NonDisponibile" xml:space="preserve"><value>Comando '{0}' non disponibile in questo livello.</value></data>
+  <data name="Git_Fine_FattoUno" xml:space="preserve"><value>Fatto in 1 comando</value></data>
+  <data name="Git_Fine_FattoMolti" xml:space="preserve"><value>Fatto in {0} comandi</value></data>
+  <data name="Git_Fine_SiPotevaInM" xml:space="preserve"><value>Si poteva in {0}: {1}</value></data>
+  <data name="Git_Fine_FineStage" xml:space="preserve"><value>Torna al percorso</value></data>
 </root>

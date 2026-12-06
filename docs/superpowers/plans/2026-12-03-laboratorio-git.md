@@ -160,6 +160,7 @@
 - [x] **Step 3:** Commit `feat(git): controllo che disegna il grafo dei commit`.
 
 ### Task 10: `LivelloGitView`
+- [x] Fatto 2026-12-04 (agy): file `wsa.quiz.app/Views/LivelloGitView.axaml`, `wsa.quiz.app/Views/LivelloGitView.axaml.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `wsa.quiz.core/Risorse/Strings.en.resx` — verifica (Claude): build desktop verde; rendering headless di 7 livelli (tutti gli stage, conflitti di merge e rebase, 320/390 px, it/en, comando fuori stage, "si poteva in M"), Completato una volta sola; suite intera 560/560
 
 **Files:** Create `wsa.quiz.app/Views/LivelloGitView.axaml` + `.axaml.cs`; Modify `Strings.resx`/`.en.resx`
 
@@ -167,9 +168,9 @@
 
 Comportamento: spec §5.2 e §5.5 per intero (spiegazione richiudibile, grafo, barra zone se `MostraZone` o conflitto, condizioni con spunte vive e "Vedi esempio" — stato dopo la soluzione disegnato con `GrafoGit`, storico ultime righe, campo comando con chip che inseriscono testo e lasciano il focus, cursore fra le virgolette per `-m ""`, Invio esegue, Ricomincia, pannello conflitto a blocchi con i tre bottoni e il promemoria giusto per l'operazione, pannello di fine con "si poteva in M"). Comandi non ammessi → messaggio "lo vedrai nello stage N". Spostamento sopra la tastiera con `TopLevel.InputPane` (`OccludedRect`), ripiego documentato se una piattaforma non lo riporta.
 
-- [ ] **Step 1:** implementare.
-- [ ] **Step 2:** build verde; rendering senza finestra di un livello per stage, guidato chiamando `Esegui` dei comandi della soluzione, e di un conflitto aperto.
-- [ ] **Step 3:** Commit `feat(git): vista del livello`.
+- [x] **Step 1:** implementare.
+- [x] **Step 2:** build verde; rendering senza finestra di un livello per stage, guidato chiamando `Esegui` dei comandi della soluzione, e di un conflitto aperto.
+- [x] **Step 3:** Commit `feat(git): vista del livello`.
 
 ### Task 11: Sentiero in Home, integrazione, Domande dello stage
 
