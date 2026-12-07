@@ -54,6 +54,7 @@
 - [ ] **Step 2:** `dotnet test wsa.quiz.core.tests --filter "FullyQualifiedName~Git"` → FAIL.
 - [ ] **Step 3:** implementare.
 - [ ] **Step 4:** verde; suite intera verde.
+  - Da riprendere (7/12, Fedora senza memoria per la build wasm): browser — Lab → Git → livello 1 (`git add README.md`, `git commit -m "Primo commit"`), F5, il record "2 comandi ✓" deve restare e il livello 2 essere aperto; adb con tastiera aperta — la riga di comando deve stare subito sopra la tastiera (dubbio di agy: margine contato due volte, `RootDock.Margin` + `ComandoDock.Margin`; se sì azzerare il margine in basso di RootDock quando `InputPane` è aperto), controllare come appare il lucchetto 🔒 sul telefono, swipe intatto fuori dal livello.
 - [ ] **Step 5:** Commit `feat(git): modello del repository simulato e comandi base`.
 
 ### Task 2: Branch, merge riga per riga, conflitti (stage 2)
