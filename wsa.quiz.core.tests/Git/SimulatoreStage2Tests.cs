@@ -464,4 +464,39 @@ public class SimulatoreStage2Tests
         Assert.True(repo.Esegui("git add a.txt").Ok);
         Assert.True(repo.Esegui("git commit").Ok);
     }
+
+    [Fact]
+    public void Merge_FileEliminatoDaEntrambi_NonTracciatoOmonimoResta()
+    {
+        var repo = new RepoSimulato();
+        Assert.True(repo.Esegui("crea app.txt \"riga 1|riga 2\"").Ok);
+        Assert.True(repo.Esegui("crea temp.txt \"base\"").Ok);
+        Assert.True(repo.Esegui("git add .").Ok);
+        Assert.True(repo.Esegui("git commit -m \"Base\"").Ok);
+
+        Assert.True(repo.Esegui("git switch -c feature").Ok);
+        Assert.True(repo.Esegui("elimina temp.txt").Ok);
+        Assert.True(repo.Esegui("git add temp.txt").Ok);
+        Assert.True(repo.Esegui("modifica app.txt 1 \"A\"").Ok);
+        Assert.True(repo.Esegui("git add app.txt").Ok);
+        Assert.True(repo.Esegui("git commit -m \"Feature\"").Ok);
+
+        Assert.True(repo.Esegui("git switch main").Ok);
+        Assert.True(repo.Esegui("elimina temp.txt").Ok);
+        Assert.True(repo.Esegui("git add temp.txt").Ok);
+        Assert.True(repo.Esegui("crea altro.txt \"x\"").Ok);
+        Assert.True(repo.Esegui("git add altro.txt").Ok);
+        Assert.True(repo.Esegui("git commit -m \"Main\"").Ok);
+
+        Assert.True(repo.Esegui("crea temp.txt \"mio\"").Ok);
+
+        var esito = repo.Esegui("git merge feature");
+
+        Assert.True(esito.Ok);
+        Assert.True(esito.StatoCambiato);
+        Assert.True(repo.Lavoro.ContainsKey("temp.txt"));
+        Assert.Equal(new[] { "mio" }, repo.Lavoro["temp.txt"]);
+        Assert.False(repo.Indice.ContainsKey("temp.txt"));
+        Assert.Equal(StatoFileGit.NonTracciato, repo.StatoFile("temp.txt"));
+    }
 }

@@ -23,6 +23,7 @@
     "risolvi",
     "add",
     "commit",
+    "commit -m",
     "status"
   ],
   "condizioni": [

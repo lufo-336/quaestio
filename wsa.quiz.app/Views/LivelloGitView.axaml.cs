@@ -292,6 +292,11 @@ public partial class LivelloGitView : UserControl, INotifyPropertyChanged
         DataContext = this;
         ApplicaLayoutZone(_layoutZoneStretto);
         SizeChanged += OnVistaSizeChanged;
+        GotFocus += (_, e) =>
+        {
+            if (e.Source == this && !_completato && !AppEnv.TouchMode)
+                ComandoBox.Focus(NavigationMethod.Tab);
+        };
 
         InizializzaStatoLivello();
     }
@@ -423,15 +428,15 @@ public partial class LivelloGitView : UserControl, INotifyPropertyChanged
             if (altro == null || altro.ComandiAmmessi == null)
                 continue;
 
-            int ordAltro = OrdineStage(altro.Stage);
-            if (ordAltro <= ordineCorrente)
+            if (!altro.ComandiAmmessi.Contains(forma, StringComparer.Ordinal))
                 continue;
 
-            if (altro.ComandiAmmessi.Contains(forma, StringComparer.Ordinal))
-            {
-                if (stageSuccessivo == null || ordAltro < stageSuccessivo.Value)
-                    stageSuccessivo = ordAltro;
-            }
+            int ordAltro = OrdineStage(altro.Stage);
+            if (ordAltro <= ordineCorrente)
+                return string.Format(Strings.Git_Cmd_NonDisponibile, forma);
+
+            if (stageSuccessivo == null || ordAltro < stageSuccessivo.Value)
+                stageSuccessivo = ordAltro;
         }
 
         return stageSuccessivo.HasValue

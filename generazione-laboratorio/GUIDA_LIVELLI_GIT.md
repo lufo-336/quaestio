@@ -80,6 +80,7 @@ Ogni stage deve avere **almeno 5 domande esistenti collegate** fra `categorie` e
     "risolvi",
     "add",
     "commit",
+    "commit -m",
     "status"
   ],
   "condizioni": [

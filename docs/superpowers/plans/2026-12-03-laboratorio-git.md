@@ -187,6 +187,7 @@ Comportamento: spec §5.2 e §5.5 per intero (spiegazione richiudibile, grafo, b
 - [ ] **Step 5:** Commit `feat(git): sentiero in Home, domande dello stage e integrazione`.
 
 ### Task 12: Documentazione, review, merge
+- [x] Fatto 2026-12-10 (agy + Claude): Step 1–2 — doc in `CLAUDE.md`, `docs/claude/contenuti-e-dati.md`, `docs/claude/architettura-gui.md` (agy, controllate da Claude); review Hydrogen XHigh: ALTA=0 MEDIA=2 BASSA=2, verificate tutte; corretti messaggio "lo vedrai nello stage N" per comandi già visti, `commit -m` ammesso in 2-04, focus di `LivelloGitView` con Ctrl+Tab, merge che cancellava un non tracciato omonimo di un file eliminato da entrambi i lati (test nuovo); MEDIA tastiera Android resta per la prova su device — verifica (Claude): build desktop+browser verdi, suite intera 561/561. Step 3 (prova di Luca, merge) da fare; Task 11 Step 4 (browser, adb) ancora aperto
 
 - [ ] **Step 1:** Aggiornare `CLAUDE.md` (stato, layout), `docs/claude/contenuti-e-dati.md` (livelli git, verifica con git vero), `docs/claude/architettura-gui.md` (`GrafoGit`, `LivelloGitView`, `PercorsoGit`, tastiera).
 - [ ] **Step 2:** Review del branch (agy, Hydrogen XHigh); correzioni.

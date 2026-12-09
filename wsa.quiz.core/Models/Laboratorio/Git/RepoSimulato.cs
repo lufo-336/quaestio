@@ -2789,10 +2789,7 @@ public sealed class RepoSimulato
             }
 
             if (!inH && !inT)
-            {
-                eliminati.Add(f);
                 continue;
-            }
 
             if (inB)
             {
