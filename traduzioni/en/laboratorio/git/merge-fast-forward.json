@@ -1,0 +1,10 @@
+{
+  "titolo": "Fast-forward merge",
+  "spiegazione": "The feature branch has a newer commit (C2) and main has not moved forward in the meantime.\nSwitch to main and merge feature: Git will simply move the pointer forward (fast-forward), without creating a merge commit.",
+  "condizioni": [
+    "On branch main",
+    "main and feature point to the same commit",
+    "History of main is linear (no merge commits)",
+    "main has 2 commit(s) in history"
+  ]
+}

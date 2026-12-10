@@ -14,10 +14,12 @@ using Wsa.Quiz.App.State;
 using Wsa.Quiz.Core.Models;
 using Wsa.Quiz.Core.Models.Laboratorio;
 using Wsa.Quiz.Core.Models.Laboratorio.Architettura;
+using Wsa.Quiz.Core.Models.Laboratorio.Git;
 using Wsa.Quiz.Core.Models.Statistiche;
 
 using Wsa.Quiz.Core.Risorse;
 using Wsa.Quiz.Core.Services;
+using Wsa.Quiz.Core.Services.Git;
 
 namespace Wsa.Quiz.App.Views;
 
@@ -37,6 +39,12 @@ public partial class HomeView : UserControl, INotifyPropertyChanged
     /// <summary>Sollevato al click di "Inizia" con "Architettura" selezionata.</summary>
     public event EventHandler<SessioneArchitettura>? ArchitetturaAvviata;
 
+    /// <summary>Sollevato al click su un livello nel sentiero Git.</summary>
+    public event EventHandler<LivelloGit>? LivelloGitRichiesto;
+
+    /// <summary>Sollevato al click su "Domande dello stage" nel sentiero Git.</summary>
+    public event EventHandler<StageGit>? DomandeStageGitRichieste;
+
     /// <summary>Sollevato quando l'utente commuta l'interruttore globale Quiz | Laboratorio.</summary>
     public event EventHandler<bool>? LaboratorioCambiato;
 
@@ -44,10 +52,15 @@ public partial class HomeView : UserControl, INotifyPropertyChanged
 
     // ------------------------------------------------------------------ DATI
 
+    private const string IdMateriaVersionControl = "versioncontrol";
+
     /// <summary>Tutte le domande caricate (passate dalla MainWindow). Servono per costruire il pool al click di Avvia.</summary>
     private List<Domanda> _tutteDomande = new();
     private List<SchedaLab> _schedeLab = new();
     private List<SchedaArch> _schedeArch = new();
+    private List<StageGit> _stageGit = new();
+    private List<LivelloGit> _livelliGit = new();
+    private ProgressoGit _progressoGit = new();
     private IReadOnlyList<RisultatoQuiz> _cronologiaLab = Array.Empty<RisultatoQuiz>();
     private string _labLinguaggio = string.Empty;
     public string LabLinguaggio
@@ -60,12 +73,14 @@ public partial class HomeView : UserControl, INotifyPropertyChanged
             foreach (var l in LinguaggiLab)
                 l.IsSelected = string.Equals(l.Id, _labLinguaggio, StringComparison.OrdinalIgnoreCase);
 
-            if (ContaSchedeLingLivello(LabLivello) == 0)
+            if (!IsGitSelezionato && ContaSchedeLingLivello(LabLivello) == 0)
             {
                 string? primoDisponibile = LivelliLab.Tutti.FirstOrDefault(l => ContaSchedeLingLivello(l) > 0);
                 if (primoDisponibile != null) LabLivello = primoDisponibile;
             }
             Raise();
+            Raise(nameof(IsGitSelezionato));
+            Raise(nameof(MostraBarraAvvia));
             NotificaConteggiLivelliLab();
             AggiornaRiepilogo();
         }
@@ -73,6 +88,11 @@ public partial class HomeView : UserControl, INotifyPropertyChanged
 
     private bool IsArchitetturaSelezionata =>
         string.Equals(_labLinguaggio, ArchitetturaService.IdTema, StringComparison.OrdinalIgnoreCase);
+
+    public bool IsGitSelezionato =>
+        string.Equals(_labLinguaggio, GitLabService.IdTema, StringComparison.OrdinalIgnoreCase);
+
+    public bool MostraBarraAvvia => !(_laboratorio && IsGitSelezionato);
 
     public ObservableCollection<LinguaggioLabItem> LinguaggiLab { get; } = new();
 
@@ -176,6 +196,7 @@ public partial class HomeView : UserControl, INotifyPropertyChanged
                 _laboratorio = value;
                 Raise();
                 Raise(nameof(EtichettaAvvia));
+                Raise(nameof(MostraBarraAvvia));
                 AggiornaRiepilogo();
                 LaboratorioCambiato?.Invoke(this, _laboratorio);
             }
@@ -294,6 +315,8 @@ public partial class HomeView : UserControl, INotifyPropertyChanged
             Grid.SetRow(ZonaCategorie, 1);
             ZonaCategorie.Margin = new Thickness(0, 12, 0, 0);
         }
+        PercorsoGitControl.LivelloRichiesto += l => LivelloGitRichiesto?.Invoke(this, l);
+        PercorsoGitControl.DomandeStageRichieste += s => DomandeStageGitRichieste?.Invoke(this, s);
         // Step 15: Tunnel + handledEventsToo per intercettare anche eventi gia'
         // marcati Handled da controlli intermedi (ScrollViewer, ListBoxItem).
         AddHandler(KeyDownEvent, OnKeyDownTunnel, RoutingStrategies.Tunnel, handledEventsToo: true);
@@ -303,7 +326,13 @@ public partial class HomeView : UserControl, INotifyPropertyChanged
         GotFocus += (_, e) =>
         {
             if (e.Source == this)
-                this.FindControl<Button>("AvviaBtn")?.Focus();
+            {
+                var avvia = this.FindControl<Button>("AvviaBtn");
+                if (avvia != null && avvia.IsEffectivelyVisible)
+                    avvia.Focus();
+                else
+                    this.FindControl<Button>("ModoLabBtn")?.Focus();
+            }
         };
     }
 
@@ -341,7 +370,7 @@ public partial class HomeView : UserControl, INotifyPropertyChanged
         // Trova il Border-zona piu' vicino antenato.
         var zona = focused.GetVisualAncestors()
             .OfType<Border>()
-            .FirstOrDefault(b => b.Name is "ZonaAvvia" or "ZonaModo" or "ZonaMaterie" or "ZonaCategorie" or "ZonaOpzioni" or "ZonaTipo" or "ZonaLivelli" or "ZonaLabLinguaggio" or "ZonaLabLivello" or "ZonaLabSchede");
+            .FirstOrDefault(b => b.Name is "ZonaAvvia" or "ZonaModo" or "ZonaMaterie" or "ZonaCategorie" or "ZonaOpzioni" or "ZonaTipo" or "ZonaLivelli" or "ZonaLabLinguaggio" or "ZonaLabLivello" or "ZonaLabSchede" or "ZonaPercorsoGit");
         if (zona == null) return;
 
         // Raccogli tutti i controlli focusable dentro la zona, in ordine visivo.
@@ -382,11 +411,17 @@ public partial class HomeView : UserControl, INotifyPropertyChanged
         List<Domanda> tutteDomande,
         PreferenzeUtente preferenze,
         IReadOnlyList<SchedaLab>? schedeLab = null,
-        IReadOnlyList<SchedaArch>? schedeArch = null)
+        IReadOnlyList<SchedaArch>? schedeArch = null,
+        IReadOnlyList<StageGit>? stageGit = null,
+        IReadOnlyList<LivelloGit>? livelliGit = null,
+        ProgressoGit? progressoGit = null)
     {
         _tutteDomande = tutteDomande;
         _schedeLab = schedeLab?.ToList() ?? new List<SchedaLab>();
         _schedeArch = schedeArch?.ToList() ?? new List<SchedaArch>();
+        _stageGit = stageGit?.ToList() ?? new List<StageGit>();
+        _livelliGit = livelliGit?.ToList() ?? new List<LivelloGit>();
+        _progressoGit = progressoGit ?? new ProgressoGit();
 
         // Opzioni quiz: valori salvati invece dei default hardcoded (Step 13).
         // Uso le PROPRIETA' (non i campi diretti): i CheckBox/NumericUpDown in
@@ -456,6 +491,8 @@ public partial class HomeView : UserControl, INotifyPropertyChanged
         }
         if (_schedeArch.Count > 0)
             LinguaggiLab.Add(new LinguaggioLabItem(ArchitetturaService.IdTema, Strings.Lab_Arch_Nome, _schedeArch.Count));
+        if (_livelliGit.Count > 0)
+            LinguaggiLab.Add(new LinguaggioLabItem(GitLabService.IdTema, Strings.Git_Nome, _livelliGit.Count));
 
         var linguaggioScelto = !string.IsNullOrWhiteSpace(preferenze.LabLinguaggio)
             ? LinguaggiLab.FirstOrDefault(l => string.Equals(l.Id, preferenze.LabLinguaggio, StringComparison.OrdinalIgnoreCase))
@@ -473,11 +510,13 @@ public partial class HomeView : UserControl, INotifyPropertyChanged
             _labLinguaggio = string.Empty;
         }
         Raise(nameof(LabLinguaggio));
+        Raise(nameof(IsGitSelezionato));
+        Raise(nameof(MostraBarraAvvia));
         Raise(nameof(NessunLinguaggioLab));
 
         string livelloSalvato = LivelliLab.Tutti.FirstOrDefault(l =>
             string.Equals(l, preferenze.LabLivello, StringComparison.OrdinalIgnoreCase)) ?? LivelliLab.Base;
-        if (ContaSchedeLingLivello(livelloSalvato) == 0)
+        if (!IsGitSelezionato && ContaSchedeLingLivello(livelloSalvato) == 0)
         {
             string? primoDisponibile = LivelliLab.Tutti.FirstOrDefault(l => ContaSchedeLingLivello(l) > 0);
             if (primoDisponibile != null) livelloSalvato = primoDisponibile;
@@ -487,9 +526,43 @@ public partial class HomeView : UserControl, INotifyPropertyChanged
         LabRipassa = preferenze.LabRipassa;
         LabSchede = Math.Clamp(preferenze.LabSchede, 1, 50);
         Laboratorio = preferenze.Laboratorio;
+        Raise(nameof(MostraBarraAvvia));
+        AggiornaPercorsoGit();
         NotificaConteggiLivelliLab();
 
         AggiornaRiepilogo();
+    }
+
+    /// <summary>Aggiorna il sentiero Git dopo il completamento o la chiusura di un livello.</summary>
+    public void AggiornaProgressoGit(ProgressoGit progresso)
+    {
+        _progressoGit = progresso ?? new ProgressoGit();
+        AggiornaPercorsoGit();
+    }
+
+    private void AggiornaPercorsoGit()
+    {
+        PercorsoGitControl.Inizializza(_stageGit, _livelliGit, _progressoGit, CalcolaConteggioDomandeStageGit());
+    }
+
+    private Dictionary<string, int> CalcolaConteggioDomandeStageGit()
+    {
+        var conteggi = new Dictionary<string, int>(StringComparer.Ordinal);
+        if (_stageGit.Count == 0) return conteggi;
+
+        var domandeVc = _tutteDomande
+            .Where(d => string.Equals(d.MateriaId, IdMateriaVersionControl, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        foreach (var stage in _stageGit)
+        {
+            if (stage == null || string.IsNullOrWhiteSpace(stage.Id)) continue;
+            var categorie = new HashSet<string>(stage.Categorie ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
+            var idDomande = new HashSet<string>(stage.IdDomande ?? new List<string>(), StringComparer.Ordinal);
+            conteggi[stage.Id] = domandeVc.Count(d => categorie.Contains(d.Categoria) || idDomande.Contains(d.Id));
+        }
+
+        return conteggi;
     }
 
     // ------------------------------------------------------------------ EVENTI INTERNI
@@ -709,6 +782,14 @@ public partial class HomeView : UserControl, INotifyPropertyChanged
 
     private void AggiornaRiepilogoLaboratorio()
     {
+        if (IsGitSelezionato)
+        {
+            RiepilogoSelezione = string.Empty;
+            AvvisoSelezione = string.Empty;
+            Raise(nameof(HaAvviso));
+            PuoAvviare = false;
+            return;
+        }
         if (string.IsNullOrEmpty(_labLinguaggio))
         {
             MostraRiepilogoLabVuoto();
@@ -834,6 +915,7 @@ public partial class HomeView : UserControl, INotifyPropertyChanged
 
     private void AvviaSessioneLaboratorio()
     {
+        if (IsGitSelezionato) return;
         if (IsArchitetturaSelezionata)
         {
             if (_schedeArch.Count == 0) return;

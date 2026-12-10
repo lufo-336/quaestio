@@ -1,0 +1,10 @@
+{
+  "titolo": "Delete branches (-d and -D)",
+  "spiegazione": "The fatto branch is already merged into main, while bozza contains an unmerged experiment.\ngit branch -d protects against deleting unmerged branches (try git branch -d bozza first to see it refused); -D forces deletion, making unmerged commits unreachable.\nDelete fatto with -d and bozza with -D, leaving main at C2.",
+  "condizioni": [
+    "On branch main",
+    "Branch main points to C2",
+    "Branch fatto does not exist",
+    "Branch bozza does not exist"
+  ]
+}

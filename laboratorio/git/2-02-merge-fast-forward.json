@@ -1,0 +1,33 @@
+{
+  "id": "merge-fast-forward",
+  "stage": "2",
+  "ordine": 2,
+  "titolo": "Merge fast-forward",
+  "spiegazione": "Il branch feature ha un commit più recente (C2) e main non è avanzato nel frattempo.\nSpostati su main e unisci feature: Git sposterà solo il puntatore in avanti (fast-forward), senza creare un commit di merge.",
+  "preparazione": [
+    "crea index.txt \"Home page\"",
+    "git add index.txt",
+    "git commit -m \"Init\"",
+    "git switch -c feature",
+    "crea style.css \"body { margin: 0; }\"",
+    "git add style.css",
+    "git commit -m \"Stile base\""
+  ],
+  "comandiAmmessi": [
+    "switch",
+    "merge",
+    "log",
+    "branch"
+  ],
+  "condizioni": [
+    { "tipo": "SuBranch", "argomenti": ["main"] },
+    { "tipo": "StessoCommit", "argomenti": ["main", "feature"] },
+    { "tipo": "StoriaLineare", "argomenti": ["main"] },
+    { "tipo": "NumeroCommit", "argomenti": ["main", "2"] }
+  ],
+  "soluzione": [
+    "git switch main",
+    "git merge feature"
+  ],
+  "mostraZone": false
+}

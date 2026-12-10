@@ -1,0 +1,47 @@
+{
+  "id": "risolvi-conflitto-merge",
+  "stage": "2",
+  "ordine": 4,
+  "titolo": "Risolvi un conflitto",
+  "spiegazione": "Entrambi i branch hanno modificato la stessa riga di menu.txt.\nUnisci feature in main, tieni il prezzo aggiornato di feature (14 €) per risolvere il conflitto e chiudi il merge con git add e git commit.",
+  "preparazione": [
+    "crea menu.txt \"Titolo: Menu del giorno|Pizza: 10 €|Coperto: incluso\"",
+    "git add menu.txt",
+    "git commit -m \"Menu iniziale\"",
+    "git switch -c feature",
+    "modifica menu.txt 2 \"Pizza: 14 €\"",
+    "git add menu.txt",
+    "git commit -m \"Prezzo feature\"",
+    "git switch main",
+    "modifica menu.txt 2 \"Pizza: 12 €\"",
+    "git add menu.txt",
+    "git commit -m \"Prezzo main\""
+  ],
+  "comandiAmmessi": [
+    "merge",
+    "merge --abort",
+    "risolvi",
+    "add",
+    "commit",
+    "commit -m",
+    "status"
+  ],
+  "condizioni": [
+    { "tipo": "SuBranch", "argomenti": ["main"] },
+    { "tipo": "BranchContieneModifiche", "argomenti": ["main", "C2", "C3"] },
+    {
+      "tipo": "FileContiene",
+      "argomenti": ["menu.txt", "Titolo: Menu del giorno\nPizza: 14 €\nCoperto: incluso", "HEAD"],
+      "testo": "menu.txt in HEAD contiene esattamente le 3 righe con Pizza: 14 €"
+    },
+    { "tipo": "NessunaOperazioneInCorso", "argomenti": [] },
+    { "tipo": "Pulito", "argomenti": [] }
+  ],
+  "soluzione": [
+    "git merge feature",
+    "risolvi menu.txt 1 loro",
+    "git add menu.txt",
+    "git commit"
+  ],
+  "mostraZone": false
+}

@@ -25,7 +25,7 @@
 
 ## Review Focus
 
-- **Rebase in conflitto:** lati etichettati "base: main (HEAD)" / "commit riapplicato: C3"; `git commit` rifiutato; `--skip` quando la risoluzione non lascia differenze. → test in Task 4.
+- **Rebase in conflitto:** lati etichettati "base: main (HEAD)" / "commit riapplicato: C3"; `git commit` rifiutato; `--continue` scarta il commit quando la risoluzione non lascia differenze (come git 2.56). → test in Task 4.
 - **Riga di comando sporca** (virgolette non chiuse, spazi doppi, maiuscole `Git`, comando vuoto, opzioni sconosciute): messaggio d'errore, nessuna eccezione, stato invariato. → test in Task 1 (`Parser_InputSporco_*`).
 - **File di progresso rovinato** o assente: percorso da capo, nessun crash; su WebAssembly il progresso sopravvive al ricaricamento. → test in Task 6, prova nel browser in Task 11.
 - **Telefono con tastiera aperta:** la riga di comando e i chip restano visibili; la barra in basso è nascosta durante il livello. → prova `adb` in Task 11.
@@ -34,6 +34,7 @@
 ---
 
 ### Task 1: Modello del repository, parser, comandi dello stage 1
+- [x] Fatto 2026-12-03 (agy): file `wsa.quiz.core/Models/Laboratorio/Git/CommitSim.cs`, `wsa.quiz.core/Models/Laboratorio/Git/EsitoComando.cs`, `wsa.quiz.core/Models/Laboratorio/Git/RepoSimulato.cs`, `wsa.quiz.core/Services/Git/ParserComandiGit.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `wsa.quiz.core/Risorse/Strings.en.resx`, `wsa.quiz.core.tests/Git/ParserComandiGitTests.cs`, `wsa.quiz.core.tests/Git/SimulatoreStage1Tests.cs` — verifica (Claude): `dotnet test wsa.quiz.core.tests` 359/359 verdi (46 nuovi Git)
 
 **Files:**
 - Create: `wsa.quiz.core/Models/Laboratorio/Git/RepoSimulato.cs` (stato + `Esegui`), `CommitSim.cs`, `EsitoComando.cs`
@@ -53,9 +54,11 @@
 - [ ] **Step 2:** `dotnet test wsa.quiz.core.tests --filter "FullyQualifiedName~Git"` → FAIL.
 - [ ] **Step 3:** implementare.
 - [ ] **Step 4:** verde; suite intera verde.
+  - Da riprendere (7/12, Fedora senza memoria per la build wasm): browser — Lab → Git → livello 1 (`git add README.md`, `git commit -m "Primo commit"`), F5, il record "2 comandi ✓" deve restare e il livello 2 essere aperto; adb con tastiera aperta — la riga di comando deve stare subito sopra la tastiera (dubbio di agy: margine contato due volte, `RootDock.Margin` + `ComandoDock.Margin`; se sì azzerare il margine in basso di RootDock quando `InputPane` è aperto), controllare come appare il lucchetto 🔒 sul telefono, swipe intatto fuori dal livello.
 - [ ] **Step 5:** Commit `feat(git): modello del repository simulato e comandi base`.
 
 ### Task 2: Branch, merge riga per riga, conflitti (stage 2)
+- [x] Fatto 2026-12-03 (agy): file `wsa.quiz.core/Services/Git/FusioneRighe.cs`, `wsa.quiz.core/Models/Laboratorio/Git/RepoSimulato.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `wsa.quiz.core/Risorse/Strings.en.resx`, `wsa.quiz.core.tests/Git/FusioneRigheTests.cs`, `wsa.quiz.core.tests/Git/SimulatoreStage2Tests.cs`, `wsa.quiz.core.tests/Git/SimulatoreStage1Tests.cs` — verifica (Claude): `FusioneRighe` corretto (unione dei conflitti separati da ≤3 righe, confronto con `git merge-file` su 12.000 casi), test dei conflitti vicini/lontani; `dotnet test wsa.quiz.core.tests` 388/388 verdi
 
 **Files:**
 - Create: `wsa.quiz.core/Services/Git/FusioneRighe.cs` (diff3 a blocchi)
@@ -72,6 +75,7 @@
 - [ ] **Step 5:** Commit `feat(git): branch, merge a 3 vie riga per riga e conflitti`.
 
 ### Task 3: Annullare (stage 3)
+- [x] Fatto 2026-12-04 (agy): file `wsa.quiz.core/Models/Laboratorio/Git/RepoSimulato.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `wsa.quiz.core/Risorse/Strings.en.resx`, `wsa.quiz.core.tests/Git/SimulatoreStage3Tests.cs` — verifica (Claude): diff di RepoSimulato letto (merge a 3 vie estratto in `FondiAlberiTreVie` senza cambi); `dotnet test wsa.quiz.core.tests` 407/407 verdi (19 nuovi). Revert in conflitto rifiutato (non in spec)
 
 **Files:** Modify `RepoSimulato.cs`; Test `wsa.quiz.core.tests/Git/SimulatoreStage3Tests.cs`
 
@@ -82,6 +86,7 @@
 - [ ] **Step 5:** Commit `feat(git): restore, revert, reset e reflog`.
 
 ### Task 4: Rebase, cherry-pick, amend, HEAD staccato (stage 4)
+- [x] Fatto 2026-12-04 (agy): file `wsa.quiz.core/Models/Laboratorio/Git/RepoSimulato.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `wsa.quiz.core/Risorse/Strings.en.resx`, `wsa.quiz.core.tests/Git/SimulatoreStage4Tests.cs` — verifica (Claude): aggiunti `git branch <nome> <partenza>`, salto delle patch già nell'upstream (patch-id) e `rebase --continue` senza differenze = commit scartato (git 2.56, non "chiede --skip"); corretto `FusioneRighe` (una modifica di un lato fra due conflitti li tiene separati); confronto casuale col rebase di git vero: 0/300 e 6/1800 differenze, tutte con righe ripetute (git usa il diff histogram); `dotnet test wsa.quiz.core.tests` 434/434 verdi
 
 **Files:** Modify `RepoSimulato.cs`; Test `wsa.quiz.core.tests/Git/SimulatoreStage4Tests.cs`
 
@@ -92,6 +97,7 @@
 - [ ] **Step 5:** Commit `feat(git): rebase, cherry-pick, amend e HEAD staccato`.
 
 ### Task 5: Condizioni, livelli, stage, servizio di caricamento
+- [x] Fatto 2026-12-04 (agy): file `wsa.quiz.core/Models/Laboratorio/Git/ProgressoGit.cs`, `wsa.quiz.core/Models/Laboratorio/Git/LivelloGit.cs`, `wsa.quiz.core/Services/Git/ValutatoreCondizioni.cs`, `wsa.quiz.core/Services/Git/GitLabService.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `wsa.quiz.core/Risorse/Strings.en.resx`, `wsa.quiz.core.tests/LaboratorioCoerenzaTests.cs`, `wsa.quiz.core.tests/MotoreLaboratorioTests.cs`, `wsa.quiz.core.tests/Git/GitCoerenzaTests.cs`, `wsa.quiz.core.tests/Git/ValutatoreCondizioniTests.cs`, `wsa.quiz.core.tests/Git/GitLabServiceTests.cs` — verifica (Claude): diff letto (test esistenti: solo esclusione di `git` come `arch`; condizioni conformi a §5.4, revert di revert compreso); aggiunto il finto comando `risolvi <file> <n> nostro|loro|entrambi` per le soluzioni con conflitto (spec §5.3); `ProgressoGit` (solo modello) anticipato dal Task 6; `dotnet test wsa.quiz.core.tests` 471/471 verdi (un primo giro lento aveva 1 fallimento non riprodotto)
 
 **Files:**
 - Create: `wsa.quiz.core/Models/Laboratorio/Git/LivelloGit.cs` (`LivelloGit`, `StageGit`, `CondizioneGit`, `TraduzioneLivelloGit`)
@@ -109,6 +115,7 @@
 - [ ] **Step 5:** Commit `feat(git): condizioni, livelli e servizio di caricamento`.
 
 ### Task 6: Progresso
+- [x] Fatto 2026-12-04 (agy): file `wsa.quiz.core/Services/StorageService.cs`, `wsa.quiz.core.tests/Git/ProgressoGitTests.cs` — verifica (Claude): diff di StorageService letto (solo aggiunte, stesso schema delle preferenze; WebAssembly ha la reflection JSON attiva); `dotnet test --filter Git|Storage` 168/168 verdi; suite intera 481/481 verde (rilanciata 2026-12-04)
 
 **Files:** Create `wsa.quiz.core/Models/Laboratorio/Git/ProgressoGit.cs`; Modify `wsa.quiz.core/Services/StorageService.cs`; Test `wsa.quiz.core.tests/Git/ProgressoGitTests.cs`
 
@@ -119,6 +126,7 @@
 - [ ] **Step 5:** Commit `feat(git): progresso del percorso`.
 
 ### Task 7: Confronto con git vero
+- [x] Fatto 2026-12-04 (agy): file `wsa.quiz.core.tests/Git/EsecutoreGitVero.cs`, `wsa.quiz.core.tests/Git/GitVeroTests.cs` — verifica (Claude): 21 test GitVero verdi; mutazione di prova (reset --mixed trattato come --soft) rilevata; aggiunto controllo sui comandi finti rifiutati; suite intera 502/502
 
 **Files:** Create `wsa.quiz.core.tests/Git/GitVeroTests.cs` (+ helper `EsecutoreGitVero.cs`), `[Trait("Categoria", "GitVero")]`
 
@@ -126,30 +134,34 @@
 
 - [ ] **Step 1:** Theory sulle sequenze di prova (almeno 15: una per comportamento chiave dei Task 1–4, conflitti compresi) + Theory su `laboratorio/git/*.json` (preparazione + soluzione).
 - [ ] **Step 2:** eseguire; ogni differenza si corregge **nel simulatore** (git vero vince), con un test unitario nel Task di competenza.
+  Limite noto (4/12): con **righe ripetute** nei file il diff LCS del simulatore può allineare diversamente dal diff histogram di git (merge/rebase) → nelle sequenze di prova e nei livelli usare righe tutte diverse. Harness di confronto casuale del rebase: `/tmp/fuzzrebase/fuzz.cs` (da ricreare se serve, vedi memoria).
 - [ ] **Step 3:** suite intera verde.
 - [ ] **Step 4:** Commit `test(git): confronto del simulatore con git vero`.
 
 ### Task 8: Guida, stage e livelli (it + en)
+- [x] Fatto 2026-12-04 (agy + Claude): file `generazione-laboratorio/GUIDA_LIVELLI_GIT.md`, `laboratorio/git/stage.json`, `laboratorio/git/*.json` (20 livelli), `traduzioni/en/laboratorio/git/` — verifica (Claude): review di Gemini Neon (6 ALTA verificate e corrette: conflitti vinti committando i marcatori, rebase invertito, spiegazioni di reset --mixed e reflog, guida; 11 MEDIA corrette); nuovo test `StageJson_DomandeCollegateEsistono`; filtro Git 247/247, suite intera 560/560
 
 **Files:** Create `generazione-laboratorio/GUIDA_LIVELLI_GIT.md`, `laboratorio/git/stage.json`, `laboratorio/git/*.json` (≈ 18), `traduzioni/en/laboratorio/git/*.json`
 
-- [ ] **Step 1:** Guida: formato con esempio completo, condizioni, regole di spec §5.3–5.5, una cosa nuova per livello, preparazione minima, testi brevi; elenco proposto dei livelli (4–5 per stage) coerente con il mockup 1B.
-- [ ] **Step 2:** `stage.json` con la mappatura di spec §5.1 e l'elenco esplicito degli id dello stage 4 (cercati in `domande/versioncontrol/versioncontrol_domande.json`: rebase, storia, reflog, cherry-pick).
-- [ ] **Step 3:** livelli con agy; `dotnet test wsa.quiz.core.tests --filter "FullyQualifiedName~Git"` (coerenza **e** git vero) verde.
-- [ ] **Step 4:** review di un secondo modello ("un docente di git troverebbe questo livello fuorviante?"); correzioni; test.
-- [ ] **Step 5:** traduzioni en; test verdi. Commit `feat(git): guida e livelli dei 4 stage`.
+- [x] **Step 1:** Guida: formato con esempio completo, condizioni, regole di spec §5.3–5.5 (nei file dei livelli **righe tutte diverse**, vedi Task 7), una cosa nuova per livello, preparazione minima, testi brevi; elenco proposto dei livelli (4–5 per stage) coerente con il mockup 1B.
+- [x] **Step 2:** `stage.json` con la mappatura di spec §5.1 e l'elenco esplicito degli id dello stage 4 (cercati in `domande/versioncontrol/versioncontrol_domande.json`: rebase, storia, reflog, cherry-pick).
+- [x] **Step 3:** livelli con agy; `dotnet test wsa.quiz.core.tests --filter "FullyQualifiedName~Git"` (coerenza **e** git vero) verde.
+- [x] **Step 4:** review di un secondo modello ("un docente di git troverebbe questo livello fuorviante?"); correzioni; test.
+- [x] **Step 5:** traduzioni en; test verdi. Commit `feat(git): guida e livelli dei 4 stage`.
 
 ### Task 9: Controllo `GrafoGit`
+- [x] Fatto 2026-12-04 (agy): file `wsa.quiz.app/Controls/GrafoGit.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `wsa.quiz.core/Risorse/Strings.en.resx` — verifica (Claude): build desktop verde; rendering headless a 320 e 390 px degli stati finali dei 20 livelli (merge, rebase con irraggiungibili, HEAD staccato) e del repo vuoto; corretto l'allineamento verticale (era centrato)
 
 **Files:** Create `wsa.quiz.app/Controls/GrafoGit.cs`
 
 **Interfaces — Produces:** `RepoSimulato? Repo { get; set; }`, `void Aggiorna()`, `bool MostraIrraggiungibili` (default true). Layout di spec §5.2: verticale, più recente in alto, colonne per branch, riquadri `Cn` + messaggio, frecce figlio → genitore con punta, etichette branch e HEAD, irraggiungibili sbiaditi/tratteggiati con "irraggiungibile"; colori dalle risorse del tema come `SchemaArchitettura`; nessuna larghezza minima che forzi lo scorrimento orizzontale.
 
-- [ ] **Step 1:** implementare.
-- [ ] **Step 2:** `dotnet build Wsa.Quiz.sln` verde; rendering senza finestra (programma usa e getta come per `SchemaArchitettura`) a 320 e 390 px sugli stati finali di 3 livelli, merge e rebase compresi.
-- [ ] **Step 3:** Commit `feat(git): controllo che disegna il grafo dei commit`.
+- [x] **Step 1:** implementare.
+- [x] **Step 2:** `dotnet build Wsa.Quiz.sln` verde; rendering senza finestra (programma usa e getta come per `SchemaArchitettura`) a 320 e 390 px sugli stati finali di 3 livelli, merge e rebase compresi.
+- [x] **Step 3:** Commit `feat(git): controllo che disegna il grafo dei commit`.
 
 ### Task 10: `LivelloGitView`
+- [x] Fatto 2026-12-04 (agy): file `wsa.quiz.app/Views/LivelloGitView.axaml`, `wsa.quiz.app/Views/LivelloGitView.axaml.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `wsa.quiz.core/Risorse/Strings.en.resx` — verifica (Claude): build desktop verde; rendering headless di 7 livelli (tutti gli stage, conflitti di merge e rebase, 320/390 px, it/en, comando fuori stage, "si poteva in M"), Completato una volta sola; suite intera 560/560
 
 **Files:** Create `wsa.quiz.app/Views/LivelloGitView.axaml` + `.axaml.cs`; Modify `Strings.resx`/`.en.resx`
 
@@ -157,27 +169,32 @@
 
 Comportamento: spec §5.2 e §5.5 per intero (spiegazione richiudibile, grafo, barra zone se `MostraZone` o conflitto, condizioni con spunte vive e "Vedi esempio" — stato dopo la soluzione disegnato con `GrafoGit`, storico ultime righe, campo comando con chip che inseriscono testo e lasciano il focus, cursore fra le virgolette per `-m ""`, Invio esegue, Ricomincia, pannello conflitto a blocchi con i tre bottoni e il promemoria giusto per l'operazione, pannello di fine con "si poteva in M"). Comandi non ammessi → messaggio "lo vedrai nello stage N". Spostamento sopra la tastiera con `TopLevel.InputPane` (`OccludedRect`), ripiego documentato se una piattaforma non lo riporta.
 
-- [ ] **Step 1:** implementare.
-- [ ] **Step 2:** build verde; rendering senza finestra di un livello per stage, guidato chiamando `Esegui` dei comandi della soluzione, e di un conflitto aperto.
-- [ ] **Step 3:** Commit `feat(git): vista del livello`.
+- [x] **Step 1:** implementare.
+- [x] **Step 2:** build verde; rendering senza finestra di un livello per stage, guidato chiamando `Esegui` dei comandi della soluzione, e di un conflitto aperto.
+- [x] **Step 3:** Commit `feat(git): vista del livello`.
 
 ### Task 11: Sentiero in Home, integrazione, Domande dello stage
+- [x] Fatto 2026-12-06 (agy): Step 1–3 — file `wsa.quiz.app/Views/PercorsoGit.axaml`, `wsa.quiz.app/Views/PercorsoGit.axaml.cs`, `wsa.quiz.app/Views/HomeView.axaml`, `wsa.quiz.app/Views/HomeView.axaml.cs`, `wsa.quiz.app/MainView.axaml.cs`, `wsa.quiz.app/Views/GestioneContenutiView.axaml.cs`, `wsa.quiz.app/Views/LivelloGitView.axaml.cs`, `wsa.quiz.core/Risorse/Strings.resx`, `wsa.quiz.core/Risorse/Strings.en.resx` — verifica (Claude): build desktop verde; MainView headless in modalità telefono con cartella dati finta (percorso, sblocco, record dopo un livello, laboratorio_git.json scritto, barra in basso nascosta nel livello, Domande dello stage = quiz da 53 domande); suite intera 560/560. Step 4 (browser, adb con tastiera) ancora da fare
 
 **Files:** Create `wsa.quiz.app/Views/PercorsoGit.axaml` + `.axaml.cs`; Modify `HomeView.axaml(.cs)`, `MainView.axaml.cs`, `GestioneContenutiView.axaml.cs`, Strings
 
 **Interfaces — Consumes:** Task 5, 6, 10. `PercorsoGit`: `Inizializza(IReadOnlyList<StageGit>, IReadOnlyList<LivelloGit>, ProgressoGit)`; eventi `LivelloRichiesto(LivelloGit)`, `DomandeStageRichieste(StageGit)`.
 
-- [ ] **Step 1: HomeView** — voce "git" dopo Architettura se ci sono livelli; con Git selezionato nascondere zone Livello/Schede e la barra Inizia e mostrare `PercorsoGit` (mockup 1B, spec §5.1); `LabLinguaggio = "git"` ricordato; navigazione da tastiera (trappola 25), niente `GroupName` fisso (trappola 19).
-- [ ] **Step 2: MainView** — caricare livelli e stage accanto a `_schedeArch` (stessa lingua, stessi punti di ricarica); aprire `LivelloGitView`; `Completato` → `ProgressoGit.Registra` + `SalvaProgressoGit`; `AvantiRichiesto`/`Uscito` → livello successivo o Home aggiornata; blocco cambio lingua anche con `LivelloGitView`; barra di navigazione nascosta durante il livello su telefono (`AppEnv.TouchMode`); `DomandeStageRichieste` → `SessioneQuiz` sulle domande Version Control filtrate per `Categorie`/`IdDomande` (opzioni di spec §5.1) e `AvviaQuizView`.
-- [ ] **Step 3: Gestione contenuti** — riga in sola lettura "Git · N livelli".
-- [ ] **Step 4:** build e `dotnet test wsa.quiz.core.tests` verdi; prova desktop (un livello per stage, conflitto, Domande dello stage, inglese, progresso dopo riavvio); browser (`wsa.quiz.browser`: progresso dopo ricarica); telefono o emulatore con tastiera aperta (`adb`), swipe intatto.
-- [ ] **Step 5:** Commit `feat(git): sentiero in Home, domande dello stage e integrazione`.
+- [x] **Step 1: HomeView** — voce "git" dopo Architettura se ci sono livelli; con Git selezionato nascondere zone Livello/Schede e la barra Inizia e mostrare `PercorsoGit` (mockup 1B, spec §5.1); `LabLinguaggio = "git"` ricordato; navigazione da tastiera (trappola 25), niente `GroupName` fisso (trappola 19).
+- [x] **Step 2: MainView** — caricare livelli e stage accanto a `_schedeArch` (stessa lingua, stessi punti di ricarica); aprire `LivelloGitView`; `Completato` → `ProgressoGit.Registra` + `SalvaProgressoGit`; `AvantiRichiesto`/`Uscito` → livello successivo o Home aggiornata; blocco cambio lingua anche con `LivelloGitView`; barra di navigazione nascosta durante il livello su telefono (`AppEnv.TouchMode`); `DomandeStageRichieste` → `SessioneQuiz` sulle domande Version Control filtrate per `Categorie`/`IdDomande` (opzioni di spec §5.1) e `AvviaQuizView`.
+- [x] **Step 3: Gestione contenuti** — riga in sola lettura "Git · N livelli".
+- Prova browser 2026-12-10 (Claude, Chrome sul Mac): livello 1-01 risolto, `wsaquiz:/WsaQuiz/laboratorio_git.json` in `localStorage`, dopo la ricarica sentiero 1/4, record "2 comandi" e livello 2 sbloccato → **ok**. **Da correggere:** sul web i simboli fuori da Archivo escono come quadratini (nessun ripiego sui font di sistema in WebAssembly): `🔒` e `✓` in `PercorsoGit.axaml` (righe ~241, ~279), `✓`/`○` delle condizioni e `▸`/`▾` della spiegazione in `LivelloGitView.axaml.cs` (righe ~126, ~676, ~1272). Su desktop non si vede (ripiego di sistema). Da fare: icone disegnate (Path) o testo, poi riprovare nel browser. Resta la prova adb con tastiera.
+- Prova adb 2026-12-10 (Claude, Galaxy S21, APK Release da build pulita): sentiero, lucchetto disegnato, livello 1-01 risolto scrivendo da tastiera, Avanti, Esci, progresso 1/4 col record, swipe bloccato nel livello e intatto fuori, Domande dello stage (53 domande) → **ok** dopo una correzione: la tastiera copriva riga di comando e chip (`InputPane` non riporta nulla sul device) → altezza dalla `MainActivity` (`WindowInsets.Type.Ime()` → `AppEnv.ImeInsetPx`). Simboli: `✓ ○ ▸ ▾` con `FontCodice`, lucchetto `Path`. Build desktop+browser verdi, suite 561/561.
+- Prova desktop 2026-12-10 (Luca): tutto ok; nota: esperienza un po' macchinosa, da migliorare nel tempo.
+- [x] **Step 4:** build e `dotnet test wsa.quiz.core.tests` verdi; prova desktop (un livello per stage, conflitto, Domande dello stage, inglese, progresso dopo riavvio); browser (`wsa.quiz.browser`: progresso dopo ricarica); telefono o emulatore con tastiera aperta (`adb`), swipe intatto.
+- [x] **Step 5:** Commit `feat(git): sentiero in Home, domande dello stage e integrazione`.
 
 ### Task 12: Documentazione, review, merge
+- [x] Fatto 2026-12-10 (agy + Claude): Step 1–2 — doc in `CLAUDE.md`, `docs/claude/contenuti-e-dati.md`, `docs/claude/architettura-gui.md` (agy, controllate da Claude); review Hydrogen XHigh: ALTA=0 MEDIA=2 BASSA=2, verificate tutte; corretti messaggio "lo vedrai nello stage N" per comandi già visti, `commit -m` ammesso in 2-04, focus di `LivelloGitView` con Ctrl+Tab, merge che cancellava un non tracciato omonimo di un file eliminato da entrambi i lati (test nuovo); MEDIA tastiera Android resta per la prova su device — verifica (Claude): build desktop+browser verdi, suite intera 561/561. Step 3 fatto il 2026-12-10: prova di Luca ok, merge su `main`
 
-- [ ] **Step 1:** Aggiornare `CLAUDE.md` (stato, layout), `docs/claude/contenuti-e-dati.md` (livelli git, verifica con git vero), `docs/claude/architettura-gui.md` (`GrafoGit`, `LivelloGitView`, `PercorsoGit`, tastiera).
-- [ ] **Step 2:** Review del branch (agy, Hydrogen XHigh); correzioni.
-- [ ] **Step 3:** Prova a mano di Luca; merge su `main` dopo il suo ok. Commit `docs: Laboratorio di git`.
+- [x] **Step 1:** Aggiornare `CLAUDE.md` (stato, layout), `docs/claude/contenuti-e-dati.md` (livelli git, verifica con git vero), `docs/claude/architettura-gui.md` (`GrafoGit`, `LivelloGitView`, `PercorsoGit`, tastiera).
+- [x] **Step 2:** Review del branch (agy, Hydrogen XHigh); correzioni.
+- [x] **Step 3:** Prova a mano di Luca; merge su `main` dopo il suo ok. Commit `docs: Laboratorio di git`.
 
 ### Task 13: Release v2.4.0 (dopo l'ok di Luca)
 

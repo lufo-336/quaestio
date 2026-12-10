@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Wsa.Quiz.Core.Models.Laboratorio;
 using Wsa.Quiz.Core.Services;
+using Wsa.Quiz.Core.Services.Git;
 
 namespace Wsa.Quiz.Core.Tests;
 
@@ -28,7 +29,8 @@ public class LaboratorioCoerenzaTests
                      .OrderBy(p => p, StringComparer.Ordinal))
         {
             string rel = Path.GetRelativePath(root, file).Replace('\\', '/');
-            if (rel.StartsWith($"laboratorio/{ArchitetturaService.IdTema}/", StringComparison.Ordinal))
+            if (rel.StartsWith($"laboratorio/{ArchitetturaService.IdTema}/", StringComparison.Ordinal) ||
+                rel.StartsWith($"laboratorio/{GitLabService.IdTema}/", StringComparison.Ordinal))
                 continue;
             data.Add(rel);
         }
@@ -53,7 +55,8 @@ public class LaboratorioCoerenzaTests
         foreach (var dirLing in Directory.GetDirectories(dirLab).OrderBy(d => d, StringComparer.Ordinal))
         {
             string ling = Path.GetFileName(dirLing);
-            if (string.Equals(ling, ArchitetturaService.IdTema, StringComparison.Ordinal)) continue;
+            if (string.Equals(ling, ArchitetturaService.IdTema, StringComparison.Ordinal) ||
+                string.Equals(ling, GitLabService.IdTema, StringComparison.Ordinal)) continue;
             var visti = new HashSet<string>(StringComparer.Ordinal);
             foreach (var file in Directory.GetFiles(dirLing, "*.json").OrderBy(f => f, StringComparer.Ordinal))
             {
@@ -137,7 +140,8 @@ public class LaboratorioCoerenzaTests
             foreach (var dirLing in Directory.GetDirectories(dirLab))
             {
                 string ling = Path.GetFileName(dirLing);
-                if (string.Equals(ling, ArchitetturaService.IdTema, StringComparison.Ordinal)) continue;
+                if (string.Equals(ling, ArchitetturaService.IdTema, StringComparison.Ordinal) ||
+                    string.Equals(ling, GitLabService.IdTema, StringComparison.Ordinal)) continue;
                 var ids = new HashSet<string>(StringComparer.Ordinal);
                 foreach (var file in Directory.GetFiles(dirLing, "*.json"))
                 {
@@ -154,7 +158,8 @@ public class LaboratorioCoerenzaTests
         foreach (var dirLing in Directory.GetDirectories(dirTradLab).OrderBy(d => d, StringComparer.Ordinal))
         {
             string ling = Path.GetFileName(dirLing);
-            if (string.Equals(ling, ArchitetturaService.IdTema, StringComparison.Ordinal)) continue;
+            if (string.Equals(ling, ArchitetturaService.IdTema, StringComparison.Ordinal) ||
+                string.Equals(ling, GitLabService.IdTema, StringComparison.Ordinal)) continue;
             schedePerLing.TryGetValue(ling, out var ids);
             foreach (var file in Directory.GetFiles(dirLing, "*.json").OrderBy(f => f, StringComparer.Ordinal))
             {

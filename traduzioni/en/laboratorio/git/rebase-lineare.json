@@ -1,0 +1,11 @@
+{
+  "titolo": "Linear rebase",
+  "spiegazione": "Commits C2 and C3 on feature were created before C4 on main.\nSwitch to feature and replay its commits on top of main with git rebase main to get a linear history without a merge commit.\nRemember that rebase creates new copies of commits and should only be used on local, unshared branches.",
+  "condizioni": [
+    "On branch feature",
+    "Branch main points to C4",
+    "feature contains the changes from C2, C3, C4",
+    "History of feature is linear (no merge commits)",
+    "feature has 4 commit(s) in history"
+  ]
+}

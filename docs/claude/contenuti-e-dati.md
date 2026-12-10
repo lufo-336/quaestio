@@ -296,3 +296,97 @@ dell'utente né il download della guida dall'app.
    e `MotoreLaboratorioTests` la cartella `arch` è esclusa).
 3. **Review di un secondo modello**: obbligatoria per lotto sui 4 tipi senza regola automatica (`MancaCoda`, `Cache`,
    `TimeoutRetryIdempotenza`, `NessunLimiteTraffico`) e sui confini fra tipi vicini.
+
+## Livelli del Laboratorio di git
+
+I livelli di Git vivono nella cartella **piatta** `laboratorio/git/` (`GitLabService.IdTema = "git"`, inclusa dai wildcard
+dei `.csproj`; non lasciare `.json` temporanei, il caricamento non è ricorsivo). Come `arch`, `"git"` non entra in
+`LaboratorioService.Linguaggi`, non supporta import/eliminazione di schede proprie né download di guide dall'app, e non
+produce record `RisultatoQuiz` in `cronologia.json`. Stato: **4 stage / 20 livelli** (4 nello stage 1, 5 nello stage 2,
+5 nello stage 3, 6 nello stage 4).
+
+### Formato JSON (`wsa.quiz.core/Models/Laboratorio/Git/LivelloGit.cs`)
+
+- **`StageGit` (`laboratorio/git/stage.json`, array ordinato per `ordine` poi `id`)**:
+  - `id` (`"1"`..`"4"`), `ordine` (`>= 1`), `nome`, `categorie` (categorie di `versioncontrol`), `idDomande` (id calcolati
+    da `StorageService.GeneraId`, 12 char hex).
+- **`LivelloGit` (`<stage>-<nn>-<id>.json`)**:
+  - `id`: kebab-case ASCII (`ValidatoreImportSchede.IdValido`), univoco fra tutti i livelli;
+  - `stage`: id di uno stage in `stage.json`;
+  - `ordine`: intero `>= 1` unico nello stage;
+  - `titolo` e `spiegazione` (2–4 righe richiudibili);
+  - `preparazione`: `List<string>` di comandi eseguiti su `RepoSimulato` vuoto (ignora `comandiAmmessi`);
+  - `comandiAmmessi`: `List<string>` di forme canoniche ammesse (`GitLabService.FormeComandiValide`), usate da parser e chip;
+  - `condizioni`: `List<CondizioneGit>` (`tipo`, `argomenti`, `testo` opzionale);
+  - `soluzione`: `List<string>` di comandi di riferimento, tutti con forma in `comandiAmmessi`;
+  - `mostraZone`: `bool` (mostra la barra working directory / staging / HEAD; `true` negli stage 1 e 3, `false` in 2 e 4).
+- **`GitLabService.CaricaLivelli` / `Verifica`**: `CaricaLivelli(fonte, lingua)` scarta senza eccezioni file rotti, id
+  duplicati o respinti da `Verifica(livello)`, che controlla campi obbligatori, forme valide, condizioni valide,
+  `preparazione` senza errori, **almeno una condizione falsa all'inizio** e **tutte vere** dopo `soluzione`.
+
+### Comandi ammessi e finti (`ParserComandiGit.cs`, `RepoSimulato.cs`)
+
+`ParserComandiGit.Analizza` assegna a ogni comando una `Forma` canonica riconosciuta da `GitLabService.FormeComandiValide`:
+
+- **Finti sui file** (senza prefisso `git`): `crea` (`crea <file>` o `crea <file> "r1|r2|..."`), `modifica` (`modifica <file>`
+  appende `"modifica n. k su <branch/commit>"`; `modifica <file> <n> "testo"` sostituisce la riga 1-based), `elimina`
+  (`elimina <file>`), `risolvi` (`risolvi <file> <n> nostro|loro|entrambi`, dove `<n>` è il blocco in conflitto **ancora aperto**
+  1-based; equivale ai bottoni del pannello conflitti e porta il file risolto nella working directory).
+- **Stage 1 (Zone e commit)**: `status`, `add` (`<file>` o `.`), `commit`, `commit -m`, `log` (`--oneline`, `--all`), `diff` (`--staged`).
+- **Stage 2 (Branch e merge)**: `branch` (incluso `branch <nome> <partenza>`), `branch -d`, `branch -D`, `switch`,
+  `switch -c`, `checkout`, `checkout -b`, `merge`, `merge --abort`.
+- **Stage 3 (Annullare)**: `restore`, `restore --staged`, `revert` (nuovo commit inverso con `Annullate`), `reset`,
+  `reset --soft`, `reset --mixed`, `reset --hard`, `reflog` (riferimenti `HEAD`, branch, `C1`/`C3′`, `~n`, `^n`, `HEAD@{n}`).
+- **Stage 4 (Rebase e storia)**: `commit --amend` (`-m` o `--no-edit`), `switch --detach` (e `checkout <c>`), `rebase`,
+  `rebase --continue`, `rebase --skip`, `rebase --abort`, `cherry-pick`, `cherry-pick --continue`, `cherry-pick --abort`.
+
+### Condizioni sullo stato (`ValutatoreCondizioni.cs`)
+
+19 tipi supportati in `ValutatoreCondizioni.Vera` e `Verifica` (`Testo` usa `c.Testo` se valorizzato, altrimenti `Strings*.resx`):
+
+- **Branch e HEAD**: `SuBranch(b)`, `HeadStaccato()`, `BranchEsiste(b)`, `BranchNonEsiste(b)`, `BranchPuntaA(b, C)`, `StessoCommit(r1, r2)`.
+- **Storia e modifiche**: `BranchContieneModifiche(b, C1, ...)`, `BranchNonContieneModifiche(b, C1, ...)` (tracciano gli id di
+  modifica attivi, incluse copie `C′` e squash, escludendo quelli annullati da `revert` attivi), `CommitInStoria(b, C)`,
+  `ModificaAnnullata(b, C)`, `StoriaLineare(b)`, `NumeroCommit(b, "n")`.
+- **Zone e operazioni**: `Pulito()`, `InStaging(f)`, `ModificatoNonInStaging(f)`, `NonTracciato(f)`, `FileNonEsiste(f)`,
+  `FileContiene(f, testo, zona)` (`zona`: `"lavoro"`, `"staging"` o `"HEAD"`), `NessunaOperazioneInCorso()`.
+
+### Traduzioni e guida (`traduzioni/en/laboratorio/git/`, `GUIDA_LIVELLI_GIT.md`)
+
+- **Traduzioni (`TraduzioneLivelloGit`, `TraduzioneStageGit`)**: `traduzioni/<lingua>/laboratorio/git/<livelloId>.json`
+  sovrappone `titolo`, `spiegazione` e la lista posizionale opzionale `condizioni` (`string[]`, stessa lunghezza di
+  `LivelloGit.Condizioni`); `traduzioni/<lingua>/laboratorio/git/stage.json` sovrappone i nomi degli stage (`id`, `nome`).
+  Comandi, preparazione e soluzione restano nel JSON principale.
+- **Guida**: `generazione-laboratorio/GUIDA_LIVELLI_GIT.md` documenta formato, esempio completo, condizioni, regole di
+  progetto (righe tutte diverse nei file; niente `commit --amend --no-edit` nei JSON perché disallinea le etichette `C<n>`
+  su `git` vero) ed elenco dei 20 livelli.
+
+### Progresso (`laboratorio_git.json`, `ProgressoGit`)
+
+Il progresso del percorso è separato da `cronologia.json` e vive in `<cartellaUtente>/laboratorio_git.json` (`StorageService.CaricaProgressoGit()`
+e `SalvaProgressoGit(ProgressoGit)` via `ScriviAtomico`, con supporto `OnFilePersisted` su WebAssembly; file assente, vuoto o
+corrotto → `ProgressoGit` vuoto senza eccezioni). `ProgressoGit.Completati` mappa `livello.Id → RecordLivelloGit { MiglioriComandi, Data }`
+e `ProgressoGit.Registra(id, comandi, data)` aggiorna il record solo quando `comandi < esistente.MiglioriComandi`.
+
+### Verifica con `git` vero (`GitCoerenzaTests`, `GitVeroTests`)
+
+- `LaboratorioCoerenzaTests` e `MotoreLaboratorioTests` escludono `git` (come `arch`).
+- **`GitCoerenzaTests`** (`wsa.quiz.core.tests/Git/GitCoerenzaTests.cs`): valida `stage.json`, verifica che ogni stage abbia
+  almeno 5 domande esistenti in `versioncontrol` (`StageJson_DomandeCollegateEsistono`), unicità di `id` e `(stage, ordine)`,
+  `GitLabService.Verifica`, traduzioni `en` allineate e assenza di file orfani.
+- **`GitVeroTests` + `EsecutoreGitVero`** (`[Trait("Categoria", "GitVero")]`, escludibile con `--filter "Categoria!=GitVero"`):
+  esegue in parallelo sul simulatore e su `git` vero (repo temporaneo isolato con `GIT_CONFIG_GLOBAL` vuoto, `GIT_CONFIG_NOSYSTEM=1`,
+  `LC_ALL=C`, `user.name`/`user.email` locali, `init -q -b main`) le **20 sequenze di prova** (controllo a ogni riga) e
+  `Preparazione` + `Soluzione` di **tutti i livelli** (controllo finale), confrontando branch, `HEAD`, stati dei file,
+  conflitti, contenuti su disco, numero di commit raggiungibili, merge commit (`--min-parents=2`), albero e prefisso `C<n>`
+  in punta ai branch. Se `git` manca nel `PATH` il test fallisce esplicitamente; nel confronto **git vero vince**.
+- **Comportamenti allineati e limiti noti**:
+  - `FusioneRighe` usa diff LCS mentre `git` usa diff histogram: con **righe ripetute** nello stesso file merge e rebase possono
+    allineare diversamente (nei livelli e nelle sequenze si usano righe tutte diverse).
+  - Il merge riga per riga replica `xdiff` (`XDL_MERGE_ZEALOUS`): spezza i conflitti sulle righe comuni interne e riunisce
+    i conflitti separati solo da **≤ 3 righe neutre** (`MaxRigheFraConflitti = 3`), tenendoli separati se in mezzo c'è una
+    modifica di un solo lato.
+  - `RepoSimulato.EseguiRebase` salta i commit la cui impronta patch (`ImprontaPatch`, stile `git patch-id`) è già presente
+    nell'upstream; durante un conflitto di rebase, `git rebase --continue` senza differenze residue (`AlberiUguali(headFiles, _indice)`)
+    **scarta il commit** e prosegue (comportamento `git` 2.56 backend merge), mentre `git cherry-pick --continue` senza
+    differenze rifiuta l'operazione.

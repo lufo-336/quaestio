@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Wsa.Quiz.Core.Models.Laboratorio;
 using Wsa.Quiz.Core.Services;
+using Wsa.Quiz.Core.Services.Git;
 
 namespace Wsa.Quiz.Core.Tests;
 
@@ -64,9 +65,12 @@ public class MotoreLaboratorioTests
     {
         string dirLab = Path.Combine(LaboratorioCoerenzaTests.Radice(), "laboratorio");
         string[] file = Directory.GetFiles(dirLab, "*.json", SearchOption.AllDirectories)
-            .Where(p => !Path.GetRelativePath(dirLab, p)
-                .Replace('\\', '/')
-                .StartsWith($"{ArchitetturaService.IdTema}/", StringComparison.Ordinal))
+            .Where(p =>
+            {
+                string rel = Path.GetRelativePath(dirLab, p).Replace('\\', '/');
+                return !rel.StartsWith($"{ArchitetturaService.IdTema}/", StringComparison.Ordinal) &&
+                       !rel.StartsWith($"{GitLabService.IdTema}/", StringComparison.Ordinal);
+            })
             .OrderBy(p => p, StringComparer.Ordinal)
             .ToArray();
         Assert.NotEmpty(file);

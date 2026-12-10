@@ -1,0 +1,9 @@
+{
+  "titolo": "Fix the staging area",
+  "spiegazione": "Someone ran git add . and included segreti.env in the staging area.\nWith git restore --staged you can unstage a file without deleting it from disk.\nUnstage segreti.env and commit app.txt.",
+  "condizioni": [
+    "main has 2 commit(s) in history",
+    "app.txt in HEAD contains \"modulo principale\"",
+    "segreti.env is untracked"
+  ]
+}

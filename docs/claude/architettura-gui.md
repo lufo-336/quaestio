@@ -65,7 +65,7 @@ cambiare il template XAML.
 ### Navigazione fra schermate
 
 La `MainWindow` ha tre tab. Dentro la tab Home c'è un `ContentControl` il cui
-`Content` viene swappato fra `HomeView`, `QuizView`, `LaboratorioView`, `LaboratorioArchitetturaView`, `RiepilogoView`. La tab
+`Content` viene swappato fra `HomeView`, `QuizView`, `LaboratorioView`, `LaboratorioArchitetturaView`, `LivelloGitView`, `RiepilogoView`. La tab
 Cronologia ha `CronologiaView` con swap interno fra lista e
 `CronologiaDettaglioView`. La tab Sospesi ha `SospesiView`.
 
@@ -248,6 +248,95 @@ che riusano `PausaLaboratorio`, `RisultatoQuiz`, `RiepilogoView`, `CronologiaVie
 - **`GestioneContenutiView`**: somma `_schedeArch.Count` nel sottotitolo della modalità Laboratorio e aggiunge la riga in
   sola lettura `"Architettura"` / `"{0} incluse"` (`soloIncluse: true`, `GestioneLab_ConteggioSoloIncluse`), senza import,
   eliminazione né download di guide/motori.
+
+### Laboratorio di git (`PercorsoGit`, `LivelloGitView`, `GrafoGit`)
+
+Terza famiglia del Laboratorio (`GitLabService.IdTema = "git"`): sentiero a stage/livelli in Home, vista dedicata senza
+pausa/ripresa né `RiepilogoView`, e progresso salvato solo in `laboratorio_git.json`.
+
+#### Sentiero in Home, sblocco e "Domande dello stage" (`HomeView`, `PercorsoGit`)
+
+- **Ingresso in `HomeView`**: dopo i linguaggi di codice e `Architettura`, se `_livelliGit.Count > 0` viene aggiunto
+  `LinguaggioLabItem("git", Strings.Git_Nome, _livelliGit.Count)` e `PreferenzeUtente.LabLinguaggio = "git"` è persistito.
+  Quando `IsGitSelezionato` è true in modalità Laboratorio, `MostraBarraAvvia` diventa `false` (barra `ZonaAvvia` nascosta),
+  `ZonaLabLivello` e `ZonaLabSchede` si nascondono e compare `ZonaPercorsoGit` con `PercorsoGit` (`PercorsoGitControl`,
+  incluso nelle zone di `HomeView.OnKeyDownTunnel` per la navigazione con le frecce).
+- **`PercorsoGit` (`wsa.quiz.app/Views/PercorsoGit.axaml(.cs)`)**: `Inizializza(stage, livelli, progresso, domandePerStage)`
+  mostra gli stage ordinati con intestazione (`"{Ordine} · {Nome}"`), badge `"{fatti}/{totale}"`, bottone *Domande dello stage*
+  e tappe collegate da un binario verticale. Le tappe completate mostrano `✓` e il record (`"1 comando"` / `"{0} comandi"`),
+  quella corrente è evidenziata con *Apri* e le altre sono bloccate (`🔒`).
+- **Sblocco (`GitLabService.Sbloccato`)**: i livelli già in `ProgressoGit.Completati` restano sempre apribili; nello stage
+  i livelli si aprono in ordine; lo stage successivo si apre solo completando tutti i livelli degli stage precedenti.
+  *Domande dello stage* resta cliccabile anche sugli stage bloccati.
+- **"Domande dello stage"**: `HomeView.CalcolaConteggioDomandeStageGit` conta le domande attive di `versioncontrol` (al
+  netto delle sezioni nascoste) la cui `Categoria` è in `stage.Categorie` o il cui `Id` è in `stage.IdDomande`. `PercorsoGit`
+  mostra il bottone solo se il conteggio è **≥ 5**. Al click (`MainView.OnDomandeStageGitRichieste`), `MainView` avvia una
+  normale `SessioneQuiz` con `AvviaQuizView` (`RandomizzaOrdineDomande = true`, `Rotazione = false`, `SecondaPossibilita`
+  e `Cronometro` dalle preferenze, nessun limite di domande o tempo), salvata poi in `cronologia.json` come quiz.
+
+#### Integrazione in `MainView`, `GestioneContenutiView` e modalità touch
+
+- **Caricamento, apertura e ritorno**: `MainView.Caricamento` carica `_stageGit`, `_livelliGit` e `_progressoGit`, passandoli
+  a `HomeView` (e `_livelliGit.Count` a `GestioneContenutiView`, che in Laboratorio li somma al sottotitolo e aggiunge la
+  riga in sola lettura `"Git"` / `"{0} livelli"`). `AvviaLivelloGitView(livello)` imposta `_homeArea.Content = LivelloGitView(...)`
+  su `IndiceSezione = 0`.
+- **Progresso e cambio lingua**: al primo completamento (`LivelloGitView.Completato`, emesso una sola volta),
+  `MainView.OnLivelloGitCompletato` chiama `_progressoGit.Registra`, aggiorna il sentiero (`_homeView?.AggiornaProgressoGit`)
+  e salva `laboratorio_git.json` via `StorageService.SalvaProgressoGit`. `AvantiRichiesto` apre il livello successivo o torna
+  alla Home a fine stage; `Uscito` torna alla Home. Il cambio lingua è bloccato (`QuizInCorso = _homeArea.Content is ... or LivelloGitView`).
+- **Modalità touch (`AppEnv.TouchMode`)**: mentre `_homeArea.Content is LivelloGitView`, `MainView.AggiornaStatoLivelloGit`
+  nasconde `BottomNav`, imposta `SwipeHost.HorizontalScrollBarVisibility = Disabled` e richiama `ApplicaSafeArea()`, che
+  sposta l'inset inferiore su `RootDock.Margin` (`bottomInset = BottomNav.IsVisible ? 0 : s.Bottom / f`); `BloccaDerivaOrizzontale`
+  e `FineGesto` tengono bloccato `SwipeHost` sulla pagina 0.
+
+#### `LivelloGitView` (`wsa.quiz.app/Views/LivelloGitView.axaml(.cs)`)
+
+- **Struttura**: testata fissa (*Esci*, `Git · {Stage} · {pos}/{tot}`, *Ricomincia*, titolo), corpo in un unico
+  `ScrollViewer` (`CorpoScroll`, layout responsive sotto 540 px per le zone e sotto 460 px per i blocchi di conflitto) e
+  riga di comando fissa in basso (`ComandoDock`, fuori dallo scroll). Nel corpo: spiegazione richiudibile, `GrafoCorrente`
+  (`GrafoGit`), barra delle 3 zone (*Working directory*, *Staging*, *Repository*, visibile se `MostraZone` o conflitti aperti),
+  condizioni con spunte vive e *Vedi esempio* (mostra `GrafoEsempio` dopo `Soluzione`), pannello conflitti a blocchi con
+  promemoria operazione e pannello di completamento (*Fatto in N comandi*, eventuale `"Si poteva in M: ..."` se
+  `_comandiEseguiti > Soluzione.Count`, bottone *Avanti* / *Torna al percorso*).
+- **Tastiera e `InputPane`**: su desktop (`!AppEnv.TouchMode`), all'apertura e su *Ricomincia*, il focus va su `ComandoBox`
+  (`Enter` esegue, `↑`/`↓` scorrono i comandi inseriti). In `OnAttachedToVisualTree`, `LivelloGitView` si iscrive a
+  `AppEnv.ImeInsetChanged` e sposta `ComandoDock.Margin` sopra la tastiera. Su Android l'altezza della tastiera arriva
+  dalla `MainActivity` (`WindowInsets.Type.Ime()`, sotto API 30 differenza fra insets correnti e stabili) in pixel
+  fisici: margine = `(ImeInsetPx − SystemBarInsetsPx.Bottom) / (ScalaTouch × RenderScaling)`, perché la navigation bar
+  è già riservata dal margine di `RootDock`. **`TopLevel.InputPane` sul Galaxy S21 non riporta nulla** (prova adb
+  10/12: la tastiera copriva riga di comando e chip); resta solo come ripiego quando `ImeInsetPx` è 0 (iOS).
+  Margine azzerato in `OnDetachedFromVisualTree`.
+- **Simboli nel browser**: in WebAssembly ci sono solo Archivo e JetBrains Mono, senza ripiego sui font di sistema.
+  Archivo non ha `✓ ○ ▸ ▾`: in `PercorsoGit`/`LivelloGitView` quei simboli usano `FontCodice` (JetBrains Mono li ha);
+  il lucchetto dei livelli bloccati è un `Path`, perché l'emoji 🔒 non esiste in nessuno dei due font.
+- **Chip dei comandi (`AggiornaChip`)**: mostra prima le forme in `livello.ComandiAmmessi` (i finti `crea`/`modifica`/`elimina`/`risolvi`
+  con bordo ambra ed etichetta `sim`; `commit -m` e `commit --amend` inseriscono `-m ""` con cursore tra le virgolette) e poi
+  gli argomenti pertinenti (branch con `main` primo, file delle zone, `.` se `add` ammesso, etichette `C` per comandi su
+  commit/riferimenti, `--oneline`/`--all`/`--staged`/`--no-edit`, `HEAD~1`/`HEAD~2`, `HEAD@{i}`, `1`/`nostro`/`loro`/`entrambi`
+  in conflitto). Il click su un chip comando sostituisce `ComandoBox.Text`; il click su un argomento lo inserisce al cursore
+  mantenendo il focus su `ComandoBox`.
+- **Comandi fuori stage (`MessaggioComandoNonAmmesso`)**: se un comando valido non è in `ComandiAmmessi`, controlla prima
+  se esiste una forma ammessa che inizia con `forma + " "` (`Strings.Git_Cmd_UsaForma`, es. `commit` → `git commit -m`);
+  altrimenti cerca il primo stage successivo che ammette `forma` (`Strings.Git_Cmd_StageSuccessivo`, `"lo vedrai nello stage N"`),
+  oppure mostra `Strings.Git_Cmd_NonDisponibile`.
+- **Conflitti**: mostra una card per file con badge `CONFLITTO`/`RISOLTO`, righe comuni e blocchi in conflitto con le
+  etichette `EtichettaLatoNostro`/`EtichettaLatoLoro` e i bottoni *Tieni questo lato* / *Unisci entrambi*; ogni scelta chiama
+  `RepoSimulato.RisolviBlocco`, incrementa `_comandiEseguiti` di 1 e registra `risolvi <file> <n> nostro|loro|entrambi` nello storico.
+
+#### Controllo `GrafoGit` (`wsa.quiz.app/Controls/GrafoGit.cs`)
+
+- `ContentControl` costruito in codice senza `ScrollViewer` interno (`MinWidth = 0`, allineato in alto), con `Repo`,
+  `MostraIrraggiungibili` (default `true`), `Aggiorna()` e colori aggiornati al cambio tema via `QuizColors.CollegaCambioTema`.
+- **Colonne e righe**: commit più recente in alto (`repo.Commit.Values.Reverse()`); `main` sempre a sinistra (`col 0`),
+  poi gli altri branch in ordine di creazione seguendo `Genitori[0]`; eventuali commit raggiungibili solo da `HEAD` staccato
+  in una colonna dedicata dopo i branch; eventuali commit irraggiungibili nell'ultima colonna a destra; le colonne vuote
+  vengono compattate.
+- **Nodi, pillole e frecce**: riquadro con `Etichetta` (bordo `AccentoBrush` più spesso su `HEAD`), messaggio su una riga e
+  pillole per branch (branch corrente in `RigaForte` seguito da `HEAD` in `AccentoBrush`; se `HeadStaccato` la pillola
+  `HEAD` sta direttamente sul commit puntato). I commit non raggiungibili da nessun branch né da `HEAD` appaiono sbiaditi
+  (`Opacity = 0.45`) con bordo e frecce tratteggiati (`FrecceLayer`) e pillola `"irraggiungibile"`. Gli archi disegnano
+  polilinee ortogonali **dal figlio in alto al genitore in basso** con punta sul genitore, usando corsie inter-riga e
+  gutter verticali per evitare attraversamenti dei nodi.
 
 ### Style globali (App.axaml)
 

@@ -1,0 +1,24 @@
+{
+  "id": "primo-commit",
+  "stage": "1",
+  "ordine": 1,
+  "titolo": "Il primo commit",
+  "spiegazione": "In Git le modifiche passano dalla working directory allo staging (git add) e poi nel repository (git commit -m).\nNel grafo ogni riquadro è un commit e la freccia indica il genitore.\nPrepara README.md e salva il primo commit su main.",
+  "preparazione": [
+    "crea README.md \"Progetto Quaestio|Versione iniziale\""
+  ],
+  "comandiAmmessi": [
+    "status",
+    "add",
+    "commit -m"
+  ],
+  "condizioni": [
+    { "tipo": "CommitInStoria", "argomenti": ["main", "C1"] },
+    { "tipo": "Pulito", "argomenti": [] }
+  ],
+  "soluzione": [
+    "git add README.md",
+    "git commit -m \"Primo commit\""
+  ],
+  "mostraZone": true
+}

@@ -1,0 +1,34 @@
+{
+  "id": "commit-amend",
+  "stage": "4",
+  "ordine": 4,
+  "titolo": "Correggi con --amend",
+  "spiegazione": "Hai appena salvato C2 ma hai dimenticato di includere guida.txt.\nAggiungi guida.txt allo staging ed esegui git commit --amend -m \"...\": --amend crea un commit nuovo che sostituisce l'ultimo.\nRiscrive la storia, quindi va usato solo su commit locali non ancora condivisi.",
+  "preparazione": [
+    "crea app.txt \"v1\"",
+    "git add app.txt",
+    "git commit -m \"Base\"",
+    "modifica app.txt 1 \"v2\"",
+    "git add app.txt",
+    "git commit -m \"Aggiunge modulo\"",
+    "crea guida.txt \"istruzioni d'uso\""
+  ],
+  "comandiAmmessi": [
+    "status",
+    "add",
+    "commit --amend",
+    "log"
+  ],
+  "condizioni": [
+    { "tipo": "SuBranch", "argomenti": ["main"] },
+    { "tipo": "NumeroCommit", "argomenti": ["main", "2"] },
+    { "tipo": "FileContiene", "argomenti": ["app.txt", "v2", "HEAD"] },
+    { "tipo": "FileContiene", "argomenti": ["guida.txt", "istruzioni", "HEAD"] },
+    { "tipo": "Pulito", "argomenti": [] }
+  ],
+  "soluzione": [
+    "git add guida.txt",
+    "git commit --amend -m \"Modulo e guida\""
+  ],
+  "mostraZone": false
+}

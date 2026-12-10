@@ -14,6 +14,7 @@ using Wsa.Quiz.Core.Models;
 using Wsa.Quiz.Core.Models.Laboratorio;
 using Wsa.Quiz.Core.Models.Laboratorio.Architettura;
 using Wsa.Quiz.Core.Services;
+using Wsa.Quiz.Core.Services.Git;
 using Wsa.Quiz.Core.Risorse;
 
 namespace Wsa.Quiz.App.Views;
@@ -40,6 +41,7 @@ public partial class GestioneContenutiView : TabellaViewBase<MateriaListItem>
     private ISet<(string, string)> _sezioniEscluse = new HashSet<(string, string)>();
     private IReadOnlyList<SchedaLab> _schedeLab = Array.Empty<SchedaLab>();
     private IReadOnlyList<SchedaArch> _schedeArch = Array.Empty<SchedaArch>();
+    private int _livelliGit;
 
     private bool _laboratorio;
     /// <summary>True in modalità Laboratorio, false in modalità Quiz.</summary>
@@ -107,7 +109,8 @@ public partial class GestioneContenutiView : TabellaViewBase<MateriaListItem>
         ISet<(string, string)> sezioniEscluse,
         IReadOnlyList<SchedaLab> schedeLab,
         IReadOnlyList<SchedaArch> schedeArch,
-        bool laboratorio)
+        bool laboratorio,
+        int livelliGit = 0)
     {
         _contenutiUtente = contenutiUtente;
         _materie = materie;
@@ -115,6 +118,7 @@ public partial class GestioneContenutiView : TabellaViewBase<MateriaListItem>
         _sezioniEscluse = sezioniEscluse;
         _schedeLab = schedeLab;
         _schedeArch = schedeArch ?? Array.Empty<SchedaArch>();
+        _livelliGit = Math.Max(0, livelliGit);
         _laboratorio = laboratorio;
         Raise(nameof(Laboratorio));
         base.Inizializza(storage); // TabellaViewBase.Inizializza: setta _storage e chiama Ricarica()
@@ -161,6 +165,19 @@ public partial class GestioneContenutiView : TabellaViewBase<MateriaListItem>
             _schedeArch.Count,
             Array.Empty<SchedaPropriaListItem>(),
             soloIncluse: true));
+        if (_livelliGit > 0)
+        {
+            string conteggioGit = _livelliGit == 1
+                ? Strings.Git_Gestione_UnLivello
+                : string.Format(Strings.Git_Gestione_NLivelli, _livelliGit);
+            LinguaggiSchede.Add(new LinguaggioSchedeItem(
+                GitLabService.IdTema,
+                Strings.Git_Nome,
+                _livelliGit,
+                Array.Empty<SchedaPropriaListItem>(),
+                soloIncluse: true,
+                conteggioEtichetta: conteggioGit));
+        }
     }
 
     // ---------------------------------------------------------------- SEZIONI (nascondi/ripristina)
@@ -210,7 +227,7 @@ public partial class GestioneContenutiView : TabellaViewBase<MateriaListItem>
     {
         if (_laboratorio)
         {
-            int totaleLab = _schedeLab.Count + _schedeArch.Count;
+            int totaleLab = _schedeLab.Count + _schedeArch.Count + _livelliGit;
             return totaleLab == 0
                 ? Strings.GestioneLab_NessunaScheda
                 : string.Format(Strings.GestioneLab_SchedeDisponibili, totaleLab);
@@ -608,13 +625,14 @@ public sealed class LinguaggioSchedeItem
         string nome,
         int incluse,
         IReadOnlyList<SchedaPropriaListItem> proprie,
-        bool soloIncluse = false)
+        bool soloIncluse = false,
+        string? conteggioEtichetta = null)
     {
         Id = id;
         Nome = nome;
-        ConteggioEtichetta = soloIncluse
+        ConteggioEtichetta = conteggioEtichetta ?? (soloIncluse
             ? string.Format(Strings.GestioneLab_ConteggioSoloIncluse, incluse)
-            : string.Format(Strings.GestioneLab_ConteggioLinguaggio, incluse, proprie.Count);
+            : string.Format(Strings.GestioneLab_ConteggioLinguaggio, incluse, proprie.Count));
         Proprie = proprie;
     }
 }

@@ -1,0 +1,661 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:r="clr-namespace:Wsa.Quiz.Core.Risorse;assembly=Wsa.Quiz.Core"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="using:Wsa.Quiz.App.Controls"
+             xmlns:views="using:Wsa.Quiz.App.Views"
+             mc:Ignorable="d"
+             x:Class="Wsa.Quiz.App.Views.LivelloGitView"
+             x:DataType="views:LivelloGitView"
+             Focusable="True">
+
+    <UserControl.Styles>
+        <!-- Bottoni compatti testata -->
+        <Style Selector="Button.headerBtn">
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="MinHeight" Value="28"/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaDebole}"/>
+        </Style>
+        <Style Selector="Button.headerBtn /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaDebole}"/>
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource TestoPrincipale}"/>
+        </Style>
+        <Style Selector="Button.headerBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource CodiceSfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaForte}"/>
+        </Style>
+
+        <!-- Toggle sezioni richiudibili (spiegazione, condizioni) -->
+        <Style Selector="Button.sezioneToggle">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0,2"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="CornerRadius" Value="0"/>
+        </Style>
+        <Style Selector="Button.sezioneToggle /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource TestoPrincipale}"/>
+        </Style>
+        <Style Selector="Button.sezioneToggle:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+
+        <!-- Bottone Vedi esempio -->
+        <Style Selector="Button.esempioBtn">
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="MinHeight" Value="26"/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentoBrush}"/>
+        </Style>
+        <Style Selector="Button.esempioBtn /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentoBrush}"/>
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource TestoPrincipale}"/>
+        </Style>
+        <Style Selector="Button.esempioBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource CodiceSfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentoHoverBrush}"/>
+        </Style>
+
+        <!-- Chip dei comandi e degli argomenti -->
+        <Style Selector="Button.cmdChip">
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Margin" Value="0,0,5,5"/>
+            <Setter Property="MinHeight" Value="28"/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaForte}"/>
+        </Style>
+        <Style Selector="Button.cmdChip /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaForte}"/>
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource TestoPrincipale}"/>
+        </Style>
+        <Style Selector="Button.cmdChip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource CodiceSfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentoBrush}"/>
+        </Style>
+        <Style Selector="Button.cmdChip.arg /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource CodiceSfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaDebole}"/>
+        </Style>
+        <Style Selector="Button.cmdChip.finto /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AmbraBrush}"/>
+        </Style>
+        <Style Selector="Button.cmdChip TextBlock.chipTesto">
+            <Setter Property="Foreground" Value="{DynamicResource TestoPrincipale}"/>
+        </Style>
+        <Style Selector="Button.cmdChip TextBlock.chipFintoTag">
+            <Setter Property="Foreground" Value="{DynamicResource AmbraTestoBrush}"/>
+        </Style>
+
+        <!-- Spunte condizioni -->
+        <Style Selector="TextBlock.condCheck">
+            <Setter Property="Foreground" Value="{DynamicResource TestoAttenuato}"/>
+        </Style>
+        <Style Selector="TextBlock.condCheck.ok">
+            <Setter Property="Foreground" Value="{DynamicResource VerdeTestoBrush}"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+        <Style Selector="TextBlock.condTesto">
+            <Setter Property="Foreground" Value="{DynamicResource TestoPrincipale}"/>
+        </Style>
+        <Style Selector="TextBlock.condTesto.ok">
+            <Setter Property="Foreground" Value="{DynamicResource VerdeTestoBrush}"/>
+        </Style>
+
+        <!-- Pillole file nella barra delle zone -->
+        <Style Selector="Border.zonaFilePill">
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaDebole}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="Padding" Value="6,2"/>
+            <Setter Property="Margin" Value="0,0,4,4"/>
+        </Style>
+        <Style Selector="Border.zonaFilePill.conflitto">
+            <Setter Property="BorderBrush" Value="{DynamicResource RossoBrush}"/>
+        </Style>
+        <Style Selector="Border.zonaFilePill.staging">
+            <Setter Property="BorderBrush" Value="{DynamicResource VerdeBrush}"/>
+        </Style>
+
+        <!-- Righe storico comandi -->
+        <Style Selector="TextBlock.storicoRisposta">
+            <Setter Property="Foreground" Value="{DynamicResource TestoPrincipale}"/>
+        </Style>
+        <Style Selector="TextBlock.storicoRisposta.errore">
+            <Setter Property="Foreground" Value="{DynamicResource RossoTestoBrush}"/>
+        </Style>
+
+        <!-- Card e blocchi conflitto (costruiti in code-behind) -->
+        <Style Selector="Border.conflittoFileCard">
+            <Setter Property="Background" Value="{DynamicResource SfondoRialzato}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaDebole}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="0"/>
+        </Style>
+        <Style Selector="TextBlock.conflittoFileNome">
+            <Setter Property="Foreground" Value="{DynamicResource TestoPrincipale}"/>
+        </Style>
+        <Style Selector="Border.conflittoComune">
+            <Setter Property="Background" Value="{DynamicResource CodiceSfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CodiceBordo}"/>
+            <Setter Property="BorderThickness" Value="0,1,0,1"/>
+            <Setter Property="Padding" Value="10,6"/>
+        </Style>
+        <Style Selector="TextBlock.conflittoCodice">
+            <Setter Property="FontFamily" Value="{DynamicResource FontCodice}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource CodiceTesto}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style Selector="Border.conflittoLatoNostro">
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentoBrush}"/>
+            <Setter Property="BorderThickness" Value="3,1,1,1"/>
+            <Setter Property="Padding" Value="10,8"/>
+        </Style>
+        <Style Selector="Border.conflittoLatoLoro">
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AmbraBrush}"/>
+            <Setter Property="BorderThickness" Value="3,1,1,1"/>
+            <Setter Property="Padding" Value="10,8"/>
+        </Style>
+        <Style Selector="TextBlock.conflittoLatoTitolo">
+            <Setter Property="FontFamily" Value="{DynamicResource FontCodice}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{DynamicResource TestoAttenuato}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style Selector="Button.conflittoBtn">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="MinHeight" Value="32"/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="{DynamicResource SfondoRialzato}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaForte}"/>
+        </Style>
+        <Style Selector="Button.conflittoBtn /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SfondoRialzato}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaForte}"/>
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource TestoPrincipale}"/>
+        </Style>
+        <Style Selector="Button.conflittoBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource CodiceSfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentoBrush}"/>
+        </Style>
+        <Style Selector="Button.conflittoUnisciBtn">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="MinHeight" Value="32"/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentoBrush}"/>
+        </Style>
+        <Style Selector="Button.conflittoUnisciBtn /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentoBrush}"/>
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource TestoPrincipale}"/>
+        </Style>
+        <Style Selector="Button.conflittoUnisciBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource CodiceSfondo}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- ============================== INTESTAZIONE ============================== -->
+        <Border Grid.Row="0"
+                Background="{DynamicResource SfondoRialzato}"
+                BorderBrush="{DynamicResource RigaDebole}"
+                BorderThickness="0,0,0,1"
+                Padding="14,10">
+            <StackPanel MaxWidth="980" HorizontalAlignment="Stretch" Spacing="6">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Button Grid.Column="0"
+                            Classes="headerBtn"
+                            Content="{x:Static r:Strings.Lab_Esci}"
+                            Click="OnEsciClick"/>
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding MetaLivello}"
+                               FontSize="12"
+                               Foreground="{DynamicResource TestoAttenuato}"
+                               TextWrapping="Wrap"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               TextAlignment="Center"
+                               Margin="8,0"/>
+                    <Button Grid.Column="2"
+                            Classes="headerBtn"
+                            Content="{x:Static r:Strings.Git_Livello_Ricomincia}"
+                            Click="OnRicominciaClick"/>
+                </Grid>
+                <TextBlock Text="{Binding TitoloLivello}"
+                           FontFamily="{DynamicResource FontTitoli}"
+                           FontSize="{DynamicResource SzFontTitolo}"
+                           FontWeight="ExtraBold"
+                           TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ============================== CORPO SCROLLABILE (UNICO SCROLL VERTICALE) ============================== -->
+        <ScrollViewer x:Name="CorpoScroll"
+                      Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <Border Padding="{DynamicResource SzPaginaMargin}">
+                <StackPanel MaxWidth="980" HorizontalAlignment="Stretch" Spacing="12">
+
+                    <!-- Spiegazione richiudibile -->
+                    <Border Background="{DynamicResource SfondoRialzato}"
+                            BorderBrush="{DynamicResource RigaDebole}"
+                            BorderThickness="1"
+                            Padding="12,8">
+                        <StackPanel Spacing="6">
+                            <Button Classes="sezioneToggle"
+                                    Click="OnToggleSpiegazioneClick">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Grid.Column="0"
+                                               Text="{x:Static r:Strings.Git_Livello_Spiegazione}"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TestoAttenuato}"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding ChevronSpiegazione}"
+                                               FontSize="12"
+                                               FontFamily="{DynamicResource FontCodice}"
+                                               Foreground="{DynamicResource TestoAttenuato}"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </Button>
+                            <TextBlock Text="{Binding SpiegazioneLivello}"
+                                       IsVisible="{Binding SpiegazioneAperta}"
+                                       FontSize="13"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TestoPrincipale}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Grafo del repository corrente -->
+                    <c:GrafoGit x:Name="GrafoCorrente"/>
+
+                    <!-- Barra delle zone (visibile se MostraZone oppure durante un conflitto) -->
+                    <Grid x:Name="ZoneGrid"
+                          IsVisible="{Binding MostraBarraZone}"
+                          ColumnDefinitions="*,8,*,8,*">
+                        <Border x:Name="ZonaLavoroBorder"
+                                Grid.Column="0"
+                                Background="{DynamicResource SfondoRialzato}"
+                                BorderBrush="{DynamicResource RigaDebole}"
+                                BorderThickness="1"
+                                Padding="10,8">
+                            <StackPanel Spacing="5">
+                                <TextBlock Text="{x:Static r:Strings.Git_Zone_LavoroTitolo}"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TestoAttenuato}"/>
+                                <TextBlock Text="{x:Static r:Strings.Git_Zone_Pulita}"
+                                           IsVisible="{Binding !HaFileLavoro}"
+                                           FontFamily="{DynamicResource FontCodice}"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource TestoAttenuato}"/>
+                                <ItemsControl ItemsSource="{Binding ZoneLavoroVoci}"
+                                              IsVisible="{Binding HaFileLavoro}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel Orientation="Horizontal"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="views:ZonaFileItem">
+                                            <Border Classes="zonaFilePill"
+                                                    Classes.conflitto="{Binding EConflitto}">
+                                                <TextBlock FontFamily="{DynamicResource FontCodice}"
+                                                           FontSize="11"
+                                                           TextWrapping="Wrap">
+                                                    <Run Text="{Binding Nome}" Foreground="{DynamicResource TestoPrincipale}"/>
+                                                    <Run Text=" · " Foreground="{DynamicResource TestoAttenuato}"/>
+                                                    <Run Text="{Binding Stato}" Foreground="{DynamicResource TestoAttenuato}"/>
+                                                </TextBlock>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <Border x:Name="ZonaStagingBorder"
+                                Grid.Column="2"
+                                Background="{DynamicResource SfondoRialzato}"
+                                BorderBrush="{DynamicResource RigaDebole}"
+                                BorderThickness="1"
+                                Padding="10,8">
+                            <StackPanel Spacing="5">
+                                <TextBlock Text="{x:Static r:Strings.Git_Zone_StagingTitolo}"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TestoAttenuato}"/>
+                                <TextBlock Text="{x:Static r:Strings.Git_Zone_Vuoto}"
+                                           IsVisible="{Binding !HaFileStaging}"
+                                           FontFamily="{DynamicResource FontCodice}"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource TestoAttenuato}"/>
+                                <ItemsControl ItemsSource="{Binding ZoneStagingVoci}"
+                                              IsVisible="{Binding HaFileStaging}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel Orientation="Horizontal"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="views:ZonaFileItem">
+                                            <Border Classes="zonaFilePill"
+                                                    Classes.staging="{Binding EInStaging}">
+                                                <TextBlock FontFamily="{DynamicResource FontCodice}"
+                                                           FontSize="11"
+                                                           TextWrapping="Wrap">
+                                                    <Run Text="{Binding Nome}" Foreground="{DynamicResource TestoPrincipale}"/>
+                                                    <Run Text=" · " Foreground="{DynamicResource TestoAttenuato}"/>
+                                                    <Run Text="{Binding Stato}" Foreground="{DynamicResource VerdeTestoBrush}"/>
+                                                </TextBlock>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <Border x:Name="ZonaRepoBorder"
+                                Grid.Column="4"
+                                Background="{DynamicResource SfondoRialzato}"
+                                BorderBrush="{DynamicResource RigaDebole}"
+                                BorderThickness="1"
+                                Padding="10,8">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="{x:Static r:Strings.Git_Zone_RepoTitolo}"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TestoAttenuato}"/>
+                                <TextBlock Text="{Binding ZoneRepoTesto}"
+                                           FontFamily="{DynamicResource FontCodice}"
+                                           FontSize="11.5"
+                                           TextWrapping="Wrap"
+                                           Foreground="{DynamicResource TestoPrincipale}"/>
+                                <TextBlock Text="{Binding ZoneRepoOperazione}"
+                                           IsVisible="{Binding HaOperazioneInZone}"
+                                           FontFamily="{DynamicResource FontCodice}"
+                                           FontSize="11"
+                                           TextWrapping="Wrap"
+                                           Foreground="{DynamicResource AmbraTestoBrush}"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Condizioni ripiegabili + Vedi esempio -->
+                    <Border Background="{DynamicResource SfondoRialzato}"
+                            BorderBrush="{DynamicResource RigaDebole}"
+                            BorderThickness="1"
+                            Padding="12,10">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Button Grid.Column="0"
+                                        Classes="sezioneToggle"
+                                        Click="OnToggleCondizioniClick">
+                                    <TextBlock FontSize="12.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TestoPrincipale}"
+                                               VerticalAlignment="Center"
+                                               TextWrapping="Wrap">
+                                        <Run Text="{Binding IntestazioneCondizioni}"/>
+                                        <Run Text="{Binding ChevronCondizioni}"
+                                             FontFamily="{DynamicResource FontCodice}"/>
+                                    </TextBlock>
+                                </Button>
+                                <Button Grid.Column="1"
+                                        Classes="esempioBtn"
+                                        Content="{Binding EtichettaBottoneEsempio}"
+                                        Click="OnToggleEsempioClick"
+                                        Margin="8,0,0,0"/>
+                            </Grid>
+
+                            <ItemsControl ItemsSource="{Binding CondizioniVoci}"
+                                          IsVisible="{Binding CondizioniAperte}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="views:CondizioneGitItem">
+                                        <Grid ColumnDefinitions="20,*" Margin="0,2">
+                                            <TextBlock Grid.Column="0"
+                                                       Classes="condCheck"
+                                                       Classes.ok="{Binding Soddisfatta}"
+                                                       Text="{Binding Simbolo}"
+                                                       FontSize="13"
+                                                       FontFamily="{DynamicResource FontCodice}"
+                                                       VerticalAlignment="Top"/>
+                                            <TextBlock Grid.Column="1"
+                                                       Classes="condTesto"
+                                                       Classes.ok="{Binding Soddisfatta}"
+                                                       Text="{Binding Testo}"
+                                                       FontSize="12.5"
+                                                       TextWrapping="Wrap"
+                                                       VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Esempio (secondo GrafoGit dopo la soluzione di riferimento) -->
+                    <Border IsVisible="{Binding MostraEsempio}"
+                            Background="{DynamicResource SfondoRialzato}"
+                            BorderBrush="{DynamicResource AccentoBrush}"
+                            BorderThickness="3,1,1,1"
+                            Padding="12,10">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="{x:Static r:Strings.Git_Esempio_Etichetta}"
+                                       FontSize="11.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TestoAttenuato}"/>
+                            <c:GrafoGit x:Name="GrafoEsempio"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Pannello conflitto (banner + file a blocchi + promemoria) -->
+                    <StackPanel IsVisible="{Binding HaConflitti}" Spacing="10">
+                        <Border Background="{DynamicResource SfondoRialzato}"
+                                BorderBrush="{DynamicResource RossoBrush}"
+                                BorderThickness="3,1,1,1"
+                                Padding="12,8">
+                            <TextBlock Text="{Binding BannerConflittoTesto}"
+                                       FontSize="13"
+                                       FontWeight="Bold"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource RossoTestoBrush}"/>
+                        </Border>
+
+                        <StackPanel x:Name="ConflittiFileHost" Spacing="10"/>
+                    </StackPanel>
+
+                    <!-- Promemoria passo successivo dell'operazione (merge / rebase / cherry-pick) -->
+                    <Border IsVisible="{Binding MostraPromemoriaOperazione}"
+                            Background="{DynamicResource SfondoRialzato}"
+                            BorderBrush="{DynamicResource AmbraBrush}"
+                            BorderThickness="3,1,1,1"
+                            Padding="12,8">
+                        <TextBlock Text="{Binding PromemoriaOperazioneTesto}"
+                                   FontSize="12"
+                                   FontFamily="{DynamicResource FontCodice}"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TestoPrincipale}"/>
+                    </Border>
+
+                    <!-- Pannello di completamento livello -->
+                    <Border IsVisible="{Binding IsCompletato}"
+                            Background="{DynamicResource SfondoRialzato}"
+                            BorderBrush="{DynamicResource VerdeBrush}"
+                            BorderThickness="2"
+                            Padding="14,12">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="{Binding TitoloCompletamento}"
+                                       FontSize="15"
+                                       FontWeight="Bold"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource VerdeTestoBrush}"/>
+                            <TextBlock Text="{Binding SuggerimentoSoluzioneTesto}"
+                                       IsVisible="{Binding MostraSuggerimentoOttimo}"
+                                       FontFamily="{DynamicResource FontCodice}"
+                                       FontSize="12"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TestoAttenuato}"/>
+                            <Button Classes="accent"
+                                    Content="{Binding EtichettaAvanti}"
+                                    Click="OnAvantiClick"
+                                    HorizontalAlignment="Right"
+                                    Padding="20,9"
+                                    FontSize="13.5"
+                                    FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+
+        <!-- ============================== RIGA DI COMANDO IN BASSO (FUORI DALLO SCROLL) ============================== -->
+        <Border x:Name="ComandoDock"
+                Grid.Row="2"
+                Background="{DynamicResource SfondoRialzato}"
+                BorderBrush="{DynamicResource RigaDebole}"
+                BorderThickness="0,1,0,0"
+                Padding="12,8">
+            <StackPanel MaxWidth="980" HorizontalAlignment="Stretch" Spacing="6">
+
+                <!-- Ultime righe di storico -->
+                <ItemsControl ItemsSource="{Binding StoricoVisibile}"
+                              IsVisible="{Binding HaStorico}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="views:StoricoComandoItem">
+                            <StackPanel Spacing="1" Margin="0,0,0,4">
+                                <TextBlock Text="{Binding ComandoFormattato}"
+                                           FontFamily="{DynamicResource FontCodice}"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource TestoAttenuato}"
+                                           TextWrapping="Wrap"/>
+                                <TextBlock Classes="storicoRisposta"
+                                           Classes.errore="{Binding !Ok}"
+                                           Text="{Binding Risposta}"
+                                           FontFamily="{DynamicResource FontCodice}"
+                                           FontSize="11.5"
+                                           TextWrapping="Wrap"
+                                           MaxLines="{Binding MaxRighe}"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Chip comandi ammessi + argomenti pertinenti -->
+                <ItemsControl ItemsSource="{Binding Chips}"
+                              IsVisible="{Binding !IsCompletato}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="views:ChipComandoItem">
+                            <Button Classes="cmdChip"
+                                    Classes.arg="{Binding EArgomento}"
+                                    Classes.finto="{Binding EFinto}"
+                                    ToolTip.Tip="{Binding Tooltip}"
+                                    Click="OnChipClick">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Classes="chipTesto"
+                                               Text="{Binding Etichetta}"
+                                               FontFamily="{DynamicResource FontCodice}"
+                                               FontSize="11.5"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock Classes="chipFintoTag"
+                                               Text="{x:Static r:Strings.Git_Cmd_ChipFinto}"
+                                               FontSize="9.5"
+                                               FontWeight="SemiBold"
+                                               IsVisible="{Binding EFinto}"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Campo comando + Invio -->
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <TextBlock Grid.Column="0"
+                               Text="$"
+                               FontFamily="{DynamicResource FontCodice}"
+                               FontSize="14"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource AccentoBrush}"
+                               VerticalAlignment="Center"
+                               Margin="0,0,6,0"/>
+                    <TextBox x:Name="ComandoBox"
+                             Grid.Column="1"
+                             FontFamily="{DynamicResource FontCodice}"
+                             FontSize="13"
+                             CornerRadius="0"
+                             Watermark="{x:Static r:Strings.Git_Cmd_Watermark}"
+                             AcceptsReturn="False"
+                             TextWrapping="NoWrap"
+                             MinWidth="0"
+                             MinHeight="{DynamicResource SzTapMin}"
+                             VerticalContentAlignment="Center"
+                             IsEnabled="{Binding !IsCompletato}"
+                             KeyDown="OnComandoBoxKeyDown"/>
+                    <Button Grid.Column="2"
+                            Classes="accent"
+                            Content="{x:Static r:Strings.Git_Cmd_Esegui}"
+                            Click="OnEseguiClick"
+                            IsEnabled="{Binding !IsCompletato}"
+                            Margin="8,0,0,0"
+                            Padding="14,6"
+                            FontSize="13"
+                            FontWeight="SemiBold"/>
+                </Grid>
+
+            </StackPanel>
+        </Border>
+
+    </Grid>
+
+</UserControl>

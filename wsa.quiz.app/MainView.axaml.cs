@@ -4,6 +4,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Platform;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -14,9 +15,11 @@ using Wsa.Quiz.App.Views;
 using Wsa.Quiz.Core.Models;
 using Wsa.Quiz.Core.Models.Laboratorio;
 using Wsa.Quiz.Core.Models.Laboratorio.Architettura;
+using Wsa.Quiz.Core.Models.Laboratorio.Git;
 using Wsa.Quiz.Core.Models.Statistiche;
 using Wsa.Quiz.Core.Risorse;
 using Wsa.Quiz.Core.Services;
+using Wsa.Quiz.Core.Services.Git;
 
 namespace Wsa.Quiz.App;
 
@@ -27,6 +30,8 @@ namespace Wsa.Quiz.App;
 /// </summary>
 public partial class MainView : UserControl
 {
+    private const string IdMateriaVersionControl = "versioncontrol";
+
     private StorageService? _storage;
     private List<Materia> _materie = new();
     private List<Domanda> _tutteDomande = new();
@@ -34,6 +39,9 @@ public partial class MainView : UserControl
     private Dictionary<string, Domanda> _mappaDomande = new();
     private List<SchedaLab> _schedeLab = new();
     private List<SchedaArch> _schedeArch = new();
+    private List<StageGit> _stageGit = new();
+    private List<LivelloGit> _livelliGit = new();
+    private ProgressoGit _progressoGit = new();
     private ContenutiUtenteService? _contenutiUtente;
 
     private HomeView? _homeView;
@@ -76,8 +84,12 @@ public partial class MainView : UserControl
         // riepilogo, ritorno).
         _homeArea.PropertyChanged += (_, e) =>
         {
-            if (e.Property == ContentControl.ContentProperty && _impostazioniView != null)
-                _impostazioniView.QuizInCorso = _homeArea.Content is QuizView or LaboratorioView or LaboratorioArchitetturaView;
+            if (e.Property == ContentControl.ContentProperty)
+            {
+                if (_impostazioniView != null)
+                    _impostazioniView.QuizInCorso = _homeArea.Content is QuizView or LaboratorioView or LaboratorioArchitetturaView or LivelloGitView;
+                AggiornaStatoLivelloGit();
+            }
         };
         Caricamento();
     }
@@ -228,6 +240,12 @@ public partial class MainView : UserControl
     private bool BloccaDerivaOrizzontale()
     {
         double w = LarghezzaPagina;
+        if (_homeArea.Content is LivelloGitView)
+        {
+            if (w > 0 && Math.Abs(SwipeHost.Offset.X) >= 0.5)
+                SwipeHost.Offset = new Vector(0, 0);
+            return true;
+        }
         if (!_gestoAttivo || w <= 0 || _scrollAnim is { IsEnabled: true }) return false;
         double dx = Math.Abs(_puntoUltimo.X - _puntoInizio.X), dy = Math.Abs(_puntoUltimo.Y - _puntoInizio.Y);
         if (!_orizzontale && dx > 40 && dx > dy * 1.5) _orizzontale = true;   // ponytail: soglie a occhio, da tarare sul S21
@@ -270,6 +288,11 @@ public partial class MainView : UserControl
     {
         if (!_gestoAttivo) return;
         _gestoAttivo = false;
+        if (_homeArea.Content is LivelloGitView)
+        {
+            ScorriAllaPagina(0, animato: false);
+            return;
+        }
         double w = LarghezzaPagina;
         if (w <= 0) return;
         double trascinato = SwipeHost.Offset.X - _paginaInizioGesto * w;
@@ -577,9 +600,22 @@ public partial class MainView : UserControl
         // a runtime e può cambiare dopo l'avvio (vedi OnScalingChanged).
         var top = TopLevel.GetTopLevel(this);
         if (top == null) return;
-        double f = AppEnv.ScalaTouch * top.RenderScaling;        HeaderBorder.Padding = new Thickness(20, 12 + s.Top / f, 20, 12);
+        double f = AppEnv.ScalaTouch * top.RenderScaling;
+        double bottomInset = BottomNav.IsVisible ? 0 : s.Bottom / f;
+        HeaderBorder.Padding = new Thickness(20, 12 + s.Top / f, 20, 12);
         BottomNav.Padding = new Thickness(0, 0, 0, s.Bottom / f);
-        RootDock.Margin = new Thickness(s.Left / f, 0, s.Right / f, 0);
+        RootDock.Margin = new Thickness(s.Left / f, 0, s.Right / f, bottomInset);
+    }
+
+    private void AggiornaStatoLivelloGit()
+    {
+        if (!AppEnv.TouchMode) return;
+        bool gitAperto = _homeArea.Content is LivelloGitView;
+        BottomNav.IsVisible = !gitAperto;
+        SwipeHost.HorizontalScrollBarVisibility = gitAperto
+            ? ScrollBarVisibility.Disabled
+            : ScrollBarVisibility.Hidden;
+        ApplicaSafeArea();
     }
 
     // ------------------------------------------------------------------ TASTIERA GLOBALE
@@ -672,16 +708,21 @@ public partial class MainView : UserControl
                 LaboratorioService.CaricaSchede(fonte, _storage.LinguaContenuti),
                 _contenutiUtente.CaricaSchedeUtente());
             _schedeArch = ArchitetturaService.CaricaSchede(fonte, _storage.LinguaContenuti);
+            _stageGit = GitLabService.CaricaStage(fonte, _storage.LinguaContenuti);
+            _livelliGit = GitLabService.CaricaLivelli(fonte, _storage.LinguaContenuti);
+            _progressoGit = _storage.CaricaProgressoGit();
 
             StatoHeaderText.Text = string.Format(Strings.Shell_Conteggi, _materie.Count, _domandeAttive.Count);
 
             // ---------- Tab Home ----------
             _homeView = new HomeView();
-            _homeView.Inizializza(_materie, _domandeAttive, _preferenze, _schedeLab, _schedeArch);
+            _homeView.Inizializza(_materie, _domandeAttive, _preferenze, _schedeLab, _schedeArch, _stageGit, _livelliGit, _progressoGit);
             AggiornaStoricoHome();
             _homeView.QuizAvviato += OnQuizAvviato;
             _homeView.LaboratorioAvviato += OnLaboratorioAvviato;
             _homeView.ArchitetturaAvviata += OnArchitetturaAvviata;
+            _homeView.LivelloGitRichiesto += OnLivelloGitRichiesto;
+            _homeView.DomandeStageGitRichieste += OnDomandeStageGitRichieste;
             _homeView.LaboratorioCambiato += OnLaboratorioCambiato;
             _homeView.PropertyChanged += OnHomeOpzioniCambiate;
             _homeArea.Content = _homeView;
@@ -709,7 +750,7 @@ public partial class MainView : UserControl
 
             // ---------- Tab Gestione contenuti ----------
             _gestioneView = new GestioneContenutiView();
-            _gestioneView.Inizializza(_storage, _contenutiUtente!, _materie, _tutteDomande, esclSet, _schedeLab, _schedeArch, _preferenze.Laboratorio);
+            _gestioneView.Inizializza(_storage, _contenutiUtente!, _materie, _tutteDomande, esclSet, _schedeLab, _schedeArch, _preferenze.Laboratorio, _livelliGit.Count);
             _gestioneView.LaboratorioCambiato += OnLaboratorioCambiato;
             // Post invece di chiamata diretta: ContenutiCambiati viene sollevato da un
             // Click handler di _gestioneView stessa, che _gestioneArea.Content sta per
@@ -768,6 +809,47 @@ public partial class MainView : UserControl
     private void OnArchitetturaAvviata(object? sender, SessioneArchitettura sessione)
     {
         AvviaArchitetturaView(sessione);
+    }
+
+    private void OnLivelloGitRichiesto(object? sender, LivelloGit livello)
+    {
+        AvviaLivelloGitView(livello);
+    }
+
+    private void OnDomandeStageGitRichieste(object? sender, StageGit stage)
+    {
+        if (stage == null) return;
+        var categorie = new HashSet<string>(stage.Categorie ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
+        var idDomande = new HashSet<string>(stage.IdDomande ?? new List<string>(), StringComparer.Ordinal);
+
+        var domande = _domandeAttive
+            .Where(d => string.Equals(d.MateriaId, IdMateriaVersionControl, StringComparison.OrdinalIgnoreCase) &&
+                        (categorie.Contains(d.Categoria) || idDomande.Contains(d.Id)))
+            .ToList();
+        if (domande.Count == 0) return;
+
+        var prefs = _storage?.CaricaPreferenze() ?? _preferenze;
+        string materiaCanon = _materie
+            .FirstOrDefault(m => string.Equals(m.Id, IdMateriaVersionControl, StringComparison.OrdinalIgnoreCase))
+            ?.Nome ?? domande[0].MateriaNome;
+        string materiaMostrata = EtichetteContenuti.Correnti.Materia(materiaCanon);
+
+        var opz = new OpzioniQuiz
+        {
+            NomeModalita            = string.Format(Strings.Git_DomandeStage_Modalita, materiaMostrata, stage.Nome),
+            MateriaNomeLabel        = materiaCanon,
+            RandomizzaOrdineDomande = true,
+            Rotazione               = false,
+            SecondaPossibilita      = prefs.SecondaPossibilita,
+            Cronometro              = prefs.Cronometro,
+            LimiteDomande           = 0,
+            LimiteTempoMinuti       = 0,
+            Materie                 = new List<string> { IdMateriaVersionControl },
+            Categorie               = (stage.Categorie ?? new List<string>()).Select(c => $"{materiaCanon}/{c}").ToList()
+        };
+
+        var sessione = new SessioneQuiz(domande, opz);
+        AvviaQuizView(sessione);
     }
 
     private static readonly HashSet<string> _proprietaOpzioniQuiz = new(StringComparer.Ordinal)
@@ -911,6 +993,52 @@ public partial class MainView : UserControl
         IndiceSezione = 0;
     }
 
+    private void AvviaLivelloGitView(LivelloGit livello)
+    {
+        if (_storage == null) return;
+        var gitView = new LivelloGitView(livello, _livelliGit, _stageGit, _storage);
+        gitView.Completato += OnLivelloGitCompletato;
+        gitView.AvantiRichiesto += OnLivelloGitAvantiRichiesto;
+        gitView.Uscito += OnLivelloGitUscito;
+        _homeArea.Content = gitView;
+        IndiceSezione = 0;
+    }
+
+    private void OnLivelloGitCompletato(LivelloGit livello, int comandi)
+    {
+        _progressoGit.Registra(livello.Id, comandi, DateTime.Now);
+        _homeView?.AggiornaProgressoGit(_progressoGit);
+        if (_storage != null)
+        {
+            try
+            {
+                _storage.SalvaProgressoGit(_progressoGit);
+            }
+            catch (Exception ex)
+            {
+                ErrorePanel.IsVisible = true;
+                ErroreText.Text = ex.Message;
+            }
+        }
+    }
+
+    private void OnLivelloGitAvantiRichiesto(LivelloGit? prossimo)
+    {
+        if (prossimo != null)
+        {
+            AvviaLivelloGitView(prossimo);
+            return;
+        }
+        _homeView?.AggiornaProgressoGit(_progressoGit);
+        RitornaAllaHome();
+    }
+
+    private void OnLivelloGitUscito()
+    {
+        _homeView?.AggiornaProgressoGit(_progressoGit);
+        RitornaAllaHome();
+    }
+
     private void OnLaboratorioConcluso(object? sender, SessioneLaboratorio sessione) =>
         ConcludiSessioneLab(sessione.Risultato, sessione.IdSessionePausa);
 
@@ -1022,11 +1150,13 @@ public partial class MainView : UserControl
         if (_homeView == null)
         {
             _homeView = new HomeView();
-            _homeView.Inizializza(_materie, _domandeAttive.Count > 0 ? _domandeAttive : _tutteDomande, _preferenze, _schedeLab, _schedeArch);
+            _homeView.Inizializza(_materie, _domandeAttive.Count > 0 ? _domandeAttive : _tutteDomande, _preferenze, _schedeLab, _schedeArch, _stageGit, _livelliGit, _progressoGit);
             AggiornaStoricoHome();
             _homeView.QuizAvviato += OnQuizAvviato;
             _homeView.LaboratorioAvviato += OnLaboratorioAvviato;
             _homeView.ArchitetturaAvviata += OnArchitetturaAvviata;
+            _homeView.LivelloGitRichiesto += OnLivelloGitRichiesto;
+            _homeView.DomandeStageGitRichieste += OnDomandeStageGitRichieste;
             _homeView.LaboratorioCambiato += OnLaboratorioCambiato;
             _homeView.PropertyChanged += OnHomeOpzioniCambiate;
         }

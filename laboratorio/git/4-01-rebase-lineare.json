@@ -1,0 +1,40 @@
+{
+  "id": "rebase-lineare",
+  "stage": "4",
+  "ordine": 1,
+  "titolo": "Rebase lineare",
+  "spiegazione": "I commit C2 e C3 su feature sono nati prima di C4 su main.\nSpostati su feature e riapplica i suoi commit sopra main con git rebase main: otterrai una storia lineare senza merge commit.\nRicorda che il rebase crea copie nuove dei commit e va usato solo su branch locali non condivisi.",
+  "preparazione": [
+    "crea app.txt \"uno|due|tre\"",
+    "git add app.txt",
+    "git commit -m \"Base\"",
+    "git switch -c feature",
+    "crea feat1.txt \"primo modulo\"",
+    "git add feat1.txt",
+    "git commit -m \"Feat 1\"",
+    "crea feat2.txt \"secondo modulo\"",
+    "git add feat2.txt",
+    "git commit -m \"Feat 2\"",
+    "git switch main",
+    "modifica app.txt 2 \"DUE_MAIN\"",
+    "git add app.txt",
+    "git commit -m \"Aggiorna main\""
+  ],
+  "comandiAmmessi": [
+    "switch",
+    "rebase",
+    "log"
+  ],
+  "condizioni": [
+    { "tipo": "SuBranch", "argomenti": ["feature"] },
+    { "tipo": "BranchPuntaA", "argomenti": ["main", "C4"] },
+    { "tipo": "BranchContieneModifiche", "argomenti": ["feature", "C2", "C3", "C4"] },
+    { "tipo": "StoriaLineare", "argomenti": ["feature"] },
+    { "tipo": "NumeroCommit", "argomenti": ["feature", "4"] }
+  ],
+  "soluzione": [
+    "git switch feature",
+    "git rebase main"
+  ],
+  "mostraZone": false
+}

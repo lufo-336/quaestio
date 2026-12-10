@@ -1,0 +1,8 @@
+{
+  "titolo": "First commit",
+  "spiegazione": "In Git, changes move from the working directory to the staging area (git add) and then into the repository (git commit -m).\nIn the graph, each box is a commit and the arrow points to its parent.\nStage README.md and save the first commit on main.",
+  "condizioni": [
+    "Commit C1 is in the history of main",
+    "Working tree and staging area are clean"
+  ]
+}

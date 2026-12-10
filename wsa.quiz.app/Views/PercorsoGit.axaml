@@ -1,0 +1,300 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:r="clr-namespace:Wsa.Quiz.Core.Risorse;assembly=Wsa.Quiz.Core"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:views="using:Wsa.Quiz.App.Views"
+             mc:Ignorable="d"
+             x:Class="Wsa.Quiz.App.Views.PercorsoGit"
+             x:DataType="views:PercorsoGit">
+
+    <UserControl.Styles>
+        <!-- Intestazione stage -->
+        <Style Selector="Border.stageHdr">
+            <Setter Property="Background" Value="{DynamicResource SfondoRialzato}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentoBrush}"/>
+            <Setter Property="BorderThickness" Value="4,1,1,1"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="Padding" Value="12,8"/>
+        </Style>
+        <Style Selector="Border.stageHdr.completo">
+            <Setter Property="BorderBrush" Value="{DynamicResource VerdeBrush}"/>
+        </Style>
+        <Style Selector="Border.stageHdr.bloccato">
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaDebole}"/>
+        </Style>
+        <Style Selector="TextBlock.stageTitolo">
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{DynamicResource TestoPrincipale}"/>
+        </Style>
+        <Style Selector="Border.stageHdr.bloccato TextBlock.stageTitolo">
+            <Setter Property="Foreground" Value="{DynamicResource TestoAttenuato}"/>
+        </Style>
+
+        <!-- Badge avanzamento (es. 2/5) -->
+        <Style Selector="Border.stageBadge">
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentoBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="Padding" Value="6,2"/>
+        </Style>
+        <Style Selector="Border.stageBadge.completo">
+            <Setter Property="BorderBrush" Value="{DynamicResource VerdeBrush}"/>
+        </Style>
+        <Style Selector="Border.stageBadge.bloccato">
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaDebole}"/>
+        </Style>
+        <Style Selector="TextBlock.stageBadgeTxt">
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource TestoPrincipale}"/>
+        </Style>
+        <Style Selector="Border.stageBadge.completo TextBlock.stageBadgeTxt">
+            <Setter Property="Foreground" Value="{DynamicResource VerdeTestoBrush}"/>
+        </Style>
+        <Style Selector="Border.stageBadge.bloccato TextBlock.stageBadgeTxt">
+            <Setter Property="Foreground" Value="{DynamicResource TestoAttenuato}"/>
+        </Style>
+
+        <!-- Bottone Domande dello stage -->
+        <Style Selector="Button.domandeStageBtn">
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaForte}"/>
+        </Style>
+        <Style Selector="Button.domandeStageBtn /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaForte}"/>
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource TestoPrincipale}"/>
+        </Style>
+        <Style Selector="Button.domandeStageBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource CodiceSfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentoBrush}"/>
+        </Style>
+        <Style Selector="Button.domandeStageBtn:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SfondoRialzato}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentoBrush}"/>
+        </Style>
+
+        <!-- Binario verticale a sinistra -->
+        <Style Selector="Border.railLine">
+            <Setter Property="Width" Value="2"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Background" Value="{DynamicResource RigaDebole}"/>
+        </Style>
+        <Style Selector="Border.railLine.ok">
+            <Setter Property="Background" Value="{DynamicResource VerdeBrush}"/>
+        </Style>
+        <Style Selector="Border.railNode">
+            <Setter Property="Width" Value="10"/>
+            <Setter Property="Height" Value="10"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaDebole}"/>
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Border.railNode.fatto">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="{DynamicResource VerdeBrush}"/>
+        </Style>
+        <Style Selector="Border.railNode.corrente">
+            <Setter Property="Width" Value="12"/>
+            <Setter Property="Height" Value="12"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaForte}"/>
+            <Setter Property="Background" Value="{DynamicResource AccentoBrush}"/>
+        </Style>
+
+        <!-- Tappa apribile (fatta o corrente) -->
+        <Style Selector="Button.tappaBtn">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="{DynamicResource SfondoRialzato}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaDebole}"/>
+        </Style>
+        <Style Selector="Button.tappaBtn /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SfondoRialzato}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaDebole}"/>
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource TestoPrincipale}"/>
+        </Style>
+        <Style Selector="Button.tappaBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaForte}"/>
+        </Style>
+        <Style Selector="Button.tappaBtn:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource CodiceSfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RigaForte}"/>
+        </Style>
+        <Style Selector="Button.tappaBtn.corrente">
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentoBrush}"/>
+        </Style>
+        <Style Selector="Button.tappaBtn.corrente /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SfondoRialzato}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentoBrush}"/>
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource TestoPrincipale}"/>
+        </Style>
+        <Style Selector="Button.tappaBtn.corrente:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Sfondo}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentoHoverBrush}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <ItemsControl ItemsSource="{Binding StageVoci}">
+        <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="views:StagePercorsoItem">
+                <StackPanel Spacing="4" Margin="0,0,0,14">
+
+                    <!-- Intestazione dello stage -->
+                    <Border Classes="stageHdr"
+                            Classes.completo="{Binding Completo}"
+                            Classes.bloccato="{Binding Bloccato}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Grid Grid.Column="0" ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                                <TextBlock Grid.Column="0"
+                                           Classes="stageTitolo"
+                                           Text="{Binding Intestazione}"
+                                           TextWrapping="Wrap"
+                                           VerticalAlignment="Center"/>
+                                <Border Grid.Column="1"
+                                        Classes="stageBadge"
+                                        Classes.completo="{Binding Completo}"
+                                        Classes.bloccato="{Binding Bloccato}"
+                                        Margin="8,0,0,0"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Classes="stageBadgeTxt" Text="{Binding Avanzamento}"/>
+                                </Border>
+                            </Grid>
+
+                            <Button Grid.Column="1"
+                                    Classes="domandeStageBtn"
+                                    Content="{x:Static r:Strings.Git_Percorso_DomandeStage}"
+                                    IsVisible="{Binding MostraDomandeStage}"
+                                    Click="OnDomandeStageClick"
+                                    Margin="10,0,0,0"
+                                    VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Tappe (livelli) dello stage -->
+                    <ItemsControl ItemsSource="{Binding Livelli}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="views:LivelloPercorsoItem">
+                                <Grid ColumnDefinitions="18,*" Margin="2,0,0,0">
+
+                                    <!-- Binario a sinistra -->
+                                    <Grid Grid.Column="0" RowDefinitions="*,Auto,*" Margin="0,0,6,0">
+                                        <Border Grid.Row="0"
+                                                Classes="railLine"
+                                                Classes.ok="{Binding LineaSopraOk}"
+                                                IsVisible="{Binding MostraLineaSopra}"/>
+                                        <Border Grid.Row="1"
+                                                Classes="railNode"
+                                                Classes.fatto="{Binding Fatto}"
+                                                Classes.corrente="{Binding Corrente}"/>
+                                        <Border Grid.Row="2"
+                                                Classes="railLine"
+                                                Classes.ok="{Binding LineaSottoOk}"
+                                                IsVisible="{Binding MostraLineaSotto}"/>
+                                    </Grid>
+
+                                    <!-- Scheda tappa: apribile (fatta o corrente) -->
+                                    <Button Grid.Column="1"
+                                            Classes="tappaBtn"
+                                            Classes.fatto="{Binding Fatto}"
+                                            Classes.corrente="{Binding Corrente}"
+                                            IsVisible="{Binding PuoAprire}"
+                                            Click="OnLivelloClick"
+                                            Margin="0,3">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{Binding Titolo}"
+                                                       FontSize="13"
+                                                       FontWeight="SemiBold"
+                                                       TextWrapping="Wrap"
+                                                       VerticalAlignment="Center"
+                                                       Margin="0,0,8,0"/>
+
+                                            <StackPanel Grid.Column="1"
+                                                        Orientation="Horizontal"
+                                                        Spacing="6"
+                                                        IsVisible="{Binding Fatto}"
+                                                        VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding EtichettaRecord}"
+                                                           FontSize="11.5"
+                                                           Foreground="{DynamicResource TestoAttenuato}"
+                                                           VerticalAlignment="Center"/>
+                                                <TextBlock Text="✓"
+                                                           FontSize="13"
+                                                           FontFamily="{DynamicResource FontCodice}"
+                                                           FontWeight="Bold"
+                                                           Foreground="{DynamicResource VerdeTestoBrush}"
+                                                           VerticalAlignment="Center"/>
+                                            </StackPanel>
+
+                                            <Border Grid.Column="1"
+                                                    Background="{DynamicResource AccentoBrush}"
+                                                    Padding="10,4"
+                                                    IsVisible="{Binding Corrente}"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{x:Static r:Strings.Git_Percorso_Apri}"
+                                                           FontSize="12"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource AccentoTestoBrush}"/>
+                                            </Border>
+                                        </Grid>
+                                    </Button>
+
+                                    <!-- Scheda tappa: bloccata (non apribile) -->
+                                    <Border Grid.Column="1"
+                                            IsVisible="{Binding Bloccato}"
+                                            Background="{DynamicResource Sfondo}"
+                                            BorderBrush="{DynamicResource RigaDebole}"
+                                            BorderThickness="1"
+                                            CornerRadius="0"
+                                            Padding="12,8"
+                                            Margin="0,3">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{Binding Titolo}"
+                                                       FontSize="13"
+                                                       Foreground="{DynamicResource TestoAttenuato}"
+                                                       TextWrapping="Wrap"
+                                                       VerticalAlignment="Center"
+                                                       Margin="0,0,8,0"/>
+                                            <!-- Lucchetto disegnato: l'emoji 🔒 non esiste nei font
+                                                 inclusi e nel browser usciva un quadratino. -->
+                                            <Path Grid.Column="1"
+                                                  Width="10" Height="13"
+                                                  Stretch="Uniform"
+                                                  Fill="{DynamicResource TestoAttenuato}"
+                                                  VerticalAlignment="Center"
+                                                  Data="M 2 6 V 4 A 3 3 0 0 1 8 4 V 6 H 9.5 A 0.5 0.5 0 0 1 10 6.5 V 12.5 A 0.5 0.5 0 0 1 9.5 13 H 0.5 A 0.5 0.5 0 0 1 0 12.5 V 6.5 A 0.5 0.5 0 0 1 0.5 6 Z M 3.4 6 H 6.6 V 4 A 1.6 1.6 0 0 0 3.4 4 Z"/>
+                                        </Grid>
+                                    </Border>
+
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                </StackPanel>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+</UserControl>

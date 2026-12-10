@@ -1,0 +1,10 @@
+{
+  "titolo": "Recover from reflog",
+  "spiegazione": "A git reset --hard moved main back to C1: C2 became unreachable, but it is not deleted and stays recoverable while it is in the reflog.\nFind its position with git reflog and move main back there with git reset --hard <ref> (warning: reset --hard discards uncommitted changes).",
+  "condizioni": [
+    "On branch main",
+    "Commit C2 is in the history of main",
+    "main contains the changes from C2",
+    "Working tree and staging area are clean"
+  ]
+}

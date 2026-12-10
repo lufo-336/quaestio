@@ -1,0 +1,12 @@
+{
+  "titolo": "Rebase with conflict",
+  "spiegazione": "During a rebase, HEAD moves to the base (main): in conflicts, the HEAD/ours side is main, while the other side is the reapplied commit from feature.\nRebase feature onto main: on the conflict in cfg.txt, keep port=9090 (the reapplied commit), run git add cfg.txt, and finish with git rebase --continue.",
+  "condizioni": [
+    "On branch feature",
+    "feature contains the changes from C2, C3, C4",
+    "cfg.txt in HEAD contains exactly the 3 lines with port=9090",
+    "History of feature is linear (no merge commits)",
+    "No operation in progress (merge, rebase, or cherry-pick)",
+    "Working tree and staging area are clean"
+  ]
+}

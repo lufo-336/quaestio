@@ -806,3 +806,20 @@ Chiuso il 2026-12-03: il tipo `RisorsaNonChiusa` (mai usato, quasi impossibile d
 fuori posto, inizializzazione fatta una volta sola (`break` mancante, default mutabile in Python, che in
 `coda-retry-job` v1 era tipizzato `MutazioneIterazione`). Un test confronta il vocabolario del core con la copia
 del motore e controlla le etichette nei due `.resx`. Spec: `docs/superpowers/specs/2026-12-03-tipo-difetto-flusso-controllo-design.md`.
+
+### ✔️ Laboratorio di git (2026-12-03/10)
+
+Branch `feature/lab-git`, mergiato su `main` il 2026-12-10 dopo la prova a mano di Luca su desktop.
+Spec `docs/superpowers/specs/2026-12-03-laboratorio-git-design.md`, piano
+`docs/superpowers/plans/2026-12-03-laboratorio-git.md` (13 task, eseguiti con agy e controllati da Claude).
+Git simulato nel Core e confrontato nei test con `git` vero, 4 stage locali / 20 livelli it/en, sentiero in Home,
+"Domande dello stage". Provato nel browser (progresso dopo ricarica) e su Galaxy S21 con adb: la tastiera copriva
+la riga di comando perché `InputPane` di Avalonia sul device non riporta nulla → altezza della tastiera letta nella
+`MainActivity` (vedi `architettura-gui.md`). Esce con la `v2.4.0`.
+
+**Da fare in seguito (Luca, 10/12):**
+- **Stage richiudibili nel sentiero**: con tutti gli stage aperti la lista dei livelli in Home diventa infinita;
+  ogni stage deve potersi chiudere/aprire (per esempio aperto solo lo stage corrente).
+- **Esperienza un po' macchinosa**: da migliorare nel tempo, senza fretta.
+- Già previsto dalla spec: stage 5 col remote (`clone`, `fetch`, `pull`, `push`), poi laboratori misti.
+

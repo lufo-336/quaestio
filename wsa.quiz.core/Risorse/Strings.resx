@@ -493,4 +493,250 @@
   <data name="Lab_Arch_SuggerimentoRompilo" xml:space="preserve"><value>Scegli l'evento che fa emergere un difetto dell'architettura.</value></data>
   <data name="Lab_Arch_EsponeBadge" xml:space="preserve"><value>Espone il difetto</value></data>
   <data name="Lab_Arch_CosaSuccede" xml:space="preserve"><value>Cosa succede</value></data>
+  <data name="Git_Msg_ComandoVuoto" xml:space="preserve"><value>Comando vuoto.</value></data>
+  <data name="Git_Msg_VirgoletteNonChiuse" xml:space="preserve"><value>Virgolette non chiuse nella riga di comando.</value></data>
+  <data name="Git_Msg_PrefissoGitMancante" xml:space="preserve"><value>I comandi git devono iniziare con 'git' (es. 'git {0}').</value></data>
+  <data name="Git_Msg_ComandoIncompleto" xml:space="preserve"><value>Specifica un comando dopo 'git' (es. 'git status').</value></data>
+  <data name="Git_Msg_ComandoFintoConGit" xml:space="preserve"><value>'{0}' è un comando sui file e si usa senza 'git'.</value></data>
+  <data name="Git_Msg_ComandoSconosciuto" xml:space="preserve"><value>Comando non riconosciuto: '{0}'.</value></data>
+  <data name="Git_Msg_OpzioneSconosciuta" xml:space="preserve"><value>Opzione non riconosciuta per '{0}': {1}</value></data>
+  <data name="Git_Msg_ArgomentiNonValidi" xml:space="preserve"><value>Argomenti non validi per '{0}'.</value></data>
+  <data name="Git_Msg_NomeFileNonValido" xml:space="preserve"><value>Nome file non valido: '{0}'.</value></data>
+  <data name="Git_Msg_FileGiaEsistente" xml:space="preserve"><value>Il file '{0}' esiste già nella directory di lavoro.</value></data>
+  <data name="Git_Msg_FileNonTrovato" xml:space="preserve"><value>File non trovato: '{0}'.</value></data>
+  <data name="Git_Msg_NumeroRigaNonValido" xml:space="preserve"><value>Numero di riga non valido per '{0}': {1} (righe disponibili: {2}).</value></data>
+  <data name="Git_Msg_FileCreato" xml:space="preserve"><value>Creato '{0}'.</value></data>
+  <data name="Git_Msg_FileModificato" xml:space="preserve"><value>Modificato '{0}'.</value></data>
+  <data name="Git_Msg_FileEliminato" xml:space="preserve"><value>Eliminato '{0}'.</value></data>
+  <data name="Git_Msg_AddNessunFile" xml:space="preserve"><value>Nessun file specificato: usa 'git add &lt;file&gt;' o 'git add .'.</value></data>
+  <data name="Git_Msg_AddFileInesistente" xml:space="preserve"><value>Il percorso '{0}' non corrisponde ad alcun file.</value></data>
+  <data name="Git_Msg_AddEseguito" xml:space="preserve"><value>Aggiornato lo staging.</value></data>
+  <data name="Git_Msg_AddNessunaModifica" xml:space="preserve"><value>Nessuna modifica aggiunta allo staging.</value></data>
+  <data name="Git_Msg_CommitSenzaM" xml:space="preserve"><value>Specifica un messaggio di commit con -m "...".</value></data>
+  <data name="Git_Msg_CommitMessaggioMancante" xml:space="preserve"><value>Manca il testo del messaggio dopo -m.</value></data>
+  <data name="Git_Msg_CommitMessaggioVuoto" xml:space="preserve"><value>Commit annullato: messaggio vuoto.</value></data>
+  <data name="Git_Msg_CommitNienteInStaging" xml:space="preserve"><value>Niente da committare nello staging (usa 'git add' per preparare le modifiche).</value></data>
+  <data name="Git_Msg_StatusSulBranch" xml:space="preserve"><value>Sul branch {0}</value></data>
+  <data name="Git_Msg_StatusHeadStaccato" xml:space="preserve"><value>HEAD staccato su {0}</value></data>
+  <data name="Git_Msg_StatusNessunCommit" xml:space="preserve"><value>Nessun commit ancora</value></data>
+  <data name="Git_Msg_StatusInStaging" xml:space="preserve"><value>Modifiche in staging (pronte per il commit):</value></data>
+  <data name="Git_Msg_StatusModificati" xml:space="preserve"><value>Modifiche non in staging (nella working directory):</value></data>
+  <data name="Git_Msg_StatusNonTracciati" xml:space="preserve"><value>File non tracciati:</value></data>
+  <data name="Git_Msg_StatusInConflitto" xml:space="preserve"><value>File in conflitto:</value></data>
+  <data name="Git_Msg_StatusPulito" xml:space="preserve"><value>Albero di lavoro pulito, niente da committare.</value></data>
+  <data name="Git_Msg_StatusNuovo" xml:space="preserve"><value>nuovo file</value></data>
+  <data name="Git_Msg_StatusModificato" xml:space="preserve"><value>modificato</value></data>
+  <data name="Git_Msg_StatusEliminato" xml:space="preserve"><value>eliminato</value></data>
+  <data name="Git_Msg_StatusInConflittoEtichetta" xml:space="preserve"><value>conflitto</value></data>
+  <data name="Git_Msg_LogNessunCommit" xml:space="preserve"><value>Il branch '{0}' non ha ancora alcun commit.</value></data>
+  <data name="Git_Msg_LogVuoto" xml:space="preserve"><value>Nessun commit presente nel repository.</value></data>
+  <data name="Git_Msg_DiffNessunaDifferenza" xml:space="preserve"><value>Nessuna differenza.</value></data>
+  <data name="Git_Msg_BranchNessunCommit" xml:space="preserve"><value>Nessun branch creato (esegui prima un commit).</value></data>
+  <data name="Git_Msg_BranchNomeNonValido" xml:space="preserve"><value>Nome di branch non valido: '{0}'.</value></data>
+  <data name="Git_Msg_BranchGiaEsistente" xml:space="preserve"><value>Esiste già un branch chiamato '{0}'.</value></data>
+  <data name="Git_Msg_BranchCreato" xml:space="preserve"><value>Creato il branch '{0}' su {1}.</value></data>
+  <data name="Git_Msg_BranchNonTrovato" xml:space="preserve"><value>Branch '{0}' non trovato.</value></data>
+  <data name="Git_Msg_BranchCorrenteNonEliminabile" xml:space="preserve"><value>Impossibile eliminare il branch '{0}' perché è attualmente attivo.</value></data>
+  <data name="Git_Msg_BranchNonUnito" xml:space="preserve"><value>Il branch '{0}' non è unito nel branch corrente. Usa 'git branch -D {0}' per forzare l'eliminazione.</value></data>
+  <data name="Git_Msg_BranchEliminato" xml:space="preserve"><value>Eliminato il branch '{0}' (era su {1}).</value></data>
+  <data name="Git_Msg_SwitchGiaSulBranch" xml:space="preserve"><value>Sei già sul branch '{0}'.</value></data>
+  <data name="Git_Msg_SwitchEseguito" xml:space="preserve"><value>Passato al branch '{0}'.</value></data>
+  <data name="Git_Msg_SwitchNuovoBranch" xml:space="preserve"><value>Creato e attivato il nuovo branch '{0}'.</value></data>
+  <data name="Git_Msg_ModificheSovrascritteSwitch" xml:space="preserve"><value>Impossibile cambiare branch: le modifiche locali a '{0}' verrebbero sovrascritte.</value></data>
+  <data name="Git_Msg_NonTracciatiSovrascrittiSwitch" xml:space="preserve"><value>Impossibile cambiare branch: il file non tracciato '{0}' verrebbe sovrascritto.</value></data>
+  <data name="Git_Msg_OperazioneInCorso" xml:space="preserve"><value>Operazione in corso: completala o annullala prima di eseguire '{0}'.</value></data>
+  <data name="Git_Msg_MergeNessunCommit" xml:space="preserve"><value>Impossibile fare merge prima del primo commit.</value></data>
+  <data name="Git_Msg_MergeRiferimentoNonValido" xml:space="preserve"><value>'{0}' non è un branch o commit valido per il merge.</value></data>
+  <data name="Git_Msg_MergeGiaAggiornato" xml:space="preserve"><value>Già aggiornato.</value></data>
+  <data name="Git_Msg_MergeFastForward" xml:space="preserve"><value>Aggiornamento {0}..{1} (Fast-forward).</value></data>
+  <data name="Git_Msg_MergeRiuscito" xml:space="preserve"><value>Merge completato ({0}) con la strategia 'ort'.</value></data>
+  <data name="Git_Msg_MergeConflitto" xml:space="preserve"><value>CONFLITTO su {0} file: risolvi i conflitti, poi esegui 'git add' e 'git commit'.</value></data>
+  <data name="Git_Msg_MergeNessunMergeDaAnnullare" xml:space="preserve"><value>Nessun merge in corso da annullare.</value></data>
+  <data name="Git_Msg_MergeAnnullato" xml:space="preserve"><value>Merge annullato; stato ripristinato.</value></data>
+  <data name="Git_Msg_MergeModificheLocali" xml:space="preserve"><value>Merge rifiutato: le modifiche locali a '{0}' verrebbero sovrascritte.</value></data>
+  <data name="Git_Msg_MergeNonTracciati" xml:space="preserve"><value>Merge rifiutato: il file non tracciato '{0}' verrebbe sovrascritto.</value></data>
+  <data name="Git_Msg_MergeStorieNonCorrelate" xml:space="preserve"><value>Merge rifiutato: storie non correlate senza antenato comune.</value></data>
+  <data name="Git_Msg_CommitFileInConflitto" xml:space="preserve"><value>Impossibile fare commit: ci sono ancora file in conflitto (risolvili ed esegui 'git add').</value></data>
+  <data name="Git_Msg_CommitDuranteRebase" xml:space="preserve"><value>Durante un rebase non si usa 'git commit': usa 'git rebase --continue'.</value></data>
+  <data name="Git_Conflitto_LatoNostro_MergeBranch" xml:space="preserve"><value>la tua ({0}, HEAD)</value></data>
+  <data name="Git_Conflitto_LatoNostro_MergeStaccato" xml:space="preserve"><value>la tua (HEAD)</value></data>
+  <data name="Git_Conflitto_LatoLoro_Merge" xml:space="preserve"><value>quella di {0}</value></data>
+  <data name="Git_Conflitto_LatoNostro_Rebase" xml:space="preserve"><value>base: {0} (HEAD)</value></data>
+  <data name="Git_Conflitto_LatoLoro_Rebase" xml:space="preserve"><value>commit riapplicato: {0}</value></data>
+  <data name="Git_Conflitto_LatoNostro_CherryPick" xml:space="preserve"><value>la tua (HEAD)</value></data>
+  <data name="Git_Conflitto_LatoLoro_CherryPick" xml:space="preserve"><value>commit scelto: {0}</value></data>
+  <data name="Git_Msg_RestoreNessunFile" xml:space="preserve"><value>Nessun file specificato: usa 'git restore &lt;file&gt;' o 'git restore --staged &lt;file&gt;'.</value></data>
+  <data name="Git_Msg_RestoreFileInesistente" xml:space="preserve"><value>Il percorso '{0}' non corrisponde ad alcun file noto a git.</value></data>
+  <data name="Git_Msg_RestoreStagedNessunCommit" xml:space="preserve"><value>Impossibile eseguire 'git restore --staged' prima del primo commit.</value></data>
+  <data name="Git_Msg_RestoreFileInConflitto" xml:space="preserve"><value>Il file '{0}' è in conflitto: risolvilo ed esegui 'git add {0}'.</value></data>
+  <data name="Git_Msg_RestoreLavoroEseguito" xml:space="preserve"><value>Ripristinati i file nella directory di lavoro.</value></data>
+  <data name="Git_Msg_RestoreStagedEseguito" xml:space="preserve"><value>Ripristinati i file nello staging.</value></data>
+  <data name="Git_Msg_RestoreNessunaModifica" xml:space="preserve"><value>Nessuna modifica da ripristinare.</value></data>
+  <data name="Git_Msg_RevertNessunCommit" xml:space="preserve"><value>Impossibile eseguire 'git revert' prima del primo commit.</value></data>
+  <data name="Git_Msg_RevertRiferimentoNonValido" xml:space="preserve"><value>Riferimento '{0}' non valido per 'git revert'.</value></data>
+  <data name="Git_Msg_RevertCommitDiMerge" xml:space="preserve"><value>Impossibile eseguire il revert del commit di merge '{0}' senza specificare un genitore.</value></data>
+  <data name="Git_Msg_RevertModificheLocali" xml:space="preserve"><value>Revert rifiutato: le modifiche locali a '{0}' verrebbero sovrascritte.</value></data>
+  <data name="Git_Msg_RevertNonTracciati" xml:space="preserve"><value>Revert rifiutato: il file non tracciato '{0}' verrebbe sovrascritto.</value></data>
+  <data name="Git_Msg_RevertConflitto" xml:space="preserve"><value>Revert rifiutato: l'annullamento di '{0}' genera un conflitto con la storia corrente.</value></data>
+  <data name="Git_Msg_RevertNessunaModifica" xml:space="preserve"><value>Nessuna modifica da annullare per '{0}': il commit è già stato annullato o non produce differenze.</value></data>
+  <data name="Git_Msg_ResetModiIncompatibili" xml:space="preserve"><value>Specifica una sola modalità fra --soft, --mixed e --hard.</value></data>
+  <data name="Git_Msg_ResetSoftDuranteOperazione" xml:space="preserve"><value>Impossibile eseguire 'git reset --soft' durante un'operazione in corso.</value></data>
+  <data name="Git_Msg_ResetNessunCommit" xml:space="preserve"><value>Impossibile risolvere '{0}' prima del primo commit.</value></data>
+  <data name="Git_Msg_ResetRiferimentoNonValido" xml:space="preserve"><value>Riferimento ambiguo o sconosciuto: '{0}'.</value></data>
+  <data name="Git_Msg_ResetEseguito" xml:space="preserve"><value>HEAD è ora su {0}.</value></data>
+  <data name="Git_Msg_ResetUnstagedPrimaDelPrimoCommit" xml:space="preserve"><value>Staging ripristinato (nessun commit ancora).</value></data>
+  <data name="Git_Msg_ReflogVuoto" xml:space="preserve"><value>Il reflog è vuoto (nessun commit ancora).</value></data>
+  <data name="Git_Conflitto_LatoLoro_RebaseBranch" xml:space="preserve"><value>commit riapplicato: {0} da {1}</value></data>
+  <data name="Git_Msg_CommitAmendNessunCommit" xml:space="preserve"><value>Impossibile eseguire 'git commit --amend' prima del primo commit.</value></data>
+  <data name="Git_Msg_CommitAmendServeOpzione" xml:space="preserve"><value>Specifica -m "..." o --no-edit insieme a --amend.</value></data>
+  <data name="Git_Msg_CommitAmendConflittoOpzioni" xml:space="preserve"><value>Non puoi combinare -m e --no-edit insieme.</value></data>
+  <data name="Git_Msg_CommitNoEditSenzaAmend" xml:space="preserve"><value>L'opzione --no-edit richiede --amend (oppure un'operazione in corso).</value></data>
+  <data name="Git_Msg_SwitchOpzioniIncompatibili" xml:space="preserve"><value>Non puoi combinare -c e --detach.</value></data>
+  <data name="Git_Msg_DetachNessunCommit" xml:space="preserve"><value>Impossibile staccare HEAD prima del primo commit.</value></data>
+  <data name="Git_Msg_RiferimentoNonValido" xml:space="preserve"><value>Riferimento o branch non valido: '{0}'.</value></data>
+  <data name="Git_Msg_DetachEseguito" xml:space="preserve"><value>HEAD è ora staccato su {0}.</value></data>
+  <data name="Git_Msg_DetachGiaSuCommit" xml:space="preserve"><value>HEAD è già staccato su {0}.</value></data>
+  <data name="Git_Msg_CherryPickNessunCommit" xml:space="preserve"><value>Impossibile eseguire 'git cherry-pick' prima del primo commit.</value></data>
+  <data name="Git_Msg_CherryPickRiferimentoNonValido" xml:space="preserve"><value>Riferimento '{0}' non valido per 'git cherry-pick'.</value></data>
+  <data name="Git_Msg_CherryPickCommitDiMerge" xml:space="preserve"><value>Impossibile fare cherry-pick del commit di merge '{0}'.</value></data>
+  <data name="Git_Msg_CherryPickModificheLocali" xml:space="preserve"><value>Cherry-pick rifiutato: le modifiche locali a '{0}' verrebbero sovrascritte.</value></data>
+  <data name="Git_Msg_CherryPickNonTracciati" xml:space="preserve"><value>Cherry-pick rifiutato: il file non tracciato '{0}' verrebbe sovrascritto.</value></data>
+  <data name="Git_Msg_CherryPickNessunaModifica" xml:space="preserve"><value>Nessuna modifica da applicare: le modifiche di '{0}' sono già presenti.</value></data>
+  <data name="Git_Msg_CherryPickConflitto" xml:space="preserve"><value>CONFLITTO durante il cherry-pick di {0} su {1} file: risolvi i conflitti, poi esegui 'git add' e 'git cherry-pick --continue' (o 'git commit').</value></data>
+  <data name="Git_Msg_CherryPickNessunoInCorso" xml:space="preserve"><value>Nessun cherry-pick in corso.</value></data>
+  <data name="Git_Msg_CherryPickAnnullato" xml:space="preserve"><value>Cherry-pick annullato; stato ripristinato.</value></data>
+  <data name="Git_Msg_CherryPickVuoto" xml:space="preserve"><value>Il cherry-pick è vuoto (nessuna differenza rispetto a HEAD): usa 'git cherry-pick --abort' per annullare.</value></data>
+  <data name="Git_Msg_RebaseNessunCommit" xml:space="preserve"><value>Impossibile eseguire 'git rebase' prima del primo commit.</value></data>
+  <data name="Git_Msg_RebaseRiferimentoNonValido" xml:space="preserve"><value>Riferimento '{0}' non valido per 'git rebase'.</value></data>
+  <data name="Git_Msg_RebaseModificheInStaging" xml:space="preserve"><value>Rebase rifiutato: l'indice contiene modifiche non committate.</value></data>
+  <data name="Git_Msg_RebaseModificheNonInStaging" xml:space="preserve"><value>Rebase rifiutato: hai modifiche locali non committate.</value></data>
+  <data name="Git_Msg_RebaseNonTracciati" xml:space="preserve"><value>Rebase rifiutato: il file non tracciato '{0}' verrebbe sovrascritto.</value></data>
+  <data name="Git_Msg_RebaseGiaAggiornatoBranch" xml:space="preserve"><value>Il branch corrente '{0}' è già aggiornato.</value></data>
+  <data name="Git_Msg_RebaseGiaAggiornatoHead" xml:space="preserve"><value>HEAD è già aggiornato.</value></data>
+  <data name="Git_Msg_RebaseFastForward" xml:space="preserve"><value>Fast-forward di '{0}' su {1}.</value></data>
+  <data name="Git_Msg_RebaseCompletato" xml:space="preserve"><value>Rebase completato su {0}.</value></data>
+  <data name="Git_Msg_RebaseConflitto" xml:space="preserve"><value>CONFLITTO durante la riapplicazione di {0} su {1} file: risolvi i conflitti, poi esegui 'git add' e 'git rebase --continue' (oppure '--skip' o '--abort').</value></data>
+  <data name="Git_Msg_RebaseNessunoInCorso" xml:space="preserve"><value>Nessun rebase in corso.</value></data>
+  <data name="Git_Msg_RebaseFileInConflitto" xml:space="preserve"><value>Impossibile continuare il rebase: ci sono ancora file in conflitto (risolvili ed esegui 'git add').</value></data>
+  <data name="Git_Msg_RebaseAnnullato" xml:space="preserve"><value>Rebase annullato; stato ripristinato.</value></data>
+  <data name="Git_Msg_BranchPartenzaNonValida" xml:space="preserve">
+    <value>'{0}' non è un nome di commit valido.</value>
+  </data>
+  <data name="Git_Cond_SuBranch" xml:space="preserve"><value>Sei sul branch {0}</value></data>
+  <data name="Git_Cond_HeadStaccato" xml:space="preserve"><value>HEAD è staccato</value></data>
+  <data name="Git_Cond_BranchEsiste" xml:space="preserve"><value>Il branch {0} esiste</value></data>
+  <data name="Git_Cond_BranchNonEsiste" xml:space="preserve"><value>Il branch {0} non esiste</value></data>
+  <data name="Git_Cond_BranchPuntaA" xml:space="preserve"><value>Il branch {0} punta a {1}</value></data>
+  <data name="Git_Cond_StessoCommit" xml:space="preserve"><value>{0} e {1} puntano allo stesso commit</value></data>
+  <data name="Git_Cond_BranchContieneModifiche" xml:space="preserve"><value>{0} contiene le modifiche di {1}</value></data>
+  <data name="Git_Cond_BranchNonContieneModifiche" xml:space="preserve"><value>{0} non contiene le modifiche di {1}</value></data>
+  <data name="Git_Cond_CommitInStoria" xml:space="preserve"><value>Il commit {1} è nella storia di {0}</value></data>
+  <data name="Git_Cond_ModificaAnnullata" xml:space="preserve"><value>La modifica di {1} è stata annullata con revert su {0}</value></data>
+  <data name="Git_Cond_StoriaLineare" xml:space="preserve"><value>La storia di {0} è lineare (nessun merge)</value></data>
+  <data name="Git_Cond_NumeroCommit" xml:space="preserve"><value>{0} ha {1} commit nella storia</value></data>
+  <data name="Git_Cond_Pulito" xml:space="preserve"><value>Working directory e staging puliti</value></data>
+  <data name="Git_Cond_InStaging" xml:space="preserve"><value>{0} è nello staging</value></data>
+  <data name="Git_Cond_ModificatoNonInStaging" xml:space="preserve"><value>{0} è modificato ma non nello staging</value></data>
+  <data name="Git_Cond_NonTracciato" xml:space="preserve"><value>{0} è non tracciato</value></data>
+  <data name="Git_Cond_FileNonEsiste" xml:space="preserve"><value>Il file {0} non esiste</value></data>
+  <data name="Git_Cond_FileContiene" xml:space="preserve"><value>{0} in {2} contiene "{1}"</value></data>
+  <data name="Git_Cond_NessunaOperazioneInCorso" xml:space="preserve"><value>Nessuna operazione in corso (merge, rebase o cherry-pick)</value></data>
+  <data name="Git_Zona_Lavoro" xml:space="preserve"><value>working directory</value></data>
+  <data name="Git_Zona_Staging" xml:space="preserve"><value>staging</value></data>
+  <data name="Git_Zona_Head" xml:space="preserve"><value>HEAD</value></data>
+  <data name="Git_Val_LivelloNullo" xml:space="preserve"><value>livello nullo</value></data>
+  <data name="Git_Val_IdMancante" xml:space="preserve"><value>{0}: id mancante</value></data>
+  <data name="Git_Val_IdNonValido" xml:space="preserve"><value>{0}: id non valido (usa solo lettere minuscole a-z, cifre 0-9 e trattini)</value></data>
+  <data name="Git_Val_StageMancante" xml:space="preserve"><value>{0}: stage mancante</value></data>
+  <data name="Git_Val_OrdineNonValido" xml:space="preserve"><value>{0}: ordine non valido ({1})</value></data>
+  <data name="Git_Val_TitoloMancante" xml:space="preserve"><value>{0}: titolo mancante</value></data>
+  <data name="Git_Val_SpiegazioneMancante" xml:space="preserve"><value>{0}: spiegazione mancante</value></data>
+  <data name="Git_Val_ComandiAmmessiMancanti" xml:space="preserve"><value>{0}: comandiAmmessi mancante o vuoto</value></data>
+  <data name="Git_Val_ComandoAmmessoNonValido" xml:space="preserve"><value>{0}: comando ammesso non riconosciuto '{1}'</value></data>
+  <data name="Git_Val_CondizioniMancanti" xml:space="preserve"><value>{0}: condizioni mancanti o vuote</value></data>
+  <data name="Git_Val_SoluzioneMancante" xml:space="preserve"><value>{0}: soluzione mancante o vuota</value></data>
+  <data name="Git_Val_CondizioneNulla" xml:space="preserve"><value>condizione nulla</value></data>
+  <data name="Git_Val_CondizioneTipoMancante" xml:space="preserve"><value>tipo di condizione mancante</value></data>
+  <data name="Git_Val_CondizioneTipoSconosciuto" xml:space="preserve"><value>tipo di condizione sconosciuto: '{0}'</value></data>
+  <data name="Git_Val_CondizioneArgomentiNumero" xml:space="preserve"><value>la condizione '{0}' richiede {1} argomenti (trovati {2})</value></data>
+  <data name="Git_Val_CondizioneArgomentiMinimo" xml:space="preserve"><value>la condizione '{0}' richiede almeno {1} argomenti (trovati {2})</value></data>
+  <data name="Git_Val_CondizioneArgomentoVuoto" xml:space="preserve"><value>la condizione '{0}' ha un argomento vuoto o nullo</value></data>
+  <data name="Git_Val_CondizioneNumeroNonValido" xml:space="preserve"><value>la condizione '{0}' richiede un numero intero non negativo (trovato '{1}')</value></data>
+  <data name="Git_Val_CondizioneZonaNonValida" xml:space="preserve"><value>la condizione '{0}' richiede una zona tra lavoro, staging e HEAD (trovata '{1}')</value></data>
+  <data name="Git_Val_PreparazioneErrore" xml:space="preserve"><value>{0}: preparazione comando #{1} ('{2}') fallita: {3}</value></data>
+  <data name="Git_Val_GiaRisolto" xml:space="preserve"><value>{0}: tutte le condizioni sono già vere all'inizio</value></data>
+  <data name="Git_Val_SoluzioneFuoriAmmessi" xml:space="preserve"><value>{0}: comando soluzione #{1} ('{2}') non è in comandiAmmessi</value></data>
+  <data name="Git_Val_SoluzioneErrore" xml:space="preserve"><value>{0}: comando soluzione #{1} ('{2}') fallito: {3}</value></data>
+  <data name="Git_Val_SoluzioneCondizioneFalsa" xml:space="preserve"><value>{0}: dopo la soluzione la condizione '{1}' non è soddisfatta</value></data>
+  <data name="Git_Msg_RisolviNessunConflitto" xml:space="preserve">
+    <value>Il file '{0}' non ha blocchi in conflitto aperti.</value>
+  </data>
+  <data name="Git_Msg_RisolviSceltaNonValida" xml:space="preserve">
+    <value>Scelta non valida: '{0}'. Usa nostro, loro o entrambi.</value>
+  </data>
+  <data name="Git_Msg_RisolviBloccoNonValido" xml:space="preserve">
+    <value>Blocco '{1}' non valido per '{0}': i blocchi aperti sono {2}.</value>
+  </data>
+  <data name="Git_Msg_RisolviEseguito" xml:space="preserve">
+    <value>Blocco {1} di '{0}' risolto.</value>
+  </data>
+  <data name="Git_Grafo_Irraggiungibile" xml:space="preserve"><value>irraggiungibile</value></data>
+  <data name="Git_Grafo_NessunCommit" xml:space="preserve"><value>Nessun commit</value></data>
+  <data name="Git_Livello_Meta" xml:space="preserve"><value>Git · {0} · {1}/{2}</value></data>
+  <data name="Git_Livello_StageFallback" xml:space="preserve"><value>Stage {0}</value></data>
+  <data name="Git_Livello_Ricomincia" xml:space="preserve"><value>Ricomincia</value></data>
+  <data name="Git_Livello_Spiegazione" xml:space="preserve"><value>Spiegazione</value></data>
+  <data name="Git_Zone_LavoroTitolo" xml:space="preserve"><value>Working directory</value></data>
+  <data name="Git_Zone_StagingTitolo" xml:space="preserve"><value>Staging</value></data>
+  <data name="Git_Zone_RepoTitolo" xml:space="preserve"><value>Repository</value></data>
+  <data name="Git_Zone_Pulita" xml:space="preserve"><value>pulita</value></data>
+  <data name="Git_Zone_Vuoto" xml:space="preserve"><value>vuoto</value></data>
+  <data name="Git_Zone_NessunCommit" xml:space="preserve"><value>nessun commit</value></data>
+  <data name="Git_Zone_HeadStaccato" xml:space="preserve"><value>HEAD staccato</value></data>
+  <data name="Git_Zone_StatoNonTracciato" xml:space="preserve"><value>non tracciato</value></data>
+  <data name="Git_Zone_StatoModificato" xml:space="preserve"><value>modificato</value></data>
+  <data name="Git_Zone_StatoEliminato" xml:space="preserve"><value>eliminato</value></data>
+  <data name="Git_Zone_StatoInStaging" xml:space="preserve"><value>in staging</value></data>
+  <data name="Git_Zone_StatoInConflitto" xml:space="preserve"><value>in conflitto</value></data>
+  <data name="Git_Zone_UnFile" xml:space="preserve"><value>1 file</value></data>
+  <data name="Git_Zone_NFile" xml:space="preserve"><value>{0} file</value></data>
+  <data name="Git_Zone_OperazioneMerge" xml:space="preserve"><value>merge in corso</value></data>
+  <data name="Git_Zone_OperazioneRebase" xml:space="preserve"><value>rebase in corso</value></data>
+  <data name="Git_Zone_OperazioneCherryPick" xml:space="preserve"><value>cherry-pick in corso</value></data>
+  <data name="Git_Cond_Intestazione" xml:space="preserve"><value>Condizioni ({0}/{1})</value></data>
+  <data name="Git_Cond_VediEsempio" xml:space="preserve"><value>Vedi esempio</value></data>
+  <data name="Git_Cond_NascondiEsempio" xml:space="preserve"><value>Nascondi esempio</value></data>
+  <data name="Git_Esempio_Etichetta" xml:space="preserve"><value>un esempio</value></data>
+  <data name="Git_Conflitto_BannerUno" xml:space="preserve"><value>Conflitto su 1 file</value></data>
+  <data name="Git_Conflitto_BannerMolti" xml:space="preserve"><value>Conflitto su {0} file</value></data>
+  <data name="Git_Conflitto_BadgeAperto" xml:space="preserve"><value>CONFLITTO</value></data>
+  <data name="Git_Conflitto_BadgeRisolto" xml:space="preserve"><value>RISOLTO</value></data>
+  <data name="Git_Conflitto_Vuoto" xml:space="preserve"><value>(nessuna riga)</value></data>
+  <data name="Git_Conflitto_TieniLato" xml:space="preserve"><value>Tieni questo lato</value></data>
+  <data name="Git_Conflitto_UnisciEntrambi" xml:space="preserve"><value>Unisci entrambi</value></data>
+  <data name="Git_Conflitto_PassoMerge" xml:space="preserve"><value>Passo successivo: esegui git add {0} e poi git commit</value></data>
+  <data name="Git_Conflitto_PassoRebase" xml:space="preserve"><value>Passo successivo: esegui git add {0} e poi git rebase --continue</value></data>
+  <data name="Git_Conflitto_PassoCherryPick" xml:space="preserve"><value>Passo successivo: esegui git add {0} e poi git cherry-pick --continue</value></data>
+  <data name="Git_Conflitto_ChiusuraMerge" xml:space="preserve"><value>File nello staging: esegui git commit per chiudere il merge.</value></data>
+  <data name="Git_Conflitto_ChiusuraRebase" xml:space="preserve"><value>File nello staging: esegui git rebase --continue per proseguire.</value></data>
+  <data name="Git_Conflitto_ChiusuraCherryPick" xml:space="preserve"><value>File nello staging: esegui git cherry-pick --continue per proseguire.</value></data>
+  <data name="Git_Cmd_Watermark" xml:space="preserve"><value>Scrivi un comando (es. git status)...</value></data>
+  <data name="Git_Cmd_Esegui" xml:space="preserve"><value>Esegui</value></data>
+  <data name="Git_Cmd_ChipFinto" xml:space="preserve"><value>sim</value></data>
+  <data name="Git_Cmd_ChipFintoTip" xml:space="preserve"><value>Comando simulato (non è un comando git reale)</value></data>
+  <data name="Git_Cmd_StageSuccessivo" xml:space="preserve"><value>Comando '{0}' non ancora attivo: lo vedrai nello stage {1}.</value></data>
+  <data name="Git_Cmd_NonDisponibile" xml:space="preserve"><value>Comando '{0}' non disponibile in questo livello.</value></data>
+  <data name="Git_Cmd_UsaForma" xml:space="preserve"><value>Qui per '{0}' usa 'git {1}'.</value></data>
+  <data name="Git_Fine_FattoUno" xml:space="preserve"><value>Fatto in 1 comando</value></data>
+  <data name="Git_Fine_FattoMolti" xml:space="preserve"><value>Fatto in {0} comandi</value></data>
+  <data name="Git_Fine_SiPotevaInM" xml:space="preserve"><value>Si poteva in {0}: {1}</value></data>
+  <data name="Git_Fine_FineStage" xml:space="preserve"><value>Torna al percorso</value></data>
+  <data name="Git_Nome" xml:space="preserve"><value>Git</value></data>
+  <data name="Git_Percorso_DomandeStage" xml:space="preserve"><value>Domande dello stage</value></data>
+  <data name="Git_Percorso_Apri" xml:space="preserve"><value>Apri</value></data>
+  <data name="Git_Percorso_RecordUno" xml:space="preserve"><value>1 comando</value></data>
+  <data name="Git_Percorso_RecordMolti" xml:space="preserve"><value>{0} comandi</value></data>
+  <data name="Git_DomandeStage_Modalita" xml:space="preserve"><value>{0} — {1}</value></data>
+  <data name="Git_Gestione_UnLivello" xml:space="preserve"><value>1 livello</value></data>
+  <data name="Git_Gestione_NLivelli" xml:space="preserve"><value>{0} livelli</value></data>
 </root>

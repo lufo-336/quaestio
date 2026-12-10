@@ -1,0 +1,10 @@
+{
+  "titolo": "Copy a commit with cherry-pick",
+  "spiegazione": "On feature there is an urgent fix (C3) between draft commits (C2 and C4).\nSwitch back to main and run git cherry-pick C3: it creates a copy of C3 (C3′) on main without bringing the rest of the branch.",
+  "condizioni": [
+    "On branch main",
+    "main contains the changes from C3",
+    "main does not contain the changes from C2, C4",
+    "main has 2 commit(s) in history"
+  ]
+}

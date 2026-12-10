@@ -22,7 +22,7 @@ termine: anche Android/iOS.
 Luca sta imparando C# in parallelo a un corso. Il progetto è anche un esercizio
 didattico, quindi le scelte privilegiano chiarezza e separazione dei concetti.
 
-## Stato attuale (2026-12-03)
+## Stato attuale (2026-12-10)
 
 Roadmap Step 1–14 chiusa; app desktop + Android (M1–M3) su `main`; interfaccia
 e domande it/en; **12 materie / 2483 domande**. Versione corrente su `main`:
@@ -50,6 +50,7 @@ Quiz | Laboratorio (anche in Gestione contenuti), import/eliminazione di schede 
 motore autonomo in un solo file (`generazione-laboratorio/motore-laboratorio.cs` con `--verifica`,
 scaricabile dall'app insieme alla guida).
 **Laboratorio di architettura (su `main` dal 3/12):** seconda famiglia di schede ("Architettura") nel Laboratorio con schema toccabile su griglia a 3 colonne (`SchemaArchitettura`), 3 schede (una per livello), validatore dedicato (`ValidatoreSchedeArch`) e guida in `generazione-laboratorio/GUIDA_SCHEDE_ARCHITETTURA.md`.
+**Laboratorio di git (su `main` dal 10/12, esce con la `v2.4.0`):** terza famiglia del Laboratorio con git simulato nel Core (`RepoSimulato`, `FusioneRighe`, `ParserComandiGit`, `ValutatoreCondizioni`, `GitLabService`), 4 stage locali / 20 livelli it/en, sentiero in Home (`PercorsoGit`), vista del livello (`LivelloGitView`) con grafo verticale (`GrafoGit`, frecce figlio→genitore) e "Domande dello stage" sulle domande di Version Control; progresso separato in `laboratorio_git.json` (non in Cronologia/Statistiche) e confronto automatico con `git` vero nei test.
 Dettagli e storia: `docs/claude/storia-e-roadmap.md`.
 
 ## Stack
@@ -74,20 +75,21 @@ wsa.quiz/
 ├── domande/                    ← 12 materie (2483 domande)
 │   ├── cloudservices/, cpp/, cs/, cybersecurity/, frontend/, infra/,
 │   │   nosql/, python/, restfulapi/, sql/, ux/, versioncontrol/
-├── laboratorio/                ← schede del Laboratorio: codice (cs/, py/, cpp/: 3 livelli × 5 schede) e architettura (arch/: 3 schede)
-├── traduzioni/                 ← traduzioni overlay di domande e schede (en/, en/laboratorio/cs/, py/, cpp/, arch/)
+├── laboratorio/                ← schede del Laboratorio: codice (cs/, py/, cpp/: 3 livelli × 5 schede), architettura (arch/: 3 schede) e git (git/: stage.json + 20 livelli)
+├── traduzioni/                 ← traduzioni overlay di domande e schede (en/, en/laboratorio/cs/, py/, cpp/, arch/, git/)
 ├── generazione-domande/        ← guida IA, quiz-engine.js e strumenti di supporto
-├── generazione-laboratorio/    ← guide IA (codice + GUIDA_SCHEDE_ARCHITETTURA.md) e motore-laboratorio.cs (app file-based .NET 10, esegue e verifica le schede)
+├── generazione-laboratorio/    ← guide IA (codice, GUIDA_SCHEDE_ARCHITETTURA.md, GUIDA_LIVELLI_GIT.md) e motore-laboratorio.cs (app file-based .NET 10, esegue e verifica le schede)
 ├── wsa.quiz.core/              (class library di logica)
 │   ├── Wsa.Quiz.Core.csproj
 │   ├── Models/   (RisultatoQuiz, DettaglioRisposta, SessionePausa,
 │   │              Materia, Domanda, DomandaPreparata, OpzioniQuiz,
 │   │              Statistiche/, Laboratorio/, Laboratorio/Architettura/,
-│   │              PreferenzeUtente, SezioneEsclusa)
+│   │              Laboratorio/Git/, PreferenzeUtente, SezioneEsclusa)
 │   ├── Services/ (QuizService, StorageService, StatisticheService, LaboratorioService,
 │   │              ArchitetturaService, ValidatoreSchedeArch, ContenutiUtenteService,
 │   │              ValidatoreImportDomande, ValidatoreImportSchede, TestoConCodice,
-│   │              EsportazioneService)
+│   │              EsportazioneService, Git/ [ParserComandiGit, FusioneRighe,
+│   │              ValutatoreCondizioni, GitLabService])
 │   └── Risorse/  (Strings.resx, Strings.en.resx)
 ├── wsa.quiz.core.tests/        (unit test xUnit, parser e integrità dati)
 ├── wsa.quiz.app/               (libreria UI condivisa Avalonia)
@@ -95,10 +97,11 @@ wsa.quiz/
 │   ├── App.axaml + App.axaml.cs   ← stili globali, selezione lifetime
 │   ├── QuizColors.cs              ← colori condivisi (verde/ambra/rosso)
 │   ├── AppEnv.cs                  ← flag TouchMode e safe area
-│   ├── Controls/ (TestoConCodice, SchemaArchitettura)
+│   ├── Controls/ (TestoConCodice, SchemaArchitettura, GrafoGit)
 │   ├── State/    (SessioneQuiz, SessioneLaboratorio, SessioneArchitettura, wrapper observable)
-│   ├── Views/    (Home, Quiz, Laboratorio, LaboratorioArchitettura, Riepilogo, Cronologia,
-│   │              Sospesi, Statistiche, GestioneContenuti, Impostazioni, overlay dialoghi)
+│   ├── Views/    (Home, Quiz, Laboratorio, LaboratorioArchitettura, LivelloGit, PercorsoGit,
+│   │              Riepilogo, Cronologia, Sospesi, Statistiche, GestioneContenuti,
+│   │              Impostazioni, overlay dialoghi)
 │   └── Assets/   (Fonts monospazio, icone)
 ├── wsa.quiz.desktop/           (head desktop Avalonia, Windows/Mac/Linux)
 │   ├── Wsa.Quiz.Desktop.csproj

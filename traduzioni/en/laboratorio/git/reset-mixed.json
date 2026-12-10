@@ -1,0 +1,11 @@
+{
+  "titolo": "Reset --mixed: split the commit",
+  "spiegazione": "Commit C2 mixes buono.txt with a wrong change to app.txt.\nGo back to C1 with git reset --mixed HEAD~1: --mixed (the default) moves the branch and resets the staging area to the target commit, leaving changes in the working directory.\nThen discard the change to app.txt and commit only buono.txt.",
+  "condizioni": [
+    "On branch main",
+    "main has 2 commit(s) in history",
+    "buono.txt in HEAD contains \"nuova feature pulita\"",
+    "app.txt in HEAD contains \"funzione stabile\"",
+    "Working tree and staging area are clean"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "staging-parziale",
+  "stage": "1",
+  "ordine": 2,
+  "titolo": "Staging parziale",
+  "spiegazione": "Lo staging permette di scegliere quali file entrano nel prossimo commit invece di includere tutto insieme.\nNella working directory ci sono config.txt e appunti.txt.\nMetti in staging e committa solo config.txt, lasciando appunti.txt non tracciato.",
+  "preparazione": [
+    "crea README.md \"Progetto app\"",
+    "git add README.md",
+    "git commit -m \"Base\"",
+    "crea config.txt \"porta=8080\"",
+    "crea appunti.txt \"bozza personale\""
+  ],
+  "comandiAmmessi": [
+    "status",
+    "add",
+    "commit -m"
+  ],
+  "condizioni": [
+    { "tipo": "NumeroCommit", "argomenti": ["main", "2"] },
+    { "tipo": "FileContiene", "argomenti": ["config.txt", "porta=8080", "HEAD"] },
+    { "tipo": "NonTracciato", "argomenti": ["appunti.txt"] }
+  ],
+  "soluzione": [
+    "git add config.txt",
+    "git commit -m \"Aggiungi configurazione\""
+  ],
+  "mostraZone": true
+}

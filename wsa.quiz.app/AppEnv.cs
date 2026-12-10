@@ -46,6 +46,26 @@ public static class AppEnv
     }
 
     /// <summary>
+    /// Altezza della tastiera a schermo in PIXEL FISICI, misurata dal bordo inferiore
+    /// dello schermo (comprende quindi la navigation bar). Su Android arriva dalla
+    /// <c>MainActivity</c> (<c>WindowInsets.ime()</c>): l'<c>InputPane</c> di Avalonia su
+    /// questo device non sposta nulla e la tastiera copriva la riga di comando del
+    /// Laboratorio di git. Zero a tastiera chiusa e su desktop/iOS/browser.
+    /// </summary>
+    public static double ImeInsetPx { get; private set; }
+
+    /// <summary>Sollevato quando <see cref="ImeInsetPx"/> cambia.</summary>
+    public static event Action? ImeInsetChanged;
+
+    /// <summary>Chiamato dalla MainActivity Android col valore in pixel fisici.</summary>
+    public static void SetImeInsetPx(double bottom)
+    {
+        if (bottom == ImeInsetPx) return;
+        ImeInsetPx = bottom;
+        ImeInsetChanged?.Invoke();
+    }
+
+    /// <summary>
     /// Fattore di scala globale dell'UI applicato SOLO su touch (Android), via
     /// <c>LayoutTransformControl</c> attorno alla <c>MainView</c> in
     /// <see cref="App.OnFrameworkInitializationCompleted"/>.

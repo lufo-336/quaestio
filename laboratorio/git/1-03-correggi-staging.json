@@ -1,0 +1,31 @@
+{
+  "id": "correggi-staging",
+  "stage": "1",
+  "ordine": 3,
+  "titolo": "Correggi lo staging",
+  "spiegazione": "Qualcuno ha eseguito git add . includendo anche segreti.env nello staging.\nCon git restore --staged puoi togliere un file dallo staging senza cancellarlo dal disco.\nEscludi segreti.env dallo staging e salva app.txt nel commit.",
+  "preparazione": [
+    "crea README.md \"Guida progetto\"",
+    "git add README.md",
+    "git commit -m \"Init\"",
+    "crea app.txt \"modulo principale\"",
+    "crea segreti.env \"TOKEN=abc123\"",
+    "git add ."
+  ],
+  "comandiAmmessi": [
+    "status",
+    "add",
+    "restore --staged",
+    "commit -m"
+  ],
+  "condizioni": [
+    { "tipo": "NumeroCommit", "argomenti": ["main", "2"] },
+    { "tipo": "FileContiene", "argomenti": ["app.txt", "modulo principale", "HEAD"] },
+    { "tipo": "NonTracciato", "argomenti": ["segreti.env"] }
+  ],
+  "soluzione": [
+    "git restore --staged segreti.env",
+    "git commit -m \"Aggiungi app\""
+  ],
+  "mostraZone": true
+}

@@ -1,0 +1,9 @@
+{
+  "titolo": "Discard changes with restore",
+  "spiegazione": "config.txt has unwanted changes in both the staging area (porta=9999) and the working directory (debug=true-rotto).\nOrder matters: run git restore --staged first (copies from HEAD to staging), otherwise git restore <file> — which copies from staging and irreversibly discards local changes — would bring back porta=9999.",
+  "condizioni": [
+    "config.txt in working directory contains \"porta=8080\"",
+    "config.txt in working directory contains \"debug=false\"",
+    "Working tree and staging area are clean"
+  ]
+}

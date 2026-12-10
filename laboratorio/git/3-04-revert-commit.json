@@ -1,0 +1,33 @@
+{
+  "id": "revert-commit",
+  "stage": "3",
+  "ordine": 4,
+  "titolo": "Annulla con revert",
+  "spiegazione": "Il commit C2 ha introdotto un bug in note.txt ed è già stato condiviso, quindi non puoi riscrivere la storia con reset.\nUsa git revert C2 per creare un nuovo commit che annulla solo C2 senza toccare C3.",
+  "preparazione": [
+    "crea note.txt \"riga uno|riga due|riga tre\"",
+    "git add note.txt",
+    "git commit -m \"Base\"",
+    "modifica note.txt 1 \"BUG: errore\"",
+    "git add note.txt",
+    "git commit -m \"Bug in riga uno\"",
+    "modifica note.txt 3 \"RIGA TRE OK\"",
+    "git add note.txt",
+    "git commit -m \"Funzione ok\""
+  ],
+  "comandiAmmessi": [
+    "log",
+    "revert",
+    "status"
+  ],
+  "condizioni": [
+    { "tipo": "CommitInStoria", "argomenti": ["main", "C2"] },
+    { "tipo": "CommitInStoria", "argomenti": ["main", "C3"] },
+    { "tipo": "ModificaAnnullata", "argomenti": ["main", "C2"] },
+    { "tipo": "BranchContieneModifiche", "argomenti": ["main", "C3"] }
+  ],
+  "soluzione": [
+    "git revert C2"
+  ],
+  "mostraZone": true
+}
