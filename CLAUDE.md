@@ -26,10 +26,11 @@ didattico, quindi le scelte privilegiano chiarezza e separazione dei concetti.
 
 Roadmap Step 1–14 chiusa; app desktop + Android (M1–M3) su `main`; interfaccia
 e domande it/en; **12 materie / 2483 domande**. Versione corrente su `main`:
-**`2.3.2`** (Android `versionCode 8`, iOS `ApplicationVersion 6`; Laboratorio di
-codice C# e Python). Ultima GitHub Release pubblicata: `v2.3.2` (27/11:
-margini di sistema con avvio a telefono bloccato; `v2.3.1` stesso giorno: correzioni
-al riepilogo ed etichette del Laboratorio in inglese; `v2.3.0`: Laboratorio di codice; APK + desktop Windows/macOS/Linux; prima `v2.2.0` del 26/11:
+**`2.4.0`** (Android `versionCode 9`, iOS `ApplicationVersion 7`). Ultima GitHub
+Release pubblicata: `v2.4.0` (10/12: Laboratorio di git, Laboratorio di architettura,
+Laboratorio di codice a 15 schede per linguaggio con C/C++, schede proprie; APK +
+desktop Windows/macOS/Linux; prima `v2.3.2` del 27/11: margini di sistema con avvio a
+telefono bloccato; `v2.3.0`: Laboratorio di codice; `v2.2.0` del 26/11:
 punti deboli, Statistiche, revisione grafica, fix swipe). Exe desktop portabile in
 `%LOCALAPPDATA%\Programs\Quaestio` + collegamento sul desktop. **iOS** su `main`
 (head `wsa.quiz.ios`): gira nel simulatore sul Mac, iPhone 17 e iPad 9ª gen.,

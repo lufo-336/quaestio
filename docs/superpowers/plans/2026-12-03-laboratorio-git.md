@@ -197,7 +197,8 @@ Comportamento: spec §5.2 e §5.5 per intero (spiegazione richiudibile, grafo, b
 - [x] **Step 3:** Prova a mano di Luca; merge su `main` dopo il suo ok. Commit `docs: Laboratorio di git`.
 
 ### Task 13: Release v2.4.0 (dopo l'ok di Luca)
+- [x] Fatto 2026-12-10 (Claude): versione 2.4.0 / Android 9 / iOS 7 (`15a8863`), APK da build pulita con la stessa firma della v2.3.2, provato sul Galaxy S21 (parte, dati conservati), GitHub Release `v2.4.0` con `Quaestio-2.4.0.apk`; deploy web dal merge riuscito.
 
-- [ ] **Step 1:** Seguire `docs/claude/piattaforme-e-distribuzione.md`: versione `2.4.0`, Android `ApplicationVersion` 9, iOS `ApplicationVersion` 7, note di rilascio (Laboratorio a 45 schede di codice, Laboratorio di architettura, Laboratorio di git).
-- [ ] **Step 2:** APK Release da build pulita (trappola 29), pacchetti desktop, GitHub Release `v2.4.0`, deploy web.
-- [ ] **Step 3:** Aggiornare `CLAUDE.md` (versione e release corrente).
+- [x] **Step 1:** Seguire `docs/claude/piattaforme-e-distribuzione.md`: versione `2.4.0`, Android `ApplicationVersion` 9, iOS `ApplicationVersion` 7, note di rilascio (Laboratorio a 45 schede di codice, Laboratorio di architettura, Laboratorio di git).
+- [x] **Step 2:** APK Release da build pulita (trappola 29), pacchetti desktop, GitHub Release `v2.4.0`, deploy web.
+- [x] **Step 3:** Aggiornare `CLAUDE.md` (versione e release corrente).
