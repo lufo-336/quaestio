@@ -40,6 +40,8 @@ public class MainActivity : AvaloniaMainActivity, View.IOnApplyWindowInsetsListe
             {
                 var bars = insets.GetInsetsIgnoringVisibility(WindowInsets.Type.SystemBars());
                 AppEnv.SetSystemBarInsetsPx(bars.Left, bars.Top, bars.Right, bars.Bottom);
+                // Tastiera a schermo: serve al Laboratorio di git per alzare la riga di comando.
+                AppEnv.SetImeInsetPx(insets.GetInsets(WindowInsets.Type.Ime()).Bottom);
             }
             else
             {
@@ -47,6 +49,9 @@ public class MainActivity : AvaloniaMainActivity, View.IOnApplyWindowInsetsListe
                 AppEnv.SetSystemBarInsetsPx(
                     insets.SystemWindowInsetLeft, insets.SystemWindowInsetTop,
                     insets.SystemWindowInsetRight, insets.SystemWindowInsetBottom);
+                // Prima di API 30 la tastiera aperta si vede come differenza fra le insets
+                // correnti e quelle stabili (che contano solo le barre di sistema).
+                AppEnv.SetImeInsetPx(Math.Max(0, insets.SystemWindowInsetBottom - insets.StableInsetBottom));
 #pragma warning restore CA1422
             }
         }

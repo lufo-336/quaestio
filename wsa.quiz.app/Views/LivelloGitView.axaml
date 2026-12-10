@@ -296,6 +296,7 @@
                                     <TextBlock Grid.Column="1"
                                                Text="{Binding ChevronSpiegazione}"
                                                FontSize="12"
+                                               FontFamily="{DynamicResource FontCodice}"
                                                Foreground="{DynamicResource TestoAttenuato}"
                                                VerticalAlignment="Center"/>
                                 </Grid>
@@ -433,12 +434,15 @@
                                 <Button Grid.Column="0"
                                         Classes="sezioneToggle"
                                         Click="OnToggleCondizioniClick">
-                                    <TextBlock Text="{Binding IntestazioneCondizioni}"
-                                               FontSize="12.5"
+                                    <TextBlock FontSize="12.5"
                                                FontWeight="SemiBold"
                                                Foreground="{DynamicResource TestoPrincipale}"
                                                VerticalAlignment="Center"
-                                               TextWrapping="Wrap"/>
+                                               TextWrapping="Wrap">
+                                        <Run Text="{Binding IntestazioneCondizioni}"/>
+                                        <Run Text="{Binding ChevronCondizioni}"
+                                             FontFamily="{DynamicResource FontCodice}"/>
+                                    </TextBlock>
                                 </Button>
                                 <Button Grid.Column="1"
                                         Classes="esempioBtn"
@@ -457,6 +461,7 @@
                                                        Classes.ok="{Binding Soddisfatta}"
                                                        Text="{Binding Simbolo}"
                                                        FontSize="13"
+                                                       FontFamily="{DynamicResource FontCodice}"
                                                        VerticalAlignment="Top"/>
                                             <TextBlock Grid.Column="1"
                                                        Classes="condTesto"

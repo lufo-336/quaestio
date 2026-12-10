@@ -300,9 +300,15 @@ pausa/ripresa né `RiepilogoView`, e progresso salvato solo in `laboratorio_git.
   `_comandiEseguiti > Soluzione.Count`, bottone *Avanti* / *Torna al percorso*).
 - **Tastiera e `InputPane`**: su desktop (`!AppEnv.TouchMode`), all'apertura e su *Ricomincia*, il focus va su `ComandoBox`
   (`Enter` esegue, `↑`/`↓` scorrono i comandi inseriti). In `OnAttachedToVisualTree`, `LivelloGitView` si iscrive a
-  `TopLevel.InputPane.StateChanged` e sposta `ComandoDock.Margin` in alto di `OccludedRect.Height / scala`
-  (`scala = AppEnv.TouchMode ? AppEnv.ScalaTouch : 1.0`, azzerato in `OnDetachedFromVisualTree`). *(Il ripiego `adjustResize` su
-  Android citato nei commenti non è impostato in `MainActivity.cs` e la prova su device con tastiera aperta è ancora da fare.)*
+  `AppEnv.ImeInsetChanged` e sposta `ComandoDock.Margin` sopra la tastiera. Su Android l'altezza della tastiera arriva
+  dalla `MainActivity` (`WindowInsets.Type.Ime()`, sotto API 30 differenza fra insets correnti e stabili) in pixel
+  fisici: margine = `(ImeInsetPx − SystemBarInsetsPx.Bottom) / (ScalaTouch × RenderScaling)`, perché la navigation bar
+  è già riservata dal margine di `RootDock`. **`TopLevel.InputPane` sul Galaxy S21 non riporta nulla** (prova adb
+  10/12: la tastiera copriva riga di comando e chip); resta solo come ripiego quando `ImeInsetPx` è 0 (iOS).
+  Margine azzerato in `OnDetachedFromVisualTree`.
+- **Simboli nel browser**: in WebAssembly ci sono solo Archivo e JetBrains Mono, senza ripiego sui font di sistema.
+  Archivo non ha `✓ ○ ▸ ▾`: in `PercorsoGit`/`LivelloGitView` quei simboli usano `FontCodice` (JetBrains Mono li ha);
+  il lucchetto dei livelli bloccati è un `Path`, perché l'emoji 🔒 non esiste in nessuno dei due font.
 - **Chip dei comandi (`AggiornaChip`)**: mostra prima le forme in `livello.ComandiAmmessi` (i finti `crea`/`modifica`/`elimina`/`risolvi`
   con bordo ambra ed etichetta `sim`; `commit -m` e `commit --amend` inseriscono `-m ""` con cursore tra le virgolette) e poi
   gli argomenti pertinenti (branch con `main` primo, file delle zone, `.` se `add` ammesso, etichette `C` per comandi su

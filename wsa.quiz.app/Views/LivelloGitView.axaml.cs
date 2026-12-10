@@ -12,6 +12,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Wsa.Quiz.Core.Models.Laboratorio.Git;
 using Wsa.Quiz.Core.Risorse;
 using Wsa.Quiz.Core.Services;
@@ -133,9 +134,13 @@ public partial class LivelloGitView : UserControl, INotifyPropertyChanged
             if (_condizioniAperte == value) return;
             _condizioniAperte = value;
             Raise();
-            Raise(nameof(IntestazioneCondizioni));
+            Raise(nameof(ChevronCondizioni));
         }
     }
+
+    // Il chevron sta in un Run a parte col font del codice: Archivo non ha
+    // ▸/▾ e nel browser (WASM, nessun font di ripiego) uscirebbe un quadratino.
+    public string ChevronCondizioni => _condizioniAperte ? "▾" : "▸";
 
     public bool MostraEsempio
     {
@@ -305,15 +310,14 @@ public partial class LivelloGitView : UserControl, INotifyPropertyChanged
     {
         base.OnAttachedToVisualTree(e);
 
-        // Su telefono sposta la riga di comando sopra la tastiera usando InputPane.OccludedRect.
-        // Se InputPane è null o la piattaforma non riporta OccludedRect, resta il margine 0;
-        // ripiego su Android: WindowSoftInputModeAdjust.Resize (adjustResize), da provare al Task 11.
+        // Su telefono sposta la riga di comando sopra la tastiera. Su Android l'altezza
+        // arriva dalla MainActivity (AppEnv.ImeInsetPx): l'InputPane di Avalonia sul
+        // Galaxy S21 non riporta nulla. InputPane.OccludedRect resta come ripiego (iOS).
+        AppEnv.ImeInsetChanged += OnImeInsetChanged;
         _inputPane = TopLevel.GetTopLevel(this)?.InputPane;
         if (_inputPane != null)
-        {
             _inputPane.StateChanged += OnInputPaneStateChanged;
-            ApplicaSpazioTastiera();
-        }
+        ApplicaSpazioTastiera();
 
         if (!AppEnv.TouchMode && !_completato)
             ComandoBox.Focus();
@@ -321,6 +325,7 @@ public partial class LivelloGitView : UserControl, INotifyPropertyChanged
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        AppEnv.ImeInsetChanged -= OnImeInsetChanged;
         if (_inputPane != null)
         {
             _inputPane.StateChanged -= OnInputPaneStateChanged;
@@ -333,15 +338,26 @@ public partial class LivelloGitView : UserControl, INotifyPropertyChanged
     private void OnInputPaneStateChanged(object? sender, InputPaneStateEventArgs e)
         => ApplicaSpazioTastiera();
 
+    private void OnImeInsetChanged() => Dispatcher.UIThread.Post(ApplicaSpazioTastiera);
+
     private void ApplicaSpazioTastiera()
     {
-        if (_inputPane == null) return;
-
-        double occludedH = _inputPane.State == InputPaneState.Closed
-            ? 0
-            : _inputPane.OccludedRect.Height;
-        double scala = AppEnv.TouchMode ? AppEnv.ScalaTouch : 1.0;
-        double margineBasso = occludedH > 0 ? occludedH / scala : 0;
+        double margineBasso = 0;
+        var top = TopLevel.GetTopLevel(this);
+        if (AppEnv.ImeInsetPx > 0 && top != null)
+        {
+            // Pixel fisici → unità di layout (come MainView.ApplicaSafeArea). La parte
+            // occupata dalla navigation bar è già riservata dal margine di RootDock:
+            // la tolgo, altrimenti sopra la tastiera resterebbe un buco.
+            double f = AppEnv.ScalaTouch * top.RenderScaling;
+            double px = Math.Max(0, AppEnv.ImeInsetPx - AppEnv.SystemBarInsetsPx.Bottom);
+            margineBasso = px / f;
+        }
+        else if (_inputPane != null && _inputPane.State != InputPaneState.Closed)
+        {
+            double scala = AppEnv.TouchMode ? AppEnv.ScalaTouch : 1.0;
+            margineBasso = _inputPane.OccludedRect.Height / scala;
+        }
         ComandoDock.Margin = new Thickness(0, 0, 0, margineBasso);
     }
 
@@ -673,8 +689,7 @@ public partial class LivelloGitView : UserControl, INotifyPropertyChanged
             }
         }
 
-        string chevron = _condizioniAperte ? "▾" : "▸";
-        IntestazioneCondizioni = $"{string.Format(Strings.Git_Cond_Intestazione, vere, totali)} {chevron}";
+        IntestazioneCondizioni = string.Format(Strings.Git_Cond_Intestazione, vere, totali);
     }
 
     private void AggiornaPannelloConflitti()
