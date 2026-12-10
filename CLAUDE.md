@@ -22,7 +22,7 @@ termine: anche Android/iOS.
 Luca sta imparando C# in parallelo a un corso. Il progetto è anche un esercizio
 didattico, quindi le scelte privilegiano chiarezza e separazione dei concetti.
 
-## Stato attuale (2026-12-03)
+## Stato attuale (2026-12-10)
 
 Roadmap Step 1–14 chiusa; app desktop + Android (M1–M3) su `main`; interfaccia
 e domande it/en; **12 materie / 2483 domande**. Versione corrente su `main`:
@@ -50,7 +50,7 @@ Quiz | Laboratorio (anche in Gestione contenuti), import/eliminazione di schede 
 motore autonomo in un solo file (`generazione-laboratorio/motore-laboratorio.cs` con `--verifica`,
 scaricabile dall'app insieme alla guida).
 **Laboratorio di architettura (su `main` dal 3/12):** seconda famiglia di schede ("Architettura") nel Laboratorio con schema toccabile su griglia a 3 colonne (`SchemaArchitettura`), 3 schede (una per livello), validatore dedicato (`ValidatoreSchedeArch`) e guida in `generazione-laboratorio/GUIDA_SCHEDE_ARCHITETTURA.md`.
-**Laboratorio di git (branch `feature/lab-git`, dicembre 2026):** terza famiglia del Laboratorio con git simulato nel Core (`RepoSimulato`, `FusioneRighe`, `ParserComandiGit`, `ValutatoreCondizioni`, `GitLabService`), 4 stage locali / 20 livelli it/en, sentiero in Home (`PercorsoGit`), vista del livello (`LivelloGitView`) con grafo verticale (`GrafoGit`, frecce figlio→genitore) e "Domande dello stage" sulle domande di Version Control; progresso separato in `laboratorio_git.json` (non in Cronologia/Statistiche) e confronto automatico con `git` vero nei test.
+**Laboratorio di git (su `main` dal 10/12, esce con la `v2.4.0`):** terza famiglia del Laboratorio con git simulato nel Core (`RepoSimulato`, `FusioneRighe`, `ParserComandiGit`, `ValutatoreCondizioni`, `GitLabService`), 4 stage locali / 20 livelli it/en, sentiero in Home (`PercorsoGit`), vista del livello (`LivelloGitView`) con grafo verticale (`GrafoGit`, frecce figlio→genitore) e "Domande dello stage" sulle domande di Version Control; progresso separato in `laboratorio_git.json` (non in Cronologia/Statistiche) e confronto automatico con `git` vero nei test.
 Dettagli e storia: `docs/claude/storia-e-roadmap.md`.
 
 ## Stack

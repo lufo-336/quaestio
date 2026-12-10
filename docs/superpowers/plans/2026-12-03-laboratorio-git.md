@@ -185,15 +185,16 @@ Comportamento: spec §5.2 e §5.5 per intero (spiegazione richiudibile, grafo, b
 - [x] **Step 3: Gestione contenuti** — riga in sola lettura "Git · N livelli".
 - Prova browser 2026-12-10 (Claude, Chrome sul Mac): livello 1-01 risolto, `wsaquiz:/WsaQuiz/laboratorio_git.json` in `localStorage`, dopo la ricarica sentiero 1/4, record "2 comandi" e livello 2 sbloccato → **ok**. **Da correggere:** sul web i simboli fuori da Archivo escono come quadratini (nessun ripiego sui font di sistema in WebAssembly): `🔒` e `✓` in `PercorsoGit.axaml` (righe ~241, ~279), `✓`/`○` delle condizioni e `▸`/`▾` della spiegazione in `LivelloGitView.axaml.cs` (righe ~126, ~676, ~1272). Su desktop non si vede (ripiego di sistema). Da fare: icone disegnate (Path) o testo, poi riprovare nel browser. Resta la prova adb con tastiera.
 - Prova adb 2026-12-10 (Claude, Galaxy S21, APK Release da build pulita): sentiero, lucchetto disegnato, livello 1-01 risolto scrivendo da tastiera, Avanti, Esci, progresso 1/4 col record, swipe bloccato nel livello e intatto fuori, Domande dello stage (53 domande) → **ok** dopo una correzione: la tastiera copriva riga di comando e chip (`InputPane` non riporta nulla sul device) → altezza dalla `MainActivity` (`WindowInsets.Type.Ime()` → `AppEnv.ImeInsetPx`). Simboli: `✓ ○ ▸ ▾` con `FontCodice`, lucchetto `Path`. Build desktop+browser verdi, suite 561/561.
-- [ ] **Step 4:** build e `dotnet test wsa.quiz.core.tests` verdi; prova desktop (un livello per stage, conflitto, Domande dello stage, inglese, progresso dopo riavvio); browser (`wsa.quiz.browser`: progresso dopo ricarica); telefono o emulatore con tastiera aperta (`adb`), swipe intatto.
-- [ ] **Step 5:** Commit `feat(git): sentiero in Home, domande dello stage e integrazione`.
+- Prova desktop 2026-12-10 (Luca): tutto ok; nota: esperienza un po' macchinosa, da migliorare nel tempo.
+- [x] **Step 4:** build e `dotnet test wsa.quiz.core.tests` verdi; prova desktop (un livello per stage, conflitto, Domande dello stage, inglese, progresso dopo riavvio); browser (`wsa.quiz.browser`: progresso dopo ricarica); telefono o emulatore con tastiera aperta (`adb`), swipe intatto.
+- [x] **Step 5:** Commit `feat(git): sentiero in Home, domande dello stage e integrazione`.
 
 ### Task 12: Documentazione, review, merge
-- [x] Fatto 2026-12-10 (agy + Claude): Step 1–2 — doc in `CLAUDE.md`, `docs/claude/contenuti-e-dati.md`, `docs/claude/architettura-gui.md` (agy, controllate da Claude); review Hydrogen XHigh: ALTA=0 MEDIA=2 BASSA=2, verificate tutte; corretti messaggio "lo vedrai nello stage N" per comandi già visti, `commit -m` ammesso in 2-04, focus di `LivelloGitView` con Ctrl+Tab, merge che cancellava un non tracciato omonimo di un file eliminato da entrambi i lati (test nuovo); MEDIA tastiera Android resta per la prova su device — verifica (Claude): build desktop+browser verdi, suite intera 561/561. Step 3 (prova di Luca, merge) da fare; Task 11 Step 4 (browser, adb) ancora aperto
+- [x] Fatto 2026-12-10 (agy + Claude): Step 1–2 — doc in `CLAUDE.md`, `docs/claude/contenuti-e-dati.md`, `docs/claude/architettura-gui.md` (agy, controllate da Claude); review Hydrogen XHigh: ALTA=0 MEDIA=2 BASSA=2, verificate tutte; corretti messaggio "lo vedrai nello stage N" per comandi già visti, `commit -m` ammesso in 2-04, focus di `LivelloGitView` con Ctrl+Tab, merge che cancellava un non tracciato omonimo di un file eliminato da entrambi i lati (test nuovo); MEDIA tastiera Android resta per la prova su device — verifica (Claude): build desktop+browser verdi, suite intera 561/561. Step 3 fatto il 2026-12-10: prova di Luca ok, merge su `main`
 
-- [ ] **Step 1:** Aggiornare `CLAUDE.md` (stato, layout), `docs/claude/contenuti-e-dati.md` (livelli git, verifica con git vero), `docs/claude/architettura-gui.md` (`GrafoGit`, `LivelloGitView`, `PercorsoGit`, tastiera).
-- [ ] **Step 2:** Review del branch (agy, Hydrogen XHigh); correzioni.
-- [ ] **Step 3:** Prova a mano di Luca; merge su `main` dopo il suo ok. Commit `docs: Laboratorio di git`.
+- [x] **Step 1:** Aggiornare `CLAUDE.md` (stato, layout), `docs/claude/contenuti-e-dati.md` (livelli git, verifica con git vero), `docs/claude/architettura-gui.md` (`GrafoGit`, `LivelloGitView`, `PercorsoGit`, tastiera).
+- [x] **Step 2:** Review del branch (agy, Hydrogen XHigh); correzioni.
+- [x] **Step 3:** Prova a mano di Luca; merge su `main` dopo il suo ok. Commit `docs: Laboratorio di git`.
 
 ### Task 13: Release v2.4.0 (dopo l'ok di Luca)
 
