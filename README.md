@@ -2,7 +2,7 @@
 
 # Quaestio
 
-A multi-subject quiz and code-reading application built with C# / .NET 10 and Avalonia UI for studying and self-assessment, running on desktop (Windows, macOS, Linux), mobile (Android, iOS/iPadOS), and the web (WebAssembly).
+A multi-subject quiz and hands-on lab application (code reading, software architecture, and git) built with C# / .NET 10 and Avalonia UI for studying and self-assessment, running on desktop (Windows, macOS, Linux), mobile (Android, iOS/iPadOS), and the web (WebAssembly).
 
 - **Try the Web version:** [lufo-336.github.io/quaestio](https://lufo-336.github.io/quaestio/)
 - **Download for Windows, macOS (Apple Silicon), Linux and Android:** [Latest Release on GitHub](https://github.com/lufo-336/quaestio/releases/latest)
@@ -63,17 +63,19 @@ The desktop downloads are a single self-contained executable (no .NET installati
 
 Quaestio started as a simple terminal-based quiz tool to help me review coursework for my Web Solution Architect (WsA) program while I was first learning C#. Over time, the project grew: a graphical interface built with Avalonia was added next to the console version (which still exists and shares the same logic and data), and mobile support followed for Android and iOS/iPadOS, alongside an in-browser WebAssembly build.
 
-Today, the repository includes **12 subjects and 2,483 questions**, plus **Code Lab** exercises for C# and Python, with the application interface, question banks, and lab exercises available in both Italian and English.
+Today, the repository includes **12 subjects and 2,483 questions**, plus a **Lab** with three families of hands-on exercises: **Code Lab** (45 exercises for C#, Python, and C/C++), **Architecture Lab** (system diagrams to trace and review), and **Git Lab** (20 levels on a simulated git repository). The application interface, question banks, and lab exercises are available in both Italian and English.
 
 The project was largely **vibe-coded** in collaboration with AI assistants (Claude Code and Google Antigravity). The git commit history genuinely documents the progression, refactorings, mistakes, and lessons learned of an amateur programmer building a cross-platform application from scratch. Note: parts of the history may have been revised, only to remove personal data (local paths, device and signing identifiers) and large build artifacts; the code and the sequence of changes are unchanged.
 
 ## Current Goal
 
-Quaestio has evolved beyond its original coursework focus into a general-purpose study and self-assessment tool. Anyone can take quizzes on existing technical subjects, practice code reading and bug finding in the Code Lab, or import custom question sets and Code Lab exercises for their own study routines.
+Quaestio has evolved beyond its original coursework focus into a general-purpose study and self-assessment tool. Anyone can take quizzes on existing technical subjects, practice code reading and bug finding in the Code Lab, review system designs in the Architecture Lab, learn git visually in the Git Lab, or import custom question sets and Code Lab exercises for their own study routines.
 
 ## Features
 
-- **Code Lab ("Lab" / "Laboratorio"):** Interactive exercises on real C# and Python functions to train code reading, code review, and testing across three steps (*Predict the output*, *Find the bug*, *Break the function*) and three difficulty levels (Basic, Medium, Advanced). A **Quiz | Lab** switch is available in Home, History, Statistics, Paused, and Manage Content.
+- **Code Lab ("Lab" / "Laboratorio"):** Interactive exercises on real C#, Python, and C/C++ functions to train code reading, code review, and testing across three steps (*Predict the output*, *Find the bug*, *Break the function*) and three difficulty levels (Basic, Medium, Advanced). A **Quiz | Lab** switch is available in Home, History, Statistics, Paused, and Manage Content.
+- **Architecture Lab:** Tap-based system diagrams on a three-column grid: trace the path of a request, spot design defects (single points of failure, synchronous call chains, shared databases, missing queues, and more), and pick the event that would expose them.
+- **Git Lab:** Learn git by typing real commands on a simulated repository and watching the commit graph, working directory, staging area, and repository change. 4 stages and 20 levels, unlocked in order, from the first commit to merge conflicts, `reset`/`revert`/`reflog`, `rebase`, and `cherry-pick`, each stage with its own quiz on the Version Control questions.
 - **Classic, Rotation, and Weak Points Modes:** Take a quiz where each question appears once, play in rotation mode where wrong answers cycle back into the queue until answered correctly, or choose **Weak points** mode to review previously missed questions (with filters off by default and cross-counted totals). An optional second chance lets you retry right away after a mistake.
 - **Flexible Filters:** Filter questions by subject, category, or cross-cutting question type (`codice` for code snippets, `teoria` for theoretical concepts, and `architettura` for architectural patterns).
 - **Pause & Resume:** Suspend an ongoing quiz or Code Lab exercise at any point and resume later from where you left off.
@@ -92,18 +94,39 @@ Code Lab (*Lab* in the English UI, *Laboratorio* in the Italian UI) is a mode fo
 2. **Find the bug:** Select the defective line and the defect category. At the **Medium** level, you also choose the correct fix among three options. At the **Advanced** level, you perform a full review of a longer function containing 2–3 defects with partial scoring, where false alarms cost points. At **Basic** and **Medium** levels, a wrong attempt offers a second chance with a hint.
 3. **Break the function:** Choose the input call where the actual output diverges from the expected output of the specification.
 
-Code Lab currently includes **C#** and **Python**, organized into three levels (**Basic**, **Medium**, **Advanced**) with 9 exercises per language (3 per level) and 2 defect variants per exercise (18 variants per language), all available in Italian and English. Exercises can be paused and resumed individually, and failed exercises can be replayed from the Statistics view via *Review*.
+Code Lab currently includes **C#**, **Python**, and **C / C++**, organized into three levels (**Basic**, **Medium**, **Advanced**) with 15 exercises per language (5 per level) and 2 defect variants per exercise (30 variants per language), all available in Italian and English. Exercises can be paused and resumed individually, and failed exercises can be replayed from the Statistics view via *Review*.
 
-The app itself never compiles or executes code on the user's device: at runtime it only compares user selections against precomputed JSON data. Instead, every output, expected value, and actual value is verified in the xUnit test suite by executing the code for real—using Roslyn (`Microsoft.CodeAnalysis.CSharp.Scripting`) for C# and the system Python interpreter for Python.
+The app itself never compiles or executes code on the user's device: at runtime it only compares user selections against precomputed JSON data. Instead, every output, expected value, and actual value is verified in the xUnit test suite by executing the code for real—using Roslyn (`Microsoft.CodeAnalysis.CSharp.Scripting`) for C#, the system Python interpreter for Python, and `g++` (C++17) for C/C++.
 
-New exercises are authored using the guide and single-file .NET 10 runner engine in [`generazione-laboratorio/`](generazione-laboratorio/) ([`GUIDA_GENERAZIONE_SCHEDE.md`](generazione-laboratorio/GUIDA_GENERAZIONE_SCHEDE.md) and [`motore-laboratorio.cs`](generazione-laboratorio/motore-laboratorio.cs), both downloadable from the in-app "Manage content" tab in Lab mode). Given a draft with the healthy reference code, the defective variants, and the test calls (`dotnet run motore-laboratorio.cs -- <draft.json> <cs|py> [--write]`), the engine runs the code, checks structural and execution constraints, computes all outputs, validates distractors, fixes, and traps, and writes the final JSON file (`laboratorio/<lang>/<id>.json` inside the repo, or `<id>.json` next to the draft outside the repo so it can be imported directly in the app).
+New exercises are authored using the guide and single-file .NET 10 runner engine in [`generazione-laboratorio/`](generazione-laboratorio/) ([`GUIDA_GENERAZIONE_SCHEDE.md`](generazione-laboratorio/GUIDA_GENERAZIONE_SCHEDE.md) and [`motore-laboratorio.cs`](generazione-laboratorio/motore-laboratorio.cs), both downloadable from the in-app "Manage content" tab in Lab mode). Given a draft with the healthy reference code, the defective variants, and the test calls (`dotnet run motore-laboratorio.cs -- <draft.json> <cs|py|cpp> [--write]`), the engine runs the code, checks structural and execution constraints, computes all outputs, validates distractors, fixes, and traps, and writes the final JSON file (`laboratorio/<lang>/<id>.json` inside the repo, or `<id>.json` next to the draft outside the repo so it can be imported directly in the app).
+
+## Architecture Lab
+
+The Architecture Lab presents a real-world system (with numbers and requirements) as a diagram of components and connections laid out on a three-column grid. Each exercise has three steps on the same diagram:
+
+1. **Trace the path:** Follow a normal operation through the components.
+2. **Find the defect:** Mark the components or connections involved and choose the defect type from a fixed vocabulary of 10 (for example *single point of failure*, *synchronous call chain*, *shared database*, *missing queue*). At the **Medium** level you also choose the right fix; at the **Advanced** level you review a diagram with 2–3 defects, with partial scoring.
+3. **Expose it:** Choose the event that would actually reveal the defect in production.
+
+There are currently 3 exercises (one per level), with 2 variants each, in Italian and English. The authoring guide is [`generazione-laboratorio/GUIDA_SCHEDE_ARCHITETTURA.md`](generazione-laboratorio/GUIDA_SCHEDE_ARCHITETTURA.md).
+
+## Git Lab
+
+The Git Lab teaches git visually. Each level describes a situation and a goal; you type git commands (with tappable chips for the commands allowed in that level) and watch a vertical commit graph, the working directory, the staging area, and the repository update after every command. A level is complete when all its conditions on the repository state are true, and the app records the fewest commands you needed.
+
+- **4 stages, 20 levels**, unlocked in order on a path in the Home view: *Zones and commits*, *Branches and merges* (including conflicts resolved line by line), *Undoing changes* (`restore`, `reset`, `revert`, `reflog`), and *Rebase and history* (`rebase`, `cherry-pick`, `commit --amend`, squash, detached `HEAD`).
+- **Arrows point from child to parent**, as in git's own data model: counter-intuitive at first, on purpose.
+- **Stage questions:** each stage has a quiz built from the related Version Control questions.
+- **Simulated, then checked against real git:** the repository is simulated in the core library (`RepoSimulato`, line-based three-way merge in `FusioneRighe`), and the test suite replays command sequences and every level's solution on real `git`, comparing the resulting history, files, and conflicts.
+
+Git Lab progress is stored separately (`laboratorio_git.json`) and does not appear in History or Statistics. Levels are authored with [`generazione-laboratorio/GUIDA_LIVELLI_GIT.md`](generazione-laboratorio/GUIDA_LIVELLI_GIT.md).
 
 ## Architecture
 
 Quaestio is organized around a shared core library and platform-specific heads:
 
-- **`Wsa.Quiz.Core`**: Domain models (`Domanda`, `Materia`, `RisultatoQuiz`, `SchedaLab`), state machines, and business services (`QuizService`, `StorageService`, `StatisticheService`, `LaboratorioService`, `ContenutiUtenteService`, `ValidatoreImportDomande`, `ValidatoreImportSchede`).
-- **`Wsa.Quiz.App`**: Shared Avalonia UI containing views, user controls (including `TestoConCodice`), and view state (`SessioneQuiz`, `SessioneLaboratorio`). Built using code-behind and `INotifyPropertyChanged`.
+- **`Wsa.Quiz.Core`**: Domain models (`Domanda`, `Materia`, `RisultatoQuiz`, `SchedaLab`), state machines, and business services (`QuizService`, `StorageService`, `StatisticheService`, `LaboratorioService`, `ArchitetturaService`, `ContenutiUtenteService`, `ValidatoreImportDomande`, `ValidatoreImportSchede`, `ValidatoreSchedeArch`), plus the simulated git used by the Git Lab (`ParserComandiGit`, `FusioneRighe`, `ValutatoreCondizioni`, `GitLabService`).
+- **`Wsa.Quiz.App`**: Shared Avalonia UI containing views, user controls (`TestoConCodice`, `SchemaArchitettura` for architecture diagrams, `GrafoGit` for the commit graph), and view state (`SessioneQuiz`, `SessioneLaboratorio`). Built using code-behind and `INotifyPropertyChanged`.
 - **Platform Heads**:
   - `wsa.quiz.cli`: Terminal / console head.
   - `wsa.quiz.desktop`: Desktop head for Windows, macOS, and Linux.
@@ -111,30 +134,30 @@ Quaestio is organized around a shared core library and platform-specific heads:
   - `wsa.quiz.ios`: iOS / iPadOS head.
   - `wsa.quiz.browser`: WebAssembly head deployed as a static bundle.
 - **Storage Layer**: Persistent data (history, paused quiz and lab sessions, user preferences, custom subjects and Code Lab exercises) is written to the platform user data directory (`%APPDATA%\WsaQuiz`, `~/.config/WsaQuiz`, `~/Library/Application Support/WsaQuiz`, or app sandbox) or browser `localStorage` under WebAssembly.
-- **`wsa.quiz.core.tests`**: xUnit tests covering question parsing, JSON and translation integrity, scoring, validation, and real execution of all Code Lab exercises and variants via `motore-laboratorio.cs -- --verifica` (Roslyn for C#, Python interpreter for Python).
-- **Content Generation Tools**: `generazione-domande/` (guide and Node.js engine for balanced multiple-choice question banks) and `generazione-laboratorio/` (guide and single-file .NET 10 engine `motore-laboratorio.cs` that executes drafts and generates Code Lab JSON files).
+- **`wsa.quiz.core.tests`**: xUnit tests covering question parsing, JSON and translation integrity, scoring, validation, real execution of all Code Lab exercises and variants via `motore-laboratorio.cs -- --verifica` (Roslyn for C#, Python interpreter for Python, `g++` for C/C++), Architecture Lab validation, and comparison of the simulated git with real `git`.
+- **Content Generation Tools**: `generazione-domande/` (guide and Node.js engine for balanced multiple-choice question banks) and `generazione-laboratorio/` (guides for Code Lab exercises, Architecture Lab exercises, and Git Lab levels, plus the single-file .NET 10 engine `motore-laboratorio.cs` that executes drafts and generates Code Lab JSON files).
 
 ```mermaid
 flowchart TD
     subgraph Data["Data"]
         M["materie.json"]
         D["domande/ (12 subjects, 2,483 questions)"]
-        L["laboratorio/ (C#, Python)"]
+        L["laboratorio/ (C#, Python, C/C++, architecture, git)"]
         T["traduzioni/en/"]
     end
 
     subgraph CoreLib["Wsa.Quiz.Core"]
         Models["Models (Domanda, Materia, RisultatoQuiz, SchedaLab, ...)"]
-        Services["Services (QuizService, StorageService, StatisticheService, LaboratorioService)"]
+        Services["Services (QuizService, StorageService, StatisticheService, LaboratorioService, ArchitetturaService, GitLabService)"]
     end
 
     subgraph Tests["wsa.quiz.core.tests"]
-        UnitTest["xUnit Tests (Parser, Integrity, Lab Code Execution)"]
+        UnitTest["xUnit Tests (Parser, Integrity, Lab Code Execution, Git vs real git)"]
     end
 
     subgraph UILib["Wsa.Quiz.App (Avalonia UI)"]
-        Views["Views (Home, Quiz, Lab, History, Statistics, Manage Content)"]
-        State["State (SessioneQuiz, SessioneLaboratorio)"]
+        Views["Views (Home, Quiz, Code/Architecture/Git Lab, History, Statistics, Manage Content)"]
+        State["State (SessioneQuiz, SessioneLaboratorio, SessioneArchitettura)"]
     end
 
     subgraph Heads["Platform Heads"]
@@ -295,7 +318,7 @@ The built-in questions were generated with AI from course study material. I have
 
 ## Translations
 
-All 12 built-in subjects (2,483 questions) and all Code Lab exercises are available in both Italian and English. English translations were produced with AI assistance and are structured as lightweight overlay files located under `traduzioni/en/`.
+All 12 built-in subjects (2,483 questions) and all lab content (Code Lab exercises, Architecture Lab exercises, Git Lab levels) are available in both Italian and English. English translations were produced with AI assistance and are structured as lightweight overlay files located under `traduzioni/en/`.
 
 ## Future Goals
 
